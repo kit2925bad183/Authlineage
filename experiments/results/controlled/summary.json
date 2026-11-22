@@ -1,0 +1,141 @@
+{
+ "bootstrap_B": 10000,
+ "categories": [
+  "INTENDED",
+  "NOCHANGE",
+  "REG_archived",
+  "REG_bulk",
+  "REG_direct",
+  "REG_moved",
+  "UNCERTAIN"
+ ],
+ "detection_metrics": {
+  "AL-full": {
+   "f1": 1.0,
+   "f1_ci95": [
+    1.0,
+    1.0
+   ],
+   "fn": 0,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tn": 90,
+   "tp": 120
+  },
+  "AL-no-SRE": {
+   "f1": 0.6666666666666666,
+   "f1_ci95": [
+    0.6666666666666666,
+    0.6666666666666666
+   ],
+   "fn": 60,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 0.5,
+   "tn": 90,
+   "tp": 60
+  },
+  "AL-no-triage": {
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "tn": 30,
+   "tp": 120
+  },
+  "B1-PoC": {
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.5,
+   "recall": 0.5,
+   "tn": 30,
+   "tp": 60
+  },
+  "B2-diff": {
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "tn": 30,
+   "tp": 120
+  },
+  "B3-static": {
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.5,
+   "recall": 0.5,
+   "tn": 30,
+   "tp": 60
+  },
+  "B5-effectkind": {
+   "f1": 0.6666666666666665,
+   "f1_ci95": [
+    0.6666666666666665,
+    0.6666666666666665
+   ],
+   "fn": 30,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.6,
+   "recall": 0.75,
+   "tn": 30,
+   "tp": 90
+  }
+ },
+ "env": {
+  "numpy": "2.5.3",
+  "python": "3.14.6",
+  "tool_commit": "HEAD"
+ },
+ "fpr_on_intended_by_method": {
+  "AL-full": 0.0,
+  "AL-no-SRE": 0.0,
+  "AL-no-triage": 1.0,
+  "B1-PoC": 1.0,
+  "B2-diff": 1.0,
+  "B3-static": 1.0,
+  "B5-effectkind": 1.0
+ },
+ "generated_at": "2026-11-21T18:56:10+00:00",
+ "headline_AL_vs_B2diff": {
+  "a_minus_b_total": 60.0,
+  "clusters": 30,
+  "clusters_favour_a": 30,
+  "clusters_favour_b": 0,
+  "method": "MC (100000)",
+  "nonzero": 30,
+  "p_one_sided": 9.99990000099999e-06
+ },
+ "n_cases": 210,
+ "n_instances": 30,
+ "route_mapping_accuracy_on_regressions": 1.0,
+ "seed": 20261121,
+ "triage_4class_accuracy": 1.0
+}

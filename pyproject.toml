@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authlineage"
+version = "0.1.0.dev0"
+description = "Executable, fix-anchored detection of authorization regressions across web-application releases (research system)"
+requires-python = ">=3.12"
+readme = "README.md"
+license = {text = "TBD by the authors (not yet chosen)"}
+authors = [{name = "Vishva G"}, {name = "Aboorvasri VV"}, {name = "Syam Rosario F A"}]
+dependencies = []  # see requirements.txt (exact pins) and requirements.lock (full freeze)
+
+[tool.setuptools.packages.find]
+include = ["authlineage*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["docker: needs a running Docker daemon"]

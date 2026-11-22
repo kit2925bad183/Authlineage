@@ -1,0 +1,145 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.08kB done
+#1 DONE 0.0s
+
+#2 [context wheels] load .dockerignore
+#2 transferring wheels: 2B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/authlineage/base:noble-py312
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/6] FROM docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365
+#5 resolve docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365 0.0s done
+#5 DONE 0.0s
+
+#6 [context wheels] load from client
+#6 transferring wheels: 192.11kB done
+#6 DONE 0.0s
+
+#7 [stage-0 2/6] RUN python3 -m venv /opt/app
+#7 CACHED
+
+#8 [stage-0 3/6] COPY --from=wheels . /wheels
+#8 DONE 1.4s
+
+#9 [stage-0 4/6] RUN /opt/app/bin/pip install --no-index --find-links /wheels "mlflow[auth]==3.12.0" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt && sha256sum /wheels/* > /opt/app/WHEELS.sha256
+#9 0.526 Looking in links: /wheels
+#9 0.543 Processing /wheels/mlflow-3.12.0-py3-none-any.whl (from mlflow[auth]==3.12.0)
+#9 0.628 Processing /wheels/mlflow_skinny-3.12.0-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.645 Processing /wheels/mlflow_tracing-3.12.0-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.655 Processing /wheels/flask_cors-6.0.5-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.661 Processing /wheels/flask-3.1.3-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.667 Processing /wheels/aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.675 Processing /wheels/alembic-1.20.1-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.681 Processing /wheels/cryptography-46.0.7-cp311-abi3-manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.692 Processing /wheels/docker-7.2.0-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.699 Processing /wheels/graphene-3.4.3-py2.py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.705 Processing /wheels/gunicorn-25.3.0-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.712 Processing /wheels/huey-2.6.0-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.718 Processing /wheels/matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.740 Processing /wheels/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.767 Processing /wheels/pandas-2.3.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.797 Processing /wheels/pyarrow-23.0.1-cp312-cp312-manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.850 Processing /wheels/scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.870 Processing /wheels/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.919 Processing /wheels/skops-0.16.0-py3-none-any.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.926 Processing /wheels/sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 0.976 Processing /wheels/flask_wtf-1.3.0-py3-none-any.whl (from mlflow[auth]==3.12.0)
+#9 1.025 Processing /wheels/cachetools-7.3.3-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.033 Processing /wheels/click-8.5.1-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.040 Processing /wheels/cloudpickle-3.1.3-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.047 Processing /wheels/databricks_sdk-0.169.0-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.057 Processing /wheels/fastapi-0.163.2-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.064 Processing /wheels/gitpython-3.2.1-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.072 Processing /wheels/importlib_metadata-9.1.0-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.078 Processing /wheels/opentelemetry_api-1.45.2-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.086 Processing /wheels/opentelemetry_proto-1.45.2-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.092 Processing /wheels/opentelemetry_sdk-1.45.2-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.099 Processing /wheels/packaging-26.3-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.106 Processing /wheels/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.113 Processing /wheels/pydantic-2.14.4-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.123 Processing /wheels/python_dotenv-1.2.4-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.131 Processing /wheels/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.139 Processing /wheels/requests-2.34.2-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.146 Processing /wheels/sqlparse-0.6.1-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.152 Processing /wheels/starlette-0.52.1-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.159 Processing /wheels/typing_extensions-4.16.0-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.166 Processing /wheels/uvicorn-0.54.0-py3-none-any.whl (from mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.192 Processing /wheels/aiohappyeyeballs-2.7.1-py3-none-any.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.199 Processing /wheels/aiosignal-1.4.0-py3-none-any.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.206 Processing /wheels/attrs-26.1.0-py3-none-any.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.213 Processing /wheels/frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.220 Processing /wheels/multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.228 Processing /wheels/propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.236 Processing /wheels/yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from aiohttp<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.250 Processing /wheels/mako-1.4.3-py3-none-any.whl (from alembic!=1.10.0,<2->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.275 Processing /wheels/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from cryptography<47,>=43.0.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.292 Processing /wheels/urllib3-2.8.0-py3-none-any.whl (from docker<8,>=4.0.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.306 Processing /wheels/blinker-1.9.0-py3-none-any.whl (from Flask<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.312 Processing /wheels/itsdangerous-2.2.0-py3-none-any.whl (from Flask<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.319 Processing /wheels/jinja2-3.1.6-py3-none-any.whl (from Flask<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.326 Processing /wheels/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from Flask<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.332 Processing /wheels/werkzeug-3.1.9-py3-none-any.whl (from Flask<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.347 Processing /wheels/wtforms-3.3.2-py3-none-any.whl (from Flask-WTF<2->mlflow[auth]==3.12.0)
+#9 1.370 Processing /wheels/graphql_core-3.2.14-py3-none-any.whl (from graphene<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.377 Processing /wheels/graphql_relay-3.2.0-py3-none-any.whl (from graphene<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.383 Processing /wheels/python_dateutil-2.9.0.post0-py2.py3-none-any.whl (from graphene<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.415 Processing /wheels/contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.422 Processing /wheels/cycler-0.12.1-py3-none-any.whl (from matplotlib<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.428 Processing /wheels/fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.446 Processing /wheels/kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.455 Processing /wheels/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.470 Processing /wheels/pyparsing-3.3.3-py3-none-any.whl (from matplotlib<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.568 Processing /wheels/pytz-2026.6-py2.py3-none-any.whl (from pandas<3->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.579 Processing /wheels/tzdata-2026.6-py2.py3-none-any.whl (from pandas<3->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.598 Processing /wheels/joblib-1.6.0-py3-none-any.whl (from scikit-learn<2->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.606 Processing /wheels/narwhals-2.29.0-py3-none-any.whl (from scikit-learn<2->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.614 Processing /wheels/threadpoolctl-3.8.0-py3-none-any.whl (from scikit-learn<2->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.657 Processing /wheels/prettytable-3.19.0-py3-none-any.whl (from skops<1->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.718 Processing /wheels/pycparser-3.12-py3-none-any.whl (from cffi>=2.0.0->cryptography<47,>=43.0.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.781 Processing /wheels/certifi-2026.11.20-py3-none-any.whl (from databricks-sdk<1,>=0.20.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.789 Processing /wheels/google_auth-2.63.0-py3-none-any.whl (from databricks-sdk<1,>=0.20.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.831 Processing /wheels/anyio-4.16.0-py3-none-any.whl (from fastapi<1->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.839 Processing /wheels/typing_inspection-0.4.5-py3-none-any.whl (from fastapi<1->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.845 Processing /wheels/annotated_doc-0.0.7-py3-none-any.whl (from fastapi<1->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.900 Processing /wheels/gitdb-4.0.12-py3-none-any.whl (from gitpython<4,>=3.1.9->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 1.935 Processing /wheels/zipp-4.1.2-py3-none-any.whl (from importlib_metadata!=4.7.0,<10,>=3.7.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.027 Processing /wheels/opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl (from opentelemetry-sdk<3,>=1.9.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.075 Processing /wheels/wcwidth-0.9.4-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from prettytable>=3.9->skops<1->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.102 Processing /wheels/annotated_types-0.8.0-py3-none-any.whl (from pydantic<3,>=2.0.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.107 Processing /wheels/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from pydantic<3,>=2.0.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.133 Processing /wheels/six-1.17.0-py2.py3-none-any.whl (from python-dateutil<3,>=2.7.0->graphene<4->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.163 Processing /wheels/charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from requests<3,>=2.17.3->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.169 Processing /wheels/idna-3.20-py3-none-any.whl (from requests<3,>=2.17.3->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.232 Processing /wheels/h11-0.16.0-py3-none-any.whl (from uvicorn<1->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.321 Processing /wheels/smmap-5.0.3-py3-none-any.whl (from gitdb<5,>=4.0.1->gitpython<4,>=3.1.9->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.349 Processing /wheels/pyasn1_modules-0.4.2-py3-none-any.whl (from google-auth~=2.0->databricks-sdk<1,>=0.20.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.427 Processing /wheels/pyasn1-0.6.5-py3-none-any.whl (from pyasn1-modules>=0.2.1->google-auth~=2.0->databricks-sdk<1,>=0.20.0->mlflow-skinny==3.12.0->mlflow==3.12.0->mlflow[auth]==3.12.0)
+#9 2.880 Installing collected packages: pytz, huey, zipp, wcwidth, urllib3, tzdata, typing-extensions, threadpoolctl, sqlparse, smmap, six, pyyaml, python-dotenv, pyparsing, pycparser, pyasn1, pyarrow, protobuf, propcache, pillow, packaging, numpy, narwhals, multidict, markupsafe, kiwisolver, itsdangerous, idna, h11, graphql-core, frozenlist, fonttools, cycler, cloudpickle, click, charset_normalizer, certifi, cachetools, blinker, attrs, annotated-types, annotated-doc, aiohappyeyeballs, yarl, wtforms, werkzeug, uvicorn, typing-inspection, sqlalchemy, scipy, requests, python-dateutil, pydantic-core, pyasn1-modules, prettytable, opentelemetry-proto, opentelemetry-api, Mako, joblib, jinja2, importlib_metadata, gunicorn, graphql-relay, gitdb, contourpy, cffi, anyio, aiosignal, starlette, scikit-learn, pydantic, pandas, opentelemetry-semantic-conventions, matplotlib, graphene, gitpython, Flask, docker, cryptography, alembic, aiohttp, skops, opentelemetry-sdk, google-auth, Flask-WTF, Flask-CORS, fastapi, databricks-sdk, mlflow-tracing, mlflow-skinny, mlflow
+#9 34.90 Successfully installed Flask-3.1.3 Flask-CORS-6.0.5 Flask-WTF-1.3.0 Mako-1.4.3 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 blinker-1.9.0 cachetools-7.3.3 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.2 click-8.5.1 cloudpickle-3.1.3 contourpy-1.4.0 cryptography-46.0.7 cycler-0.12.1 databricks-sdk-0.169.0 docker-7.2.0 fastapi-0.163.2 fonttools-4.68.0 frozenlist-1.8.0 gitdb-4.0.12 gitpython-3.2.1 google-auth-2.63.0 graphene-3.4.3 graphql-core-3.2.14 graphql-relay-3.2.0 gunicorn-25.3.0 h11-0.16.0 huey-2.6.0 idna-3.20 importlib_metadata-9.1.0 itsdangerous-2.2.0 jinja2-3.1.6 joblib-1.6.0 kiwisolver-1.5.1 markupsafe-3.0.4 matplotlib-3.11.2 mlflow-3.12.0 mlflow-skinny-3.12.0 mlflow-tracing-3.12.0 multidict-7.2.1 narwhals-2.29.0 numpy-2.5.5 opentelemetry-api-1.45.2 opentelemetry-proto-1.45.2 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 packaging-26.3 pandas-2.3.3 pillow-13.0.0 prettytable-3.19.0 propcache-0.5.4 protobuf-7.36.2 pyarrow-23.0.1 pyasn1-0.6.5 pyasn1-modules-0.4.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyparsing-3.3.3 python-dateutil-2.9.0.post0 python-dotenv-1.2.4 pytz-2026.6 pyyaml-6.0.4 requests-2.34.2 scikit-learn-1.9.1 scipy-1.18.1 six-1.17.0 skops-0.16.0 smmap-5.0.3 sqlalchemy-2.1.9 sqlparse-0.6.1 starlette-0.52.1 threadpoolctl-3.8.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.54.0 wcwidth-0.9.4 werkzeug-3.1.9 wtforms-3.3.2 yarl-1.25.1 zipp-4.1.2
+#9 DONE 36.5s
+
+#10 [stage-0 5/6] RUN useradd -m -u 10001 app && mkdir -p /data && chown app /data
+#10 DONE 0.2s
+
+#11 [stage-0 6/6] WORKDIR /data
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 29.7s done
+#12 exporting manifest sha256:5f3cc46ae7d86242c4bec91e8f17775541ae4e2f61f59452d4c8e2acd35e1571 done
+#12 exporting config sha256:96900afd39ec609d44aaba2e5182ca180a5a60bd7ab2a9e9d39a6321e927ff52 done
+#12 exporting attestation manifest sha256:a00260fd13b80e140a135b72594b983fb95509b833ac9a4c4abb7d92e1e597cb done
+#12 exporting manifest list sha256:7948117066015074edf80e60444b486cd9154614af0a732f09cbff7a3831310d done
+#12 naming to docker.io/authlineage/mlflow:3.12.0 done
+#12 unpacking to docker.io/authlineage/mlflow:3.12.0
+#12 unpacking to docker.io/authlineage/mlflow:3.12.0 7.8s done
+#12 DONE 37.6s

@@ -1,0 +1,50 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.08kB done
+#1 DONE 0.0s
+
+#2 [context wheels] load .dockerignore
+#2 transferring wheels: 2B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/authlineage/base:noble-py312
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/6] FROM docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365
+#5 resolve docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365 done
+#5 DONE 0.0s
+
+#6 [context wheels] load from client
+#6 transferring wheels: 5.33kB done
+#6 DONE 0.0s
+
+#7 [stage-0 2/6] RUN python3 -m venv /opt/app
+#7 CACHED
+
+#8 [stage-0 3/6] COPY --from=wheels . /wheels
+#8 CACHED
+
+#9 [stage-0 4/6] RUN /opt/app/bin/pip install --no-index --find-links /wheels "mlflow[auth]==3.10.1" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt && sha256sum /wheels/* > /opt/app/WHEELS.sha256
+#9 CACHED
+
+#10 [stage-0 5/6] RUN useradd -m -u 10001 app && mkdir -p /data && chown app /data
+#10 CACHED
+
+#11 [stage-0 6/6] WORKDIR /data
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers 0.0s done
+#12 exporting manifest sha256:357b04e7b3a401b78fdcf1bbf2b5853c5765804a53d16703f4309f6843824f3c done
+#12 exporting config sha256:643b6f519cb9639a1b5d7191270a0dc7266c704980ce753c156606aa6beac5b9 done
+#12 exporting attestation manifest sha256:3c81b0512f6bdfb7a7af85ef783f9f901a73c183b2ee63ef9dbb0d476e278a5e
+#12 exporting attestation manifest sha256:3c81b0512f6bdfb7a7af85ef783f9f901a73c183b2ee63ef9dbb0d476e278a5e done
+#12 exporting manifest list sha256:2037dd62c1f73667390e5b8c6ee1ae29a051d8eea4efb1bc3ba9d8dc59b21da5 done
+#12 naming to docker.io/authlineage/mlflow:3.10.1 done
+#12 unpacking to docker.io/authlineage/mlflow:3.10.1 done
+#12 DONE 0.1s

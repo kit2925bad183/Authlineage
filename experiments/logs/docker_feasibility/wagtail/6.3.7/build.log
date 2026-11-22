@@ -1,0 +1,237 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 955B done
+#1 DONE 0.0s
+
+#2 [context wheels] load .dockerignore
+#2 transferring wheels: 2B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/authlineage/base:noble-py312
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/7] FROM docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365
+#5 resolve docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365 done
+#5 DONE 0.0s
+
+#6 [context wheels] load from client
+#6 transferring wheels: 1.86kB done
+#6 DONE 0.0s
+
+#7 [stage-0 3/7] COPY --from=wheels . /wheels
+#7 CACHED
+
+#8 [stage-0 5/7] RUN useradd -m -u 10001 app && mkdir -p /site && chown app /site
+#8 CACHED
+
+#9 [stage-0 2/7] RUN python3 -m venv /opt/app
+#9 CACHED
+
+#10 [stage-0 4/7] RUN /opt/app/bin/pip install --no-index --find-links /wheels "wagtail==6.3.7" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt && sha256sum /wheels/* > /opt/app/WHEELS.sha256
+#10 CACHED
+
+#11 [stage-0 6/7] WORKDIR /site
+#11 CACHED
+
+#12 [stage-0 7/7] RUN /opt/app/bin/wagtail start alsite /site && /opt/app/bin/python manage.py migrate --noinput
+#12 0.252 Creating a Wagtail project called alsite using the default Wagtail template
+#12 0.252 Success! alsite has been created
+#12 1.050 Operations to perform:
+#12 1.050   Apply all migrations: admin, auth, contenttypes, home, sessions, taggit, wagtailadmin, wagtailcore, wagtaildocs, wagtailembeds, wagtailforms, wagtailimages, wagtailredirects, wagtailsearch, wagtailusers
+#12 1.050 Running migrations:
+#12 1.050   Applying contenttypes.0001_initial... OK
+#12 1.055   Applying auth.0001_initial... OK
+#12 1.066   Applying admin.0001_initial... OK
+#12 1.072   Applying admin.0002_logentry_remove_auto_add... OK
+#12 1.083   Applying admin.0003_logentry_add_action_flag_choices... OK
+#12 1.088   Applying contenttypes.0002_remove_content_type_name... OK
+#12 1.099   Applying auth.0002_alter_permission_name_max_length... OK
+#12 1.106   Applying auth.0003_alter_user_email_max_length... OK
+#12 1.113   Applying auth.0004_alter_user_username_opts... OK
+#12 1.120   Applying auth.0005_alter_user_last_login_null... OK
+#12 1.128   Applying auth.0006_require_contenttypes_0002... OK
+#12 1.130   Applying auth.0007_alter_validators_add_error_messages... OK
+#12 1.139   Applying auth.0008_alter_user_username_max_length... OK
+#12 1.148   Applying auth.0009_alter_user_last_name_max_length... OK
+#12 1.157   Applying auth.0010_alter_group_name_max_length... OK
+#12 1.166   Applying auth.0011_update_proxy_permissions... OK
+#12 1.173   Applying auth.0012_alter_user_first_name_max_length... OK
+#12 1.183   Applying wagtailcore.0001_squashed_0016_change_page_url_path_to_text_field... OK
+#12 1.295   Applying wagtailcore.0017_change_edit_page_permission_description... OK
+#12 1.302   Applying wagtailcore.0018_pagerevision_submitted_for_moderation_index... OK
+#12 1.312   Applying wagtailcore.0019_verbose_names_cleanup... OK
+#12 1.338   Applying wagtailcore.0020_add_index_on_page_first_published_at... OK
+#12 1.349   Applying wagtailcore.0021_capitalizeverbose... OK
+#12 1.561   Applying wagtailcore.0022_add_site_name... OK
+#12 1.570   Applying wagtailcore.0023_alter_page_revision_on_delete_behaviour... OK
+#12 1.578   Applying wagtailcore.0024_collection... OK
+#12 1.581   Applying wagtailcore.0025_collection_initial_data... OK
+#12 1.589   Applying wagtailcore.0026_group_collection_permission... OK
+#12 1.602   Applying wagtailcore.0027_fix_collection_path_collation... OK
+#12 1.610   Applying wagtailcore.0024_alter_page_content_type_on_delete_behaviour... OK
+#12 1.620   Applying wagtailcore.0028_merge... OK
+#12 1.621   Applying wagtailcore.0029_unicode_slugfield_dj19... OK
+#12 1.638   Applying wagtailcore.0030_index_on_pagerevision_created_at... OK
+#12 1.648   Applying wagtailcore.0031_add_page_view_restriction_types... OK
+#12 1.674   Applying wagtailcore.0032_add_bulk_delete_page_permission... OK
+#12 1.686   Applying wagtailcore.0033_remove_golive_expiry_help_text... OK
+#12 1.707   Applying wagtailcore.0034_page_live_revision... OK
+#12 1.725   Applying wagtailcore.0035_page_last_published_at... OK
+#12 1.734   Applying wagtailcore.0036_populate_page_last_published_at... OK
+#12 1.742   Applying wagtailcore.0037_set_page_owner_editable... OK
+#12 1.754   Applying wagtailcore.0038_make_first_published_at_editable... OK
+#12 1.765   Applying wagtailcore.0039_collectionviewrestriction... OK
+#12 1.794   Applying wagtailcore.0040_page_draft_title... OK
+#12 1.821   Applying home.0001_initial... OK
+#12 1.837   Applying home.0002_create_homepage... OK
+#12 1.852   Applying sessions.0001_initial... OK
+#12 1.856   Applying taggit.0001_initial... OK
+#12 1.869   Applying taggit.0002_auto_20150616_2121... OK
+#12 1.875   Applying taggit.0003_taggeditem_add_unique_index... OK
+#12 1.885   Applying taggit.0004_alter_taggeditem_content_type_alter_taggeditem_tag... OK
+#12 1.919   Applying taggit.0005_auto_20220424_2025... OK
+#12 1.929   Applying taggit.0006_rename_taggeditem_content_type_object_id_taggit_tagg_content_8fc721_idx... OK
+#12 1.950   Applying wagtailadmin.0001_create_admin_access_permissions... OK
+#12 1.964   Applying wagtailadmin.0002_admin... OK
+#12 1.966   Applying wagtailadmin.0003_admin_managed... OK
+#12 1.969   Applying wagtailadmin.0004_editingsession... OK
+#12 1.980   Applying wagtailadmin.0005_editingsession_is_editing... OK
+#12 1.990   Applying wagtailcore.0041_group_collection_permissions_verbose_name_plural... OK
+#12 1.996   Applying wagtailcore.0042_index_on_pagerevision_approved_go_live_at... OK
+#12 2.069   Applying wagtailcore.0043_lock_fields... OK
+#12 2.087   Applying wagtailcore.0044_add_unlock_grouppagepermission... OK
+#12 2.095   Applying wagtailcore.0045_assign_unlock_grouppagepermission... OK
+#12 2.106   Applying wagtailcore.0046_site_name_remove_null... OK
+#12 2.115   Applying wagtailcore.0047_add_workflow_models... OK
+#12 2.210   Applying wagtailcore.0048_add_default_workflows... OK
+#12 2.236   Applying wagtailcore.0049_taskstate_finished_by... OK
+#12 2.251   Applying wagtailcore.0050_workflow_rejected_to_needs_changes... OK
+#12 2.285   Applying wagtailcore.0051_taskstate_comment... OK
+#12 2.301   Applying wagtailcore.0052_pagelogentry... OK
+#12 2.319   Applying wagtailcore.0053_locale_model... OK
+#12 2.323   Applying wagtailcore.0054_initial_locale... OK
+#12 2.349   Applying wagtailcore.0055_page_locale_fields... OK
+#12 2.397   Applying wagtailcore.0056_page_locale_fields_populate... OK
+#12 2.416   Applying wagtailcore.0057_page_locale_fields_notnull... OK
+#12 2.473   Applying wagtailcore.0058_page_alias_of... OK
+#12 2.502   Applying wagtailcore.0059_apply_collection_ordering... OK
+#12 2.664   Applying wagtailcore.0060_fix_workflow_unique_constraint... OK
+#12 2.694   Applying wagtailcore.0061_change_promote_tab_helpt_text_and_verbose_names... OK
+#12 2.718   Applying wagtailcore.0062_comment_models_and_pagesubscription... OK
+#12 2.773   Applying wagtailcore.0063_modellogentry... OK
+#12 2.793   Applying wagtailcore.0064_log_timestamp_indexes... OK
+#12 2.827   Applying wagtailcore.0065_log_entry_uuid... OK
+#12 2.855   Applying wagtailcore.0066_collection_management_permissions... OK
+#12 2.875   Applying wagtailcore.0067_alter_pagerevision_content_json... OK
+#12 2.908   Applying wagtailcore.0068_log_entry_empty_object... OK
+#12 2.927   Applying wagtailcore.0069_log_entry_jsonfield... OK
+#12 2.987   Applying wagtailcore.0070_rename_pagerevision_revision... OK
+#12 3.290   Applying wagtailcore.0071_populate_revision_content_type... OK
+#12 3.308   Applying wagtailcore.0072_alter_revision_content_type_notnull... OK
+#12 3.351   Applying wagtailcore.0073_page_latest_revision... OK
+#12 3.371   Applying wagtailcore.0074_revision_object_str... OK
+#12 3.387   Applying wagtailcore.0075_populate_latest_revision_and_revision_object_str... OK
+#12 3.423   Applying wagtailcore.0076_modellogentry_revision... OK
+#12 3.447   Applying wagtailcore.0077_alter_revision_user... OK
+#12 3.466   Applying wagtailcore.0078_referenceindex... OK
+#12 3.487   Applying wagtailcore.0079_rename_taskstate_page_revision... OK
+#12 3.509   Applying wagtailcore.0080_generic_workflowstate... OK
+#12 3.736   Applying wagtailcore.0081_populate_workflowstate_content_type... OK
+#12 3.758   Applying wagtailcore.0082_alter_workflowstate_content_type_notnull... OK
+#12 3.806   Applying wagtailcore.0083_workflowcontenttype... OK
+#12 3.827   Applying wagtailcore.0084_add_default_page_permissions... OK
+#12 3.844   Applying wagtailcore.0085_add_grouppagepermission_permission... OK
+#12 3.881   Applying wagtailcore.0086_populate_grouppagepermission_permission... OK
+#12 3.927   Applying wagtailcore.0087_alter_grouppagepermission_unique_together_and_more... OK
+#12 3.994   Applying wagtailcore.0088_fix_log_entry_json_timestamps... OK
+#12 4.051   Applying wagtailcore.0089_log_entry_data_json_null_to_object... OK
+#12 4.073   Applying wagtailcore.0090_remove_grouppagepermission_permission_type... OK
+#12 4.139   Applying wagtailcore.0091_remove_revision_submitted_for_moderation... OK
+#12 4.244   Applying wagtailcore.0092_alter_collectionviewrestriction_password_and_more... OK
+#12 4.285   Applying wagtailcore.0093_uploadedfile... OK
+#12 4.308   Applying wagtailcore.0094_alter_page_locale... OK
+#12 4.329   Applying wagtaildocs.0001_initial... OK
+#12 4.354   Applying wagtaildocs.0002_initial_data... OK
+#12 4.379   Applying wagtaildocs.0003_add_verbose_names... OK
+#12 4.425   Applying wagtaildocs.0004_capitalizeverbose... OK
+#12 4.511   Applying wagtaildocs.0005_document_collection... OK
+#12 4.538   Applying wagtaildocs.0006_copy_document_permissions_to_collections... OK
+#12 4.564   Applying wagtaildocs.0005_alter_uploaded_by_user_on_delete_action... OK
+#12 4.584   Applying wagtaildocs.0007_merge... OK
+#12 4.587   Applying wagtaildocs.0008_document_file_size... OK
+#12 4.603   Applying wagtaildocs.0009_document_verbose_name_plural... OK
+#12 4.618   Applying wagtaildocs.0010_document_file_hash... OK
+#12 4.635   Applying wagtaildocs.0011_add_choose_permissions... OK
+#12 4.778   Applying wagtaildocs.0012_uploadeddocument... OK
+#12 4.805   Applying wagtaildocs.0013_delete_uploadeddocument... OK
+#12 4.809   Applying wagtaildocs.0014_alter_document_file_size... OK
+#12 4.828   Applying wagtailembeds.0001_initial... OK
+#12 4.834   Applying wagtailembeds.0002_add_verbose_names... OK
+#12 4.838   Applying wagtailembeds.0003_capitalizeverbose... OK
+#12 4.841   Applying wagtailembeds.0004_embed_verbose_name_plural... OK
+#12 4.845   Applying wagtailembeds.0005_specify_thumbnail_url_max_length... OK
+#12 4.852   Applying wagtailembeds.0006_add_embed_hash... OK
+#12 4.861   Applying wagtailembeds.0007_populate_hash... OK
+#12 4.885   Applying wagtailembeds.0008_allow_long_urls... OK
+#12 4.913   Applying wagtailembeds.0009_embed_cache_until... OK
+#12 4.920   Applying wagtailforms.0001_initial... OK
+#12 4.978   Applying wagtailforms.0002_add_verbose_names... OK
+#12 5.002   Applying wagtailforms.0003_capitalizeverbose... OK
+#12 5.025   Applying wagtailforms.0004_add_verbose_name_plural... OK
+#12 5.037   Applying wagtailforms.0005_alter_formsubmission_form_data... OK
+#12 5.052   Applying wagtailimages.0001_squashed_0021... OK
+#12 5.186   Applying wagtailimages.0022_uploadedimage... OK
+#12 5.214   Applying wagtailimages.0023_add_choose_permissions... OK
+#12 5.370   Applying wagtailimages.0024_index_image_file_hash... OK
+#12 5.389   Applying wagtailimages.0025_alter_image_file_alter_rendition_file... OK
+#12 5.421   Applying wagtailimages.0026_delete_uploadedimage... OK
+#12 5.424   Applying wagtailimages.0027_image_description... OK
+#12 5.445   Applying wagtailredirects.0001_initial... OK
+#12 5.473   Applying wagtailredirects.0002_add_verbose_names... OK
+#12 5.508   Applying wagtailredirects.0003_make_site_field_editable... OK
+#12 5.533   Applying wagtailredirects.0004_set_unique_on_path_and_site... OK
+#12 5.560   Applying wagtailredirects.0005_capitalizeverbose... OK
+#12 5.646   Applying wagtailredirects.0006_redirect_increase_max_length... OK
+#12 5.664   Applying wagtailredirects.0007_add_autocreate_fields... OK
+#12 5.708   Applying wagtailredirects.0008_add_verbose_name_plural... OK
+#12 5.720   Applying wagtailsearch.0001_initial... OK
+#12 5.776   Applying wagtailsearch.0002_add_verbose_names... OK
+#12 5.930   Applying wagtailsearch.0003_remove_editors_pick... OK
+#12 5.933   Applying wagtailsearch.0004_querydailyhits_verbose_name_plural... OK
+#12 5.937   Applying wagtailsearch.0005_create_indexentry... OK
+#12 5.975   Applying wagtailsearch.0006_customise_indexentry... OK
+#12 6.052   Applying wagtailsearch.0007_delete_editorspick... OK
+#12 6.055   Applying wagtailsearch.0008_remove_query_and_querydailyhits_models... OK
+#12 6.069   Applying wagtailsearch.0009_remove_ngram_autocomplete... OK
+#12 6.071   Applying wagtailusers.0001_initial... OK
+#12 6.098   Applying wagtailusers.0002_add_verbose_name_on_userprofile... OK
+#12 6.153   Applying wagtailusers.0003_add_verbose_names... OK
+#12 6.170   Applying wagtailusers.0004_capitalizeverbose... OK
+#12 6.225   Applying wagtailusers.0005_make_related_name_wagtail_specific... OK
+#12 6.252   Applying wagtailusers.0006_userprofile_prefered_language... OK
+#12 6.271   Applying wagtailusers.0007_userprofile_current_time_zone... OK
+#12 6.293   Applying wagtailusers.0008_userprofile_avatar... OK
+#12 6.313   Applying wagtailusers.0009_userprofile_verbose_name_plural... OK
+#12 6.329   Applying wagtailusers.0010_userprofile_updated_comments_notifications... OK
+#12 6.352   Applying wagtailusers.0011_userprofile_dismissibles... OK
+#12 6.371   Applying wagtailusers.0012_userprofile_theme... OK
+#12 6.393   Applying wagtailusers.0013_userprofile_density... OK
+#12 6.413   Applying wagtailusers.0014_userprofile_contrast... OK
+#12 DONE 7.0s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 4.5s done
+#13 exporting manifest sha256:4431e072ed5ae566d52624ae72803990560d7566d15567c2de33b6169d3c0f0f done
+#13 exporting config sha256:c372b1e9c7175ffaaf58f866feea98651cc41825a15b6793d6625f38a55d4963 done
+#13 exporting attestation manifest sha256:166095627772d682feac024f83a1a7a1005a380f38e42fb349d85b74863ae3a7 done
+#13 exporting manifest list sha256:6d1e043728a2a0efd2b46c718c7c152b071e9515a27cb64d9ae14ddaa05194bf done
+#13 naming to docker.io/authlineage/wagtail:6.3.7 done
+#13 unpacking to docker.io/authlineage/wagtail:6.3.7
+#13 unpacking to docker.io/authlineage/wagtail:6.3.7 2.2s done
+#13 DONE 6.8s

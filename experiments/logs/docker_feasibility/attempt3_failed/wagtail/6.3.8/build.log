@@ -1,0 +1,49 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 798B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/authlineage/base:noble-py312
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [stage-0 1/6] FROM docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365
+#4 resolve docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365 0.0s done
+#4 CACHED
+
+#5 [stage-0 2/6] RUN python3 -m venv /opt/app
+#5 DONE 2.7s
+
+#6 [stage-0 3/6] RUN --mount=type=secret,id=pipcert,required=false     if [ -f /run/secrets/pipcert ]; then export PIP_CERT=/run/secrets/pipcert; fi;     /opt/app/bin/pip install --no-cache-dir "wagtail==6.3.8" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt
+#6 0.355 WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93120dbb90>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+#6 0.856 WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93120dbfb0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+#6 1.857 WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93121002f0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+#6 3.858 WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93121004d0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+#6 7.860 WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93121006e0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+#6 7.865 ERROR: Could not find a version that satisfies the requirement wagtail==6.3.8 (from versions: none)
+#6 7.865 ERROR: No matching distribution found for wagtail==6.3.8
+#6 ERROR: process "/bin/sh -c if [ -f /run/secrets/pipcert ]; then export PIP_CERT=/run/secrets/pipcert; fi;     /opt/app/bin/pip install --no-cache-dir \"wagtail==${APP_VERSION}\" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt" did not complete successfully: exit code: 1
+------
+ > [stage-0 3/6] RUN --mount=type=secret,id=pipcert,required=false     if [ -f /run/secrets/pipcert ]; then export PIP_CERT=/run/secrets/pipcert; fi;     /opt/app/bin/pip install --no-cache-dir "wagtail==6.3.8" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt:
+0.355 WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93120dbb90>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+0.856 WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93120dbfb0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+1.857 WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93121002f0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+3.858 WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93121004d0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+7.860 WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f93121006e0>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/wagtail/
+7.865 ERROR: Could not find a version that satisfies the requirement wagtail==6.3.8 (from versions: none)
+7.865 ERROR: No matching distribution found for wagtail==6.3.8
+------
+Dockerfile:6
+--------------------
+   5 |     RUN python3 -m venv /opt/app
+   6 | >>> RUN --mount=type=secret,id=pipcert,required=false \
+   7 | >>>     if [ -f /run/secrets/pipcert ]; then export PIP_CERT=/run/secrets/pipcert; fi; \
+   8 | >>>     /opt/app/bin/pip install --no-cache-dir "wagtail==${APP_VERSION}" && \
+   9 | >>>     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt
+  10 |     RUN useradd -m -u 10001 app && mkdir -p /site && chown app /site
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c if [ -f /run/secrets/pipcert ]; then export PIP_CERT=/run/secrets/pipcert; fi;     /opt/app/bin/pip install --no-cache-dir \"wagtail==${APP_VERSION}\" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt" did not complete successfully: exit code: 1

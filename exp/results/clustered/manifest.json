@@ -1,0 +1,71 @@
+{
+  "script": "scripts/analyse_clustered.py",
+  "script_sha256": "74c3ec9a47ecbefb1e2f07b46c45c83d898dc5d0f56abafd435f9a637833f5f5",
+  "input": "exp/test_results.csv",
+  "input_sha256": "d92459fd9e506bf6bb15cc5ab5d10b7b40d1cdc6bf662fa8b548ad88a7f108f2",
+  "cluster_column": "seed",
+  "n_clusters": 150,
+  "n_units": 600,
+  "bootstrap_B": 10000,
+  "n_perm_mc": 100000,
+  "seed": 20261121,
+  "exact_limit": 20,
+  "python": "3.13.18",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "scipy": "1.16.3",
+  "statsmodels": "0.14.5",
+  "originals_intact_before": true,
+  "originals_intact_after": true,
+  "details": {
+    "P-H1": {
+      "nonzero_clusters": 81,
+      "gee": {
+        "status": "OK",
+        "log_odds_ratio": 3.374672234717928,
+        "robust_se": 0.3742019011449246,
+        "z": 9.018319320112038,
+        "p_one_sided": 0.0,
+        "converged": true
+      }
+    },
+    "P-H2": {
+      "nonzero_clusters": 12,
+      "gee": {
+        "status": "OK",
+        "log_odds_ratio": 2.190757537376781,
+        "robust_se": 0.7573944224203243,
+        "z": 2.8924923032519985,
+        "p_one_sided": 0.001910992732401029,
+        "converged": true
+      }
+    },
+    "P-H3": {
+      "nonzero_clusters": 10,
+      "gee": {
+        "status": "OK",
+        "log_odds_ratio": 0.5987577319829662,
+        "robust_se": 0.21354780619757302,
+        "z": 2.803858033685439,
+        "p_one_sided": 0.002524756678108586,
+        "converged": true
+      }
+    },
+    "P-H4": {
+      "nonzero_clusters": 34,
+      "gee": {
+        "status": "OK",
+        "log_odds_ratio": 1.1476409995568857,
+        "robust_se": 0.2744882968800193,
+        "z": 4.181019783362667,
+        "p_one_sided": 1.4510230531450397e-05,
+        "converged": true
+      }
+    }
+  },
+  "outputs": {
+    "clustered_summary.csv": "107b7881c37e5b1f809c5f2ad963972f43f23e0f4ac4b775b1baa8bd8d3eef09",
+    "clustered_tests.csv": "d058fa361b9287b17c995c87bfa3d391ac866281edf732f464459bb2f0130d7e",
+    "bootstrap_seed.txt": "428ab8edbd708d6adffc4334776fa01b2948208fab01acb9e4c96f17779a5247"
+  }
+}

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Unlicensed third-party dataset files: local cache only, never committed (see docs/DATASET_PROVENANCE.md)
+benchmarks/metadata/_cache/
+# Large local artefacts
+wheelhouse/
+*.tar
+.env
+secrets/
+AUTHLINEAGE_PUBLICATION_PACKAGE/
+READY_TO_SUBMIT/
+AUTHLINEAGE_PAPER_FINAL/

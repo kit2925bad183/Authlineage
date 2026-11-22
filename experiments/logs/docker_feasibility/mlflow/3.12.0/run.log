@@ -1,0 +1,12 @@
+WARNING: Accepting ALL hosts. This may leave the server vulnerable to DNS rebinding attacks.
+Registry store URI not provided. Using backend store URI.
+2026/11/21 12:37:05 INFO:     172.18.0.1:57452 - "GET /health HTTP/1.1" 200 OK
+2026/11/21 12:37:01 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+2026/11/21 12:37:02 INFO mlflow.store.db.utils: Updating database tables
+[MLflow] Security middleware enabled. Allowed hosts: *.
+2026/11/21 12:37:05 WARNING mlflow.server.auth: This feature is still experimental and may change in a future release without warning
+2026/11/21 12:37:05 INFO mlflow.server.auth: Created admin user 'admin'. It is recommended that you set a new password as soon as possible on /api/2.0/mlflow/users/update-password.
+2026/11/21 12:37:05 INFO:     Started server process [12]
+2026/11/21 12:37:05 INFO:     Waiting for application startup.
+2026/11/21 12:37:05 INFO:     Application startup complete.
+2026/11/21 12:37:05 INFO:     Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)

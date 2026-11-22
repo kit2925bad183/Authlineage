@@ -1,0 +1,41 @@
+# Gate G2 — Docker feasibility plan. Subjects come from the ABSENTIA BAC-Bench seed list (no substitution).
+# Release mapping rule: "vulnerable" = last official release on the same release line that does NOT contain
+# the fixing commit; "fixed" = first official release containing it (checked with git merge-base --is-ancestor);
+# "later" = subsequent official releases on that line. Artifacts = official PyPI releases.
+base_image: authlineage/base:noble-py312
+network: al-sandbox            # created with --internal (no egress)
+build_timeout_s: 1200
+health_timeout_s: 180
+wheelhouse: ../work/wheelhouse   # relative to repo root; created by scripts/prepare_wheelhouse.sh
+subjects:
+  - app: mlflow
+    framework: flask
+    bac_bench_id: mlflow-ghsa-46r5-x6jq-v8g6
+    repo: https://github.com/mlflow/mlflow
+    vulnerable_commit: 990c8a780aa111f69842b0f42ce74af467fe9f57
+    fixed_commit: 005b959cacda05d1423356cfcbd9ebeda8ff96a7
+    recipe: docker/recipes/mlflow
+    port: 5000
+    health_path: /health
+    pip_spec: "mlflow[auth]"   # basic-auth app needs the [auth] extra (Flask-WTF)
+    run_env: {MLFLOW_FLASK_SERVER_SECRET_KEY: authlineage-sandbox-test-only, MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"}
+    # job runner disabled: unrelated to authorization and its worker processes fail inside the sandbox (attempt 3 logs)
+    releases:
+      - {version: "3.10.1", role: vulnerable, tag: v3.10.1}
+      - {version: "3.11.1", role: fixed, tag: v3.11.1}
+      - {version: "3.12.0", role: later, tag: v3.12.0}
+      - {version: "3.13.0", role: later, tag: v3.13.0}
+  - app: wagtail
+    framework: django
+    bac_bench_id: wagtail-ghsa-4qvv-g3vr-m348
+    repo: https://github.com/wagtail/wagtail
+    vulnerable_commit: 954c967ff50daaffbace0b18ac9341e35e54a918
+    fixed_commit: 01fd3477365a193e6a8270311defb76e890d2719
+    recipe: docker/recipes/wagtail
+    port: 8000
+    health_path: /admin/login/
+    releases:
+      - {version: "6.3.5", role: vulnerable, tag: v6.3.5}
+      - {version: "6.3.6", role: fixed, tag: v6.3.6}
+      - {version: "6.3.7", role: later, tag: v6.3.7}
+      - {version: "6.3.8", role: later, tag: v6.3.8}

@@ -1,0 +1,2216 @@
+[
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/",
+  "handler": "django.contrib.admin.sites.AdminSite.index",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/login/",
+  "handler": "django.contrib.admin.sites.AdminSite.login",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/logout/",
+  "handler": "django.contrib.admin.sites.AdminSite.logout",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/password_change/",
+  "handler": "django.contrib.admin.sites.AdminSite.password_change",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/password_change/done/",
+  "handler": "django.contrib.admin.sites.AdminSite.password_change_done",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/autocomplete/",
+  "handler": "django.contrib.admin.sites.AdminSite.autocomplete_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/jsi18n/",
+  "handler": "django.contrib.admin.sites.AdminSite.i18n_javascript",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/r/<path:content_type_id>/<path:object_id>/",
+  "handler": "django.contrib.contenttypes.views.shortcut",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtaildocs/document/",
+  "handler": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtaildocs/document/add/",
+  "handler": "django.contrib.admin.options.ModelAdmin.add_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtaildocs/document/<path:object_id>/history/",
+  "handler": "django.contrib.admin.options.ModelAdmin.history_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtaildocs/document/<path:object_id>/delete/",
+  "handler": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtaildocs/document/<path:object_id>/change/",
+  "handler": "django.contrib.admin.options.ModelAdmin.change_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtaildocs/document/<path:object_id>/",
+  "handler": "django.views.generic.base.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtailimages/image/",
+  "handler": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtailimages/image/add/",
+  "handler": "django.contrib.admin.options.ModelAdmin.add_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtailimages/image/<path:object_id>/history/",
+  "handler": "django.contrib.admin.options.ModelAdmin.history_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtailimages/image/<path:object_id>/delete/",
+  "handler": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtailimages/image/<path:object_id>/change/",
+  "handler": "django.contrib.admin.options.ModelAdmin.change_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/wagtailimages/image/<path:object_id>/",
+  "handler": "django.views.generic.base.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/merge-tags/",
+  "handler": "taggit.admin.TagAdmin.merge_tags_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/",
+  "handler": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/add/",
+  "handler": "django.contrib.admin.options.ModelAdmin.add_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/<path:object_id>/history/",
+  "handler": "django.contrib.admin.options.ModelAdmin.history_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/<path:object_id>/delete/",
+  "handler": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/<path:object_id>/change/",
+  "handler": "django.contrib.admin.options.ModelAdmin.change_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/taggit/tag/<path:object_id>/",
+  "handler": "django.views.generic.base.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/group/",
+  "handler": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/group/add/",
+  "handler": "django.contrib.admin.options.ModelAdmin.add_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/group/<path:object_id>/history/",
+  "handler": "django.contrib.admin.options.ModelAdmin.history_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/group/<path:object_id>/delete/",
+  "handler": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/group/<path:object_id>/change/",
+  "handler": "django.contrib.admin.options.ModelAdmin.change_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/group/<path:object_id>/",
+  "handler": "django.views.generic.base.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/<id>/password/",
+  "handler": "django.contrib.auth.admin.UserAdmin.user_change_password",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/",
+  "handler": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/add/",
+  "handler": "django.contrib.auth.admin.UserAdmin.add_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/<path:object_id>/history/",
+  "handler": "django.contrib.admin.options.ModelAdmin.history_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/<path:object_id>/delete/",
+  "handler": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/<path:object_id>/change/",
+  "handler": "django.contrib.admin.options.ModelAdmin.change_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/auth/user/<path:object_id>/",
+  "handler": "django.views.generic.base.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/^{app_label}/",
+  "handler": "django.contrib.admin.sites.AdminSite.app_index",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/django-admin/{url}",
+  "handler": "django.contrib.admin.sites.AdminSite.catch_all_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/",
+  "handler": "wagtail.admin.views.home.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/test404/",
+  "handler": "django.views.generic.base.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^pages/",
+  "handler": "wagtail.admin.api.views.PagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^pages/<int:pk>/",
+  "handler": "wagtail.admin.api.views.PagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^pages/find/",
+  "handler": "wagtail.admin.api.views.PagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^pages/<int:pk>/action/<str:action_name>/",
+  "handler": "wagtail.admin.api.views.PagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^documents/",
+  "handler": "wagtail.documents.api.admin.views.DocumentsAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^documents/<int:pk>/",
+  "handler": "wagtail.documents.api.admin.views.DocumentsAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^documents/find/",
+  "handler": "wagtail.documents.api.admin.views.DocumentsAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^images/",
+  "handler": "wagtail.images.api.admin.views.ImagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^images/<int:pk>/",
+  "handler": "wagtail.images.api.admin.views.ImagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/api/main/^images/find/",
+  "handler": "wagtail.images.api.admin.views.ImagesAdminAPIViewSet",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/failwhale/",
+  "handler": "wagtail.admin.views.home.error_test",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/",
+  "handler": "wagtail.admin.views.pages.listing.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:parent_page_id>/",
+  "handler": "wagtail.admin.views.pages.listing.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:parent_page_id>/results/",
+  "handler": "wagtail.admin.views.pages.listing.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/bulk/<str:app_label>/<str:model_name>/<str:action>/",
+  "handler": "wagtail.admin.views.bulk_action.dispatcher.index",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/add/<slug:content_type_app_name>/<slug:content_type_model_name>/<int:parent_page_id>/",
+  "handler": "wagtail.admin.views.pages.create.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/add/<slug:content_type_app_name>/<slug:content_type_model_name>/<int:parent_page_id>/preview/",
+  "handler": "wagtail.admin.views.pages.preview.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/usage/<slug:content_type_app_name>/<slug:content_type_model_name>/",
+  "handler": "wagtail.admin.views.pages.usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/usage/<slug:content_type_app_name>/<slug:content_type_model_name>/results/",
+  "handler": "wagtail.admin.views.pages.usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/usage/",
+  "handler": "wagtail.admin.views.pages.usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/edit/",
+  "handler": "wagtail.admin.views.pages.edit.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/edit/preview/",
+  "handler": "wagtail.admin.views.pages.preview.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/view_draft/",
+  "handler": "wagtail.admin.views.pages.preview.view_draft",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:parent_page_id>/add_subpage/",
+  "handler": "wagtail.admin.views.pages.create.add_subpage",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/delete/",
+  "handler": "wagtail.admin.views.pages.delete.delete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/unpublish/",
+  "handler": "wagtail.admin.views.pages.unpublish.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/convert_alias/",
+  "handler": "wagtail.admin.views.pages.convert_alias.convert_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/search/",
+  "handler": "wagtail.admin.views.pages.search.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/search/results/",
+  "handler": "wagtail.admin.views.pages.search.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_to_move_id>/move/",
+  "handler": "wagtail.admin.views.pages.move.move_choose_destination",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_to_move_id>/move/<int:destination_id>/confirm/",
+  "handler": "wagtail.admin.views.pages.move.move_confirm",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_to_move_id>/set_position/",
+  "handler": "wagtail.admin.views.pages.ordering.set_page_position",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/copy/",
+  "handler": "wagtail.admin.views.pages.copy.copy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/workflow/action/<int:page_id>/<slug:action_name>/<int:task_state_id>/",
+  "handler": "wagtail.admin.views.pages.workflow.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/workflow/collect_action_data/<int:page_id>/<slug:action_name>/<int:task_state_id>/",
+  "handler": "wagtail.admin.views.pages.workflow.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/workflow/confirm_cancellation/<int:page_id>/",
+  "handler": "wagtail.admin.views.pages.workflow.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/workflow/preview/<int:page_id>/<int:task_id>/",
+  "handler": "wagtail.admin.views.pages.workflow.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/privacy/",
+  "handler": "wagtail.admin.views.page_privacy.set_privacy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/lock/",
+  "handler": "wagtail.admin.views.pages.lock.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/unlock/",
+  "handler": "wagtail.admin.views.pages.lock.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/revisions/",
+  "handler": "wagtail.admin.views.pages.revisions.revisions_index",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/revisions/<int:revision_id>/view/",
+  "handler": "wagtail.admin.views.pages.revisions.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/revisions/<int:revision_id>/revert/",
+  "handler": "wagtail.admin.views.pages.revisions.revisions_revert",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/revisions/<int:revision_id>/unschedule/",
+  "handler": "wagtail.admin.views.pages.revisions.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/^(\\d+)/revisions/compare/(live|earliest|\\d+)...(live|latest|\\d+)/",
+  "handler": "wagtail.admin.views.pages.revisions.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/workflow_history/",
+  "handler": "wagtail.admin.views.pages.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/workflow_history/detail/<int:workflow_state_id>/",
+  "handler": "wagtail.admin.views.pages.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/history/",
+  "handler": "wagtail.admin.views.pages.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/pages/<int:page_id>/history/results/",
+  "handler": "wagtail.admin.views.pages.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-page/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-page/<int:parent_page_id>/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-page/search/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-page/chosen-multiple/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-external-link/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-email-link/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-phone-link/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/choose-anchor-link/",
+  "handler": "wagtail.admin.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/tag-autocomplete/",
+  "handler": "wagtail.admin.views.tags.autocomplete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/tag-autocomplete/<slug:app_name>/<slug:model_name>/",
+  "handler": "wagtail.admin.views.tags.autocomplete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/collections/",
+  "handler": "wagtail.admin.views.collections.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/collections/add/",
+  "handler": "wagtail.admin.views.collections.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/collections/<int:pk>/",
+  "handler": "wagtail.admin.views.collections.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/collections/<int:pk>/delete/",
+  "handler": "wagtail.admin.views.collections.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/collections/<int:collection_id>/privacy/",
+  "handler": "wagtail.admin.views.collection_privacy.set_privacy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/list/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/list/results/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/add/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/enable/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.enable_workflow",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/disable/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/edit/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/usage/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/usage/<int:pk>/results/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/remove/<int:page_pk>/",
+  "handler": "wagtail.admin.views.workflows.remove_workflow",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/remove/<int:page_pk>/<int:workflow_pk>/",
+  "handler": "wagtail.admin.views.workflows.remove_workflow",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/add/<str:app_label>/<str:model_name>/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/select_type/",
+  "handler": "wagtail.admin.views.workflows.select_task_type",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/index/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/index/results/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/edit/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/disable/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/tasks/enable/<int:pk>/",
+  "handler": "wagtail.admin.views.workflows.enable_task",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/task_chooser/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/task_chooser/results/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/task_chooser/create/",
+  "handler": "wagtail.admin.views.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/workflows/task_chooser/<int:task_id>/",
+  "handler": "wagtail.admin.views.workflows.task_chosen",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/locked/",
+  "handler": "wagtail.admin.views.reports.locked_pages.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/locked/results/",
+  "handler": "wagtail.admin.views.reports.locked_pages.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/workflow/",
+  "handler": "wagtail.admin.views.reports.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/workflow/results/",
+  "handler": "wagtail.admin.views.reports.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/workflow_tasks/",
+  "handler": "wagtail.admin.views.reports.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/workflow_tasks/results/",
+  "handler": "wagtail.admin.views.reports.workflows.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/site-history/",
+  "handler": "wagtail.admin.views.reports.audit_logging.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/site-history/results/",
+  "handler": "wagtail.admin.views.reports.audit_logging.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/aging-pages/",
+  "handler": "wagtail.admin.views.reports.aging_pages.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/aging-pages/results/",
+  "handler": "wagtail.admin.views.reports.aging_pages.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/page-types-usage/",
+  "handler": "wagtail.admin.views.reports.page_types_usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/reports/page-types-usage/results/",
+  "handler": "wagtail.admin.views.reports.page_types_usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/account/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/logout/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/dismissibles/",
+  "handler": "wagtail.admin.views.dismissibles.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/editing-sessions/ping/<str:app_label>/<str:model_name>/<str:object_id>/<int:session_id>/",
+  "handler": "wagtail.admin.views.editing_sessions.ping",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/editing-sessions/release/<int:session_id>/",
+  "handler": "wagtail.admin.views.editing_sessions.release",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/forms/",
+  "handler": "wagtail.contrib.forms.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/forms/results/",
+  "handler": "wagtail.contrib.forms.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/forms/submissions/<int:page_id>/",
+  "handler": "wagtail.contrib.forms.views.get_submissions_list_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/forms/submissions/<int:page_id>/results/",
+  "handler": "wagtail.contrib.forms.views.get_submissions_list_view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/forms/submissions/<int:page_id>/delete/",
+  "handler": "wagtail.contrib.forms.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/",
+  "handler": "wagtail.contrib.redirects.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/results/",
+  "handler": "wagtail.contrib.redirects.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/add/",
+  "handler": "wagtail.contrib.redirects.views.add",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/<int:redirect_id>/",
+  "handler": "wagtail.contrib.redirects.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/<int:redirect_id>/delete/",
+  "handler": "wagtail.contrib.redirects.views.delete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/import/",
+  "handler": "wagtail.contrib.redirects.views.start_import",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/redirects/import/process/",
+  "handler": "wagtail.contrib.redirects.views.process_import",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/embeds/chooser/",
+  "handler": "wagtail.embeds.views.chooser.chooser",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/embeds/chooser/upload/",
+  "handler": "wagtail.embeds.views.chooser.chooser_upload",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/snippets/",
+  "handler": "wagtail.snippets.views.snippets.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/",
+  "handler": "wagtail.documents.views.documents.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/results/",
+  "handler": "wagtail.documents.views.documents.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/add/",
+  "handler": "wagtail.documents.views.documents.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/edit/<int:document_id>/",
+  "handler": "wagtail.documents.views.documents.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/delete/<int:document_id>/",
+  "handler": "wagtail.documents.views.documents.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/multiple/add/",
+  "handler": "wagtail.documents.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/multiple/<int:doc_id>/",
+  "handler": "wagtail.documents.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/multiple/create_from_uploaded_document/<int:uploaded_file_id>/",
+  "handler": "wagtail.documents.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/multiple/<int:doc_id>/delete/",
+  "handler": "wagtail.documents.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/multiple/delete_upload/<int:uploaded_file_id>/",
+  "handler": "wagtail.documents.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/usage/<int:document_id>/",
+  "handler": "wagtail.documents.views.documents.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/results/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/<int:image_id>/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/<int:image_id>/delete/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/<int:image_id>/generate_url/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/<int:image_id>/generate_url/<str:filter_spec>/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/<int:image_id>/preview/<str:filter_spec>/",
+  "handler": "wagtail.images.views.images.preview",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/add/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/usage/<int:image_id>/",
+  "handler": "wagtail.images.views.images.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/multiple/add/",
+  "handler": "wagtail.images.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/multiple/<int:image_id>/",
+  "handler": "wagtail.images.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/multiple/create_from_uploaded_image/<int:uploaded_file_id>/",
+  "handler": "wagtail.images.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/multiple/<int:image_id>/delete/",
+  "handler": "wagtail.images.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/multiple/delete_upload/<int:uploaded_file_id>/",
+  "handler": "wagtail.images.views.multiple.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/",
+  "handler": "wagtail.sites.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/results/",
+  "handler": "wagtail.sites.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/new/",
+  "handler": "wagtail.sites.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/edit/<str:pk>/",
+  "handler": "wagtail.sites.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/delete/<str:pk>/",
+  "handler": "wagtail.sites.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/history/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/history-results/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/usage/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/copy/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.models.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/<str:pk>/",
+  "handler": "wagtail.admin.viewsets.model.ModelViewSet.redirect_to_edit_view.<locals>.redirect_to_edit",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sites/<str:pk>/delete/",
+  "handler": "wagtail.admin.viewsets.model.ModelViewSet.redirect_to_delete_view.<locals>.redirect_to_delete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/results/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/new/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/edit/<str:pk>/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/delete/<str:pk>/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/history/<str:pk>/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/history-results/<str:pk>/",
+  "handler": "wagtail.users.views.users.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/usage/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/copy/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.models.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/<str:pk>/",
+  "handler": "wagtail.admin.viewsets.model.ModelViewSet.redirect_to_edit_view.<locals>.redirect_to_edit",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/users/<str:pk>/delete/",
+  "handler": "wagtail.admin.viewsets.model.ModelViewSet.redirect_to_delete_view.<locals>.redirect_to_delete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/",
+  "handler": "wagtail.users.views.groups.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/results/",
+  "handler": "wagtail.users.views.groups.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/new/",
+  "handler": "wagtail.users.views.groups.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/edit/<str:pk>/",
+  "handler": "wagtail.users.views.groups.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/delete/<str:pk>/",
+  "handler": "wagtail.users.views.groups.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/history/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/history-results/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.history.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/usage/<str:pk>/",
+  "handler": "wagtail.admin.views.generic.usage.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/<str:pk>/",
+  "handler": "wagtail.admin.viewsets.model.ModelViewSet.redirect_to_edit_view.<locals>.redirect_to_edit",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/<str:pk>/delete/",
+  "handler": "wagtail.admin.viewsets.model.ModelViewSet.redirect_to_delete_view.<locals>.redirect_to_delete",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/groups/(\\d+)/users/",
+  "handler": "wagtail.users.views.groups.GroupViewSet.users_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/chooser/",
+  "handler": "wagtail.documents.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/chooser/results/",
+  "handler": "wagtail.documents.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/chooser/chosen/<str:pk>/",
+  "handler": "wagtail.documents.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/chooser/chosen-multiple/",
+  "handler": "wagtail.admin.views.generic.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/documents/chooser/create/",
+  "handler": "wagtail.documents.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/chooser/",
+  "handler": "wagtail.images.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/chooser/results/",
+  "handler": "wagtail.images.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/chooser/chosen/<str:pk>/",
+  "handler": "wagtail.images.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/chooser/chosen-multiple/",
+  "handler": "wagtail.images.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/chooser/create/",
+  "handler": "wagtail.images.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/images/chooser/<int:image_id>/select_format/",
+  "handler": "wagtail.images.views.chooser.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/sprite/",
+  "handler": "wagtail.admin.views.home.sprite",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/login/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/password_reset/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/password_reset/done/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/password_reset/confirm/<uidb64>/<token>/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/password_reset/complete/",
+  "handler": "wagtail.admin.views.account.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/jsi18n/",
+  "handler": "django.views.i18n.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/admin/^.*/",
+  "handler": "wagtail.admin.views.home.default",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/documents/^(\\d+)/(.*)",
+  "handler": "wagtail.documents.views.serve.serve",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/documents/authenticate_with_password/<int:restriction_id>/",
+  "handler": "wagtail.documents.views.serve.authenticate_with_password",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/search/",
+  "handler": "search.views.search",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/static/{path}",
+  "handler": "django.contrib.staticfiles.views.serve",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/media/{path}",
+  "handler": "django.views.static.serve",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/_util/authenticate_with_password/<int:page_view_restriction_id>/<int:page_id>/",
+  "handler": "wagtail.views.authenticate_with_password",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/_util/login/",
+  "handler": "django.contrib.auth.views.View.as_view.<locals>.view",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "ANY",
+  "path_template": "/((?:[\\w\\-]+/)*)",
+  "handler": "wagtail.views.serve",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ }
+]

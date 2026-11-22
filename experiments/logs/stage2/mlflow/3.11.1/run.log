@@ -1,0 +1,8 @@
+WARNING: Accepting ALL hosts. This may leave the server vulnerable to DNS rebinding attacks.
+Registry store URI not provided. Using backend store URI.
+2026/11/21 13:30:35 INFO:     172.18.0.1:50746 - "GET /health HTTP/1.1" 200 OK
+2026/11/21 13:30:35 INFO:     172.18.0.1:50762 - "GET /health HTTP/1.1" 200 OK
+2026/11/21 13:30:37 INFO:     172.18.0.1:58908 - "POST /api/2.0/mlflow/users/create HTTP/1.1" 200 OK
+2026/11/21 13:30:38 INFO:     172.18.0.1:58914 - "GET /api/2.0/mlflow/experiments/search?max_results=1 HTTP/1.1" 200 OK
+2026/11/21 13:30:38 INFO:     172.18.0.1:58928 - "POST /api/2.0/mlflow/users/create HTTP/1.1" 200 OK
+2026/11/21 13:30:38 INFO:     172.18.0.1:58944 - "GET /api/2.0/mlflow/experiments/search?max_results=1 HTTP/1.1" 200 OK

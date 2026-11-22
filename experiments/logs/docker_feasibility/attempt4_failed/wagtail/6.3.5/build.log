@@ -1,0 +1,90 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 953B done
+#1 DONE 0.0s
+
+#2 [context wheels] load .dockerignore
+#2 transferring wheels: 2B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/authlineage/base:noble-py312
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/7] FROM docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365
+#5 resolve docker.io/authlineage/base:noble-py312@sha256:8e4044b373894a0c1b2e1ef6284e1595a016f7a39d9a3d96eb9ad79883660365 done
+#5 DONE 0.0s
+
+#6 [stage-0 2/7] RUN python3 -m venv /opt/app
+#6 CACHED
+
+#7 [context wheels] load from client
+#7 transferring wheels: 33.35MB 0.4s done
+#7 DONE 0.4s
+
+#8 [stage-0 3/7] COPY --from=wheels . /wheels
+#8 DONE 0.1s
+
+#9 [stage-0 4/7] RUN /opt/app/bin/pip install --no-index --find-links /wheels "wagtail==6.3.5" &&     /opt/app/bin/pip freeze > /opt/app/FREEZE.txt && sha256sum /wheels/* > /opt/app/WHEELS.sha256
+#9 0.401 Looking in links: /wheels
+#9 0.413 Processing /wheels/wagtail-6.3.5-py3-none-any.whl
+#9 0.487 Processing /wheels/django-5.2.19-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.514 Processing /wheels/django_modelcluster-6.5-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.520 Processing /wheels/django_permissionedforms-0.1-py2.py3-none-any.whl (from wagtail==6.3.5)
+#9 0.525 Processing /wheels/django_taggit-6.1.0-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.530 Processing /wheels/django_treebeard-4.8.0-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.534 Processing /wheels/djangorestframework-3.18.3-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.540 Processing /wheels/django_filter-26.2-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.545 Processing /wheels/draftjs_exporter-5.2.0-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.549 Processing /wheels/pillow-11.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from wagtail==6.3.5)
+#9 0.560 Processing /wheels/beautifulsoup4-4.12.3-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.565 Processing /wheels/willow-1.12.0-py3-none-any.whl (from Willow[heif]<2,>=1.10.0->wagtail==6.3.5)
+#9 0.570 Processing /wheels/requests-2.34.2-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.576 Processing /wheels/l18n-2021.3-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.581 Processing /wheels/openpyxl-3.1.5-py2.py3-none-any.whl (from wagtail==6.3.5)
+#9 0.588 Processing /wheels/anyascii-0.3.3-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.604 Processing /wheels/telepath-0.3.1-py38-none-any.whl (from wagtail==6.3.5)
+#9 0.614 Processing /wheels/laces-0.1.2-py3-none-any.whl (from wagtail==6.3.5)
+#9 0.628 Processing /wheels/soupsieve-4.1.3-py3-none-any.whl (from beautifulsoup4<4.13,>=4.8->wagtail==6.3.5)
+#9 0.635 Processing /wheels/asgiref-3.13.0-py3-none-any.whl (from Django<6.0,>=4.2->wagtail==6.3.5)
+#9 0.639 Processing /wheels/sqlparse-0.6.1-py3-none-any.whl (from Django<6.0,>=4.2->wagtail==6.3.5)
+#9 0.657 Processing /wheels/pytz-2026.6-py2.py3-none-any.whl (from l18n>=2018.5->wagtail==6.3.5)
+#9 0.663 Processing /wheels/six-1.17.0-py2.py3-none-any.whl (from l18n>=2018.5->wagtail==6.3.5)
+#9 0.676 Processing /wheels/et_xmlfile-2.0.0-py3-none-any.whl (from openpyxl<4.0,>=3.0.10->wagtail==6.3.5)
+#9 0.693 Processing /wheels/charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from requests<3.0,>=2.11.1->wagtail==6.3.5)
+#9 0.698 Processing /wheels/idna-3.20-py3-none-any.whl (from requests<3.0,>=2.11.1->wagtail==6.3.5)
+#9 0.702 Processing /wheels/urllib3-2.8.0-py3-none-any.whl (from requests<3.0,>=2.11.1->wagtail==6.3.5)
+#9 0.706 Processing /wheels/certifi-2026.11.20-py3-none-any.whl (from requests<3.0,>=2.11.1->wagtail==6.3.5)
+#9 0.719 Processing /wheels/filetype-1.2.0-py2.py3-none-any.whl (from Willow<2,>=1.10.0->Willow[heif]<2,>=1.10.0->wagtail==6.3.5)
+#9 0.723 Processing /wheels/defusedxml-0.7.1-py2.py3-none-any.whl (from Willow<2,>=1.10.0->Willow[heif]<2,>=1.10.0->wagtail==6.3.5)
+#9 0.737 Processing /wheels/pillow_heif-1.8.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from Willow[heif]<2,>=1.10.0->wagtail==6.3.5)
+#9 0.963 Installing collected packages: pytz, filetype, draftjs_exporter, urllib3, telepath, sqlparse, soupsieve, six, Pillow, idna, et-xmlfile, defusedxml, charset_normalizer, certifi, asgiref, anyascii, Willow, requests, pillow-heif, openpyxl, l18n, Django, beautifulsoup4, laces, djangorestframework, django-treebeard, django-taggit, django-permissionedforms, django-modelcluster, django-filter, wagtail
+#9 6.224 Successfully installed Django-5.2.19 Pillow-11.3.0 Willow-1.12.0 anyascii-0.3.3 asgiref-3.13.0 beautifulsoup4-4.12.3 certifi-2026.11.20 charset_normalizer-3.5.2 defusedxml-0.7.1 django-filter-26.2 django-modelcluster-6.5 django-permissionedforms-0.1 django-taggit-6.1.0 django-treebeard-4.8.0 djangorestframework-3.18.3 draftjs_exporter-5.2.0 et-xmlfile-2.0.0 filetype-1.2.0 idna-3.20 l18n-2021.3 laces-0.1.2 openpyxl-3.1.5 pillow-heif-1.8.1 pytz-2026.6 requests-2.34.2 six-1.17.0 soupsieve-4.1.3 sqlparse-0.6.1 telepath-0.3.1 urllib3-2.8.0 wagtail-6.3.5
+#9 DONE 7.1s
+
+#10 [stage-0 5/7] RUN useradd -m -u 10001 app && mkdir -p /site && chown app /site
+#10 DONE 0.2s
+
+#11 [stage-0 6/7] WORKDIR /site
+#11 DONE 0.0s
+
+#12 [stage-0 7/7] RUN /opt/app/bin/wagtail start site /site && /opt/app/bin/python manage.py migrate --noinput
+#12 0.221 'site' conflicts with the name of an existing Python module and cannot be used as a project name. Please try another name.
+#12 ERROR: process "/bin/sh -c /opt/app/bin/wagtail start site /site && /opt/app/bin/python manage.py migrate --noinput" did not complete successfully: exit code: 1
+------
+ > [stage-0 7/7] RUN /opt/app/bin/wagtail start site /site && /opt/app/bin/python manage.py migrate --noinput:
+0.221 'site' conflicts with the name of an existing Python module and cannot be used as a project name. Please try another name.
+------
+Dockerfile:14
+--------------------
+  12 |     USER app
+  13 |     WORKDIR /site
+  14 | >>> RUN /opt/app/bin/wagtail start site /site && /opt/app/bin/python manage.py migrate --noinput
+  15 |     EXPOSE 8000
+  16 |     CMD ["/opt/app/bin/python", "manage.py", "runserver", "0.0.0.0:8000", "--noreload"]
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c /opt/app/bin/wagtail start site /site && /opt/app/bin/python manage.py migrate --noinput" did not complete successfully: exit code: 1

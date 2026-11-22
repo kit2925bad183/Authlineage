@@ -1,0 +1,10 @@
+# AuthLineage dependencies (exact pins). Tested with CPython 3.13.x (Linux); Python 3.12 in Docker.
+PyYAML==6.0.3
+flask==3.1.0
+httpx==0.28.1
+numpy==2.3.5
+pandas==2.3.3
+pydantic==2.13.5
+pytest==8.4.2
+scipy==1.16.3
+statsmodels==0.14.5

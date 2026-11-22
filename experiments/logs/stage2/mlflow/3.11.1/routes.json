@@ -1,0 +1,3215 @@
+[
+ {
+  "method": "GET",
+  "path_template": "/build/{filename}",
+  "handler": "static",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/experiments/get-by-name",
+  "handler": "_get_experiment_by_name",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/get-by-name",
+  "handler": "_get_experiment_by_name",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/create",
+  "handler": "_create_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/create",
+  "handler": "_create_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/search",
+  "handler": "_search_experiments",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/search",
+  "handler": "_search_experiments",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/experiments/search",
+  "handler": "_search_experiments",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/search",
+  "handler": "_search_experiments",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/experiments/get",
+  "handler": "_get_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/get",
+  "handler": "_get_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/delete",
+  "handler": "_delete_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/delete",
+  "handler": "_delete_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/restore",
+  "handler": "_restore_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/restore",
+  "handler": "_restore_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/update",
+  "handler": "_update_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/update",
+  "handler": "_update_experiment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/create",
+  "handler": "_create_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/create",
+  "handler": "_create_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/update",
+  "handler": "_update_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/update",
+  "handler": "_update_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/delete",
+  "handler": "_delete_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/delete",
+  "handler": "_delete_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/restore",
+  "handler": "_restore_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/restore",
+  "handler": "_restore_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/log-metric",
+  "handler": "_log_metric",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/log-metric",
+  "handler": "_log_metric",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/log-parameter",
+  "handler": "_log_param",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/log-parameter",
+  "handler": "_log_param",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/set-experiment-tag",
+  "handler": "_set_experiment_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/set-experiment-tag",
+  "handler": "_set_experiment_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/experiments/delete-experiment-tag",
+  "handler": "_delete_experiment_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/delete-experiment-tag",
+  "handler": "_delete_experiment_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/set-tag",
+  "handler": "_set_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/set-tag",
+  "handler": "_set_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/traces/{request_id}/tags",
+  "handler": "_set_trace_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/traces/{request_id}/tags",
+  "handler": "_set_trace_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}/tags",
+  "handler": "_set_trace_tag_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}/tags",
+  "handler": "_set_trace_tag_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/traces/{request_id}/tags",
+  "handler": "_delete_trace_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/traces/{request_id}/tags",
+  "handler": "_delete_trace_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}/tags",
+  "handler": "_delete_trace_tag_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}/tags",
+  "handler": "_delete_trace_tag_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/delete-tag",
+  "handler": "_delete_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/delete-tag",
+  "handler": "_delete_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/runs/get",
+  "handler": "_get_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/runs/get",
+  "handler": "_get_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/search",
+  "handler": "_search_runs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/search",
+  "handler": "_search_runs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/artifacts/list",
+  "handler": "_list_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/artifacts/list",
+  "handler": "_list_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/metrics/get-history",
+  "handler": "_get_metric_history",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/metrics/get-history",
+  "handler": "_get_metric_history",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/metrics/get-history-bulk-interval",
+  "handler": "get_metric_history_bulk_interval_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/metrics/get-history-bulk-interval",
+  "handler": "get_metric_history_bulk_interval_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/log-batch",
+  "handler": "_log_batch",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/log-batch",
+  "handler": "_log_batch",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/log-model",
+  "handler": "_log_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/log-model",
+  "handler": "_log_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/log-inputs",
+  "handler": "_log_inputs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/log-inputs",
+  "handler": "_log_inputs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/runs/outputs",
+  "handler": "_log_outputs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/outputs",
+  "handler": "_log_outputs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0mlflow/experiments/search-datasets",
+  "handler": "_not_implemented",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0mlflow/experiments/search-datasets",
+  "handler": "_not_implemented",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/unified-traces",
+  "handler": "_not_implemented",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/unified-traces",
+  "handler": "_not_implemented",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/get-online-trace-details",
+  "handler": "_not_implemented",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/get-online-trace-details",
+  "handler": "_not_implemented",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/traces",
+  "handler": "_deprecated_start_trace_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/traces",
+  "handler": "_deprecated_start_trace_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/traces/{request_id}",
+  "handler": "_deprecated_end_trace_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/traces/{request_id}",
+  "handler": "_deprecated_end_trace_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/traces/{request_id}/info",
+  "handler": "_deprecated_get_trace_info_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/traces/{request_id}/info",
+  "handler": "_deprecated_get_trace_info_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}",
+  "handler": "_get_trace_info_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}",
+  "handler": "_get_trace_info_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/traces/get",
+  "handler": "_get_trace",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/traces/get",
+  "handler": "_get_trace",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/traces/batchGet",
+  "handler": "_batch_get_traces",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/traces/batchGet",
+  "handler": "_batch_get_traces",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces/batchGetInfos",
+  "handler": "_batch_get_trace_infos",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces/batchGetInfos",
+  "handler": "_batch_get_trace_infos",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/traces",
+  "handler": "_deprecated_search_traces_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/traces",
+  "handler": "_deprecated_search_traces_v2",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces/search",
+  "handler": "_search_traces_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces/search",
+  "handler": "_search_traces_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces",
+  "handler": "_start_trace_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces",
+  "handler": "_start_trace_v3",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/traces/link-to-run",
+  "handler": "_link_traces_to_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/traces/link-to-run",
+  "handler": "_link_traces_to_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/traces/link-prompts",
+  "handler": "_link_prompts_to_trace",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/traces/link-prompts",
+  "handler": "_link_prompts_to_trace",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/traces/delete-traces",
+  "handler": "_delete_traces",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/traces/delete-traces",
+  "handler": "_delete_traces",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces/delete-traces",
+  "handler": "_delete_traces",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces/delete-traces",
+  "handler": "_delete_traces",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces/calculate-filter-correlation",
+  "handler": "_calculate_trace_filter_correlation",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces/calculate-filter-correlation",
+  "handler": "_calculate_trace_filter_correlation",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces/metrics",
+  "handler": "_query_trace_metrics",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces/metrics",
+  "handler": "_query_trace_metrics",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/workspaces",
+  "handler": "_list_workspaces_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/workspaces",
+  "handler": "_list_workspaces_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/workspaces",
+  "handler": "_create_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/workspaces",
+  "handler": "_create_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/workspaces/{workspace_name}",
+  "handler": "_get_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/workspaces/{workspace_name}",
+  "handler": "_get_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/3.0/mlflow/workspaces/{workspace_name}",
+  "handler": "_update_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/3.0/mlflow/workspaces/{workspace_name}",
+  "handler": "_update_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/workspaces/{workspace_name}",
+  "handler": "_delete_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/workspaces/{workspace_name}",
+  "handler": "_delete_workspace_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/logged-models",
+  "handler": "_create_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models",
+  "handler": "_create_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}",
+  "handler": "_finalize_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}",
+  "handler": "_finalize_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}",
+  "handler": "_get_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}",
+  "handler": "_get_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}",
+  "handler": "_delete_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}",
+  "handler": "_delete_logged_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/logged-models/search",
+  "handler": "_search_logged_models",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/search",
+  "handler": "_search_logged_models",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}/tags",
+  "handler": "_set_logged_model_tags",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}/tags",
+  "handler": "_set_logged_model_tags",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}/tags/{tag_key}",
+  "handler": "_delete_logged_model_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}/tags/{tag_key}",
+  "handler": "_delete_logged_model_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}/artifacts/directories",
+  "handler": "_list_logged_model_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}/artifacts/directories",
+  "handler": "_list_logged_model_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/logged-models/{model_id}/params",
+  "handler": "_log_logged_model_params",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}/params",
+  "handler": "_log_logged_model_params",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}/assessments/{assessment_id}",
+  "handler": "_get_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}/assessments/{assessment_id}",
+  "handler": "_get_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}/assessments",
+  "handler": "_create_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}/assessments",
+  "handler": "_create_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}/assessments/{assessment_id}",
+  "handler": "_update_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}/assessments/{assessment_id}",
+  "handler": "_update_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/traces/{trace_id}/assessments/{assessment_id}",
+  "handler": "_delete_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/traces/{trace_id}/assessments/{assessment_id}",
+  "handler": "_delete_assessment",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/issues",
+  "handler": "_create_issue",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/issues",
+  "handler": "_create_issue",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/3.0/mlflow/issues/{issue_id}",
+  "handler": "_update_issue",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/3.0/mlflow/issues/{issue_id}",
+  "handler": "_update_issue",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/issues/{issue_id}",
+  "handler": "_get_issue",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/issues/{issue_id}",
+  "handler": "_get_issue",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/issues/search",
+  "handler": "_search_issues",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/issues/search",
+  "handler": "_search_issues",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/datasets/create",
+  "handler": "_create_dataset_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/create",
+  "handler": "_create_dataset_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}",
+  "handler": "_get_dataset_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}",
+  "handler": "_get_dataset_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}",
+  "handler": "_delete_dataset_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}",
+  "handler": "_delete_dataset_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/datasets/search",
+  "handler": "_search_evaluation_datasets_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/search",
+  "handler": "_search_evaluation_datasets_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/datasets/search",
+  "handler": "_search_evaluation_datasets_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/search",
+  "handler": "_search_evaluation_datasets_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/tags",
+  "handler": "_set_dataset_tags_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/tags",
+  "handler": "_set_dataset_tags_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/tags/{key}",
+  "handler": "_delete_dataset_tag_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/tags/{key}",
+  "handler": "_delete_dataset_tag_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/records",
+  "handler": "_upsert_dataset_records_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/records",
+  "handler": "_upsert_dataset_records_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/experiment-ids",
+  "handler": "_get_dataset_experiment_ids_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/experiment-ids",
+  "handler": "_get_dataset_experiment_ids_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/scorers/register",
+  "handler": "_register_scorer",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/register",
+  "handler": "_register_scorer",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/scorers/list",
+  "handler": "_list_scorers",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/list",
+  "handler": "_list_scorers",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/scorers/versions",
+  "handler": "_list_scorer_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/versions",
+  "handler": "_list_scorer_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/scorers/get",
+  "handler": "_get_scorer",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/get",
+  "handler": "_get_scorer",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/scorers/delete",
+  "handler": "_delete_scorer",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/delete",
+  "handler": "_delete_scorer",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/records",
+  "handler": "_get_dataset_records_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/records",
+  "handler": "_get_dataset_records_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/records",
+  "handler": "_delete_dataset_records_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/records",
+  "handler": "_delete_dataset_records_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/add-experiments",
+  "handler": "_add_dataset_to_experiments_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/add-experiments",
+  "handler": "_add_dataset_to_experiments_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/datasets/{dataset_id}/remove-experiments",
+  "handler": "_remove_dataset_from_experiments_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/datasets/{dataset_id}/remove-experiments",
+  "handler": "_remove_dataset_from_experiments_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/secrets/create",
+  "handler": "_create_gateway_secret",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/secrets/create",
+  "handler": "_create_gateway_secret",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/secrets/get",
+  "handler": "_get_gateway_secret_info",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/secrets/get",
+  "handler": "_get_gateway_secret_info",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/secrets/update",
+  "handler": "_update_gateway_secret",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/secrets/update",
+  "handler": "_update_gateway_secret",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/gateway/secrets/delete",
+  "handler": "_delete_gateway_secret",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/secrets/delete",
+  "handler": "_delete_gateway_secret",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/secrets/list",
+  "handler": "_list_gateway_secrets",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/secrets/list",
+  "handler": "_list_gateway_secrets",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/create",
+  "handler": "_create_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/create",
+  "handler": "_create_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/get",
+  "handler": "_get_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/get",
+  "handler": "_get_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/update",
+  "handler": "_update_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/update",
+  "handler": "_update_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/delete",
+  "handler": "_delete_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/delete",
+  "handler": "_delete_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/list",
+  "handler": "_list_gateway_endpoints",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/list",
+  "handler": "_list_gateway_endpoints",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/model-definitions/create",
+  "handler": "_create_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/model-definitions/create",
+  "handler": "_create_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/model-definitions/get",
+  "handler": "_get_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/model-definitions/get",
+  "handler": "_get_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/model-definitions/list",
+  "handler": "_list_gateway_model_definitions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/model-definitions/list",
+  "handler": "_list_gateway_model_definitions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/model-definitions/update",
+  "handler": "_update_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/model-definitions/update",
+  "handler": "_update_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/gateway/model-definitions/delete",
+  "handler": "_delete_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/model-definitions/delete",
+  "handler": "_delete_gateway_model_definition",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/models/attach",
+  "handler": "_attach_model_to_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/models/attach",
+  "handler": "_attach_model_to_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/models/detach",
+  "handler": "_detach_model_from_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/models/detach",
+  "handler": "_detach_model_from_gateway_endpoint",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/bindings/create",
+  "handler": "_create_gateway_endpoint_binding",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/bindings/create",
+  "handler": "_create_gateway_endpoint_binding",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/bindings/delete",
+  "handler": "_delete_gateway_endpoint_binding",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/bindings/delete",
+  "handler": "_delete_gateway_endpoint_binding",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/bindings/list",
+  "handler": "_list_gateway_endpoint_bindings",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/bindings/list",
+  "handler": "_list_gateway_endpoint_bindings",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/set-tag",
+  "handler": "_set_gateway_endpoint_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/set-tag",
+  "handler": "_set_gateway_endpoint_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/gateway/endpoints/delete-tag",
+  "handler": "_delete_gateway_endpoint_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/endpoints/delete-tag",
+  "handler": "_delete_gateway_endpoint_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/budgets/create",
+  "handler": "_create_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/budgets/create",
+  "handler": "_create_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/budgets/get",
+  "handler": "_get_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/budgets/get",
+  "handler": "_get_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/gateway/budgets/update",
+  "handler": "_update_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/budgets/update",
+  "handler": "_update_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/gateway/budgets/delete",
+  "handler": "_delete_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/budgets/delete",
+  "handler": "_delete_budget_policy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/budgets/list",
+  "handler": "_list_budget_policies",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/budgets/list",
+  "handler": "_list_budget_policies",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/gateway/budgets/windows",
+  "handler": "_list_budget_windows",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/budgets/windows",
+  "handler": "_list_budget_windows",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/prompt-optimization/jobs",
+  "handler": "_create_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/prompt-optimization/jobs",
+  "handler": "_create_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/prompt-optimization/jobs/{job_id}",
+  "handler": "_get_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/prompt-optimization/jobs/{job_id}",
+  "handler": "_get_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/prompt-optimization/jobs/search",
+  "handler": "_search_prompt_optimization_jobs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/prompt-optimization/jobs/search",
+  "handler": "_search_prompt_optimization_jobs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/prompt-optimization/jobs/search",
+  "handler": "_search_prompt_optimization_jobs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/prompt-optimization/jobs/search",
+  "handler": "_search_prompt_optimization_jobs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/3.0/mlflow/prompt-optimization/jobs/{job_id}/cancel",
+  "handler": "_cancel_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/prompt-optimization/jobs/{job_id}/cancel",
+  "handler": "_cancel_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/3.0/mlflow/prompt-optimization/jobs/{job_id}",
+  "handler": "_delete_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/3.0/mlflow/prompt-optimization/jobs/{job_id}",
+  "handler": "_delete_prompt_optimization_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/online-configs",
+  "handler": "_get_online_scoring_configs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/scorers/online-configs",
+  "handler": "_get_online_scoring_configs",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PUT",
+  "path_template": "/ajax-api/3.0/mlflow/scorers/online-config",
+  "handler": "_upsert_online_scoring_config",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PUT",
+  "path_template": "/api/3.0/mlflow/scorers/online-config",
+  "handler": "_upsert_online_scoring_config",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/registered-models/create",
+  "handler": "_create_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/create",
+  "handler": "_create_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/registered-models/rename",
+  "handler": "_rename_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/rename",
+  "handler": "_rename_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/registered-models/update",
+  "handler": "_update_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/update",
+  "handler": "_update_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/registered-models/delete",
+  "handler": "_delete_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/delete",
+  "handler": "_delete_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/registered-models/get",
+  "handler": "_get_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/get",
+  "handler": "_get_registered_model",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/registered-models/search",
+  "handler": "_search_registered_models",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/search",
+  "handler": "_search_registered_models",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/registered-models/get-latest-versions",
+  "handler": "_get_latest_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/get-latest-versions",
+  "handler": "_get_latest_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/registered-models/get-latest-versions",
+  "handler": "_get_latest_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/get-latest-versions",
+  "handler": "_get_latest_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/model-versions/create",
+  "handler": "_create_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/create",
+  "handler": "_create_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/model-versions/update",
+  "handler": "_update_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/update",
+  "handler": "_update_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/model-versions/transition-stage",
+  "handler": "_transition_stage",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/transition-stage",
+  "handler": "_transition_stage",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/model-versions/delete",
+  "handler": "_delete_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/delete",
+  "handler": "_delete_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/model-versions/get",
+  "handler": "_get_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/get",
+  "handler": "_get_model_version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/model-versions/search",
+  "handler": "_search_model_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/search",
+  "handler": "_search_model_versions",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/model-versions/get-download-uri",
+  "handler": "_get_model_version_download_uri",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/get-download-uri",
+  "handler": "_get_model_version_download_uri",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/registered-models/set-tag",
+  "handler": "_set_registered_model_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/set-tag",
+  "handler": "_set_registered_model_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/model-versions/set-tag",
+  "handler": "_set_model_version_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/set-tag",
+  "handler": "_set_model_version_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/registered-models/delete-tag",
+  "handler": "_delete_registered_model_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/delete-tag",
+  "handler": "_delete_registered_model_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/model-versions/delete-tag",
+  "handler": "_delete_model_version_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/model-versions/delete-tag",
+  "handler": "_delete_model_version_tag",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/registered-models/alias",
+  "handler": "_set_registered_model_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/alias",
+  "handler": "_set_registered_model_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/registered-models/alias",
+  "handler": "_delete_registered_model_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/alias",
+  "handler": "_delete_registered_model_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/registered-models/alias",
+  "handler": "_get_model_version_by_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/registered-models/alias",
+  "handler": "_get_model_version_by_alias",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow-artifacts/artifacts/{artifact_path}",
+  "handler": "_download_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/artifacts/{artifact_path}",
+  "handler": "_download_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PUT",
+  "path_template": "/api/2.0/mlflow-artifacts/artifacts/{artifact_path}",
+  "handler": "_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PUT",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/artifacts/{artifact_path}",
+  "handler": "_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow-artifacts/artifacts",
+  "handler": "_list_artifacts_mlflow_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/artifacts",
+  "handler": "_list_artifacts_mlflow_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow-artifacts/artifacts/{artifact_path}",
+  "handler": "_delete_artifact_mlflow_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/artifacts/{artifact_path}",
+  "handler": "_delete_artifact_mlflow_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow-artifacts/mpu/create/{artifact_path}",
+  "handler": "_create_multipart_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/mpu/create/{artifact_path}",
+  "handler": "_create_multipart_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow-artifacts/mpu/complete/{artifact_path}",
+  "handler": "_complete_multipart_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/mpu/complete/{artifact_path}",
+  "handler": "_complete_multipart_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow-artifacts/mpu/abort/{artifact_path}",
+  "handler": "_abort_multipart_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/mpu/abort/{artifact_path}",
+  "handler": "_abort_multipart_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow-artifacts/presigned/{artifact_path}",
+  "handler": "_get_presigned_download_url",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow-artifacts/presigned/{artifact_path}",
+  "handler": "_get_presigned_download_url",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/webhooks",
+  "handler": "_create_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/webhooks",
+  "handler": "_create_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/webhooks",
+  "handler": "_list_webhooks",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/webhooks",
+  "handler": "_list_webhooks",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/2.0/mlflow/webhooks/{webhook_id}",
+  "handler": "_get_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/webhooks/{webhook_id}",
+  "handler": "_get_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/api/2.0/mlflow/webhooks/{webhook_id}",
+  "handler": "_update_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/2.0/mlflow/webhooks/{webhook_id}",
+  "handler": "_update_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/api/2.0/mlflow/webhooks/{webhook_id}",
+  "handler": "_delete_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "DELETE",
+  "path_template": "/ajax-api/2.0/mlflow/webhooks/{webhook_id}",
+  "handler": "_delete_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/api/2.0/mlflow/webhooks/{webhook_id}/test",
+  "handler": "_test_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/webhooks/{webhook_id}/test",
+  "handler": "_test_webhook",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/graphql",
+  "handler": "_graphql",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/graphql",
+  "handler": "_graphql",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/api/3.0/mlflow/server-info",
+  "handler": "_get_server_info",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/server-info",
+  "handler": "_get_server_info",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/supported-providers",
+  "handler": "_list_supported_providers",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/supported-models",
+  "handler": "_list_supported_models",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/provider-config",
+  "handler": "_get_provider_config",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/gateway/secrets/config",
+  "handler": "_get_secrets_config",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/scorer/invoke",
+  "handler": "_invoke_scorer_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/demo/generate",
+  "handler": "_generate_demo",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/demo/delete",
+  "handler": "_delete_demo",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/issues/invoke",
+  "handler": "_invoke_issue_detection_handler",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "PATCH",
+  "path_template": "/ajax-api/3.0/mlflow/jobs/cancel/{job_id}",
+  "handler": "_cancel_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/jobs/{job_id}",
+  "handler": "_get_job",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/health",
+  "handler": "health",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/version",
+  "handler": "version",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/get-artifact",
+  "handler": "serve_artifacts",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/model-versions/get-artifact",
+  "handler": "serve_model_version_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/metrics/get-history-bulk",
+  "handler": "serve_get_metric_history_bulk",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/metrics/get-history-bulk-interval",
+  "handler": "serve_get_metric_history_bulk_interval",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/experiments/search-datasets",
+  "handler": "serve_search_datasets",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/runs/create-promptlab-run",
+  "handler": "serve_create_promptlab_run",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/gateway-proxy",
+  "handler": "serve_gateway_proxy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/gateway-proxy",
+  "handler": "serve_gateway_proxy",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/2.0/mlflow/upload-artifact",
+  "handler": "serve_upload_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/get-trace-artifact",
+  "handler": "serve_get_trace_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/get-trace-artifact",
+  "handler": "serve_get_trace_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/2.0/mlflow/logged-models/{model_id}/artifacts/files",
+  "handler": "serve_get_logged_model_artifact",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/ajax-api/3.0/mlflow/ui-telemetry",
+  "handler": "serve_get_ui_telemetry",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "POST",
+  "path_template": "/ajax-api/3.0/mlflow/ui-telemetry",
+  "handler": "serve_post_ui_telemetry",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/static-files/{path}",
+  "handler": "serve_static_file",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ },
+ {
+  "method": "GET",
+  "path_template": "/",
+  "handler": "serve",
+  "param_roles": {},
+  "source": "introspection",
+  "confidence": 1.0,
+  "raw": {}
+ }
+]
