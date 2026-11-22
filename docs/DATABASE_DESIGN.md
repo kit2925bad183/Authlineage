@@ -364,3 +364,4 @@ To comply with research security rules, no plain-text canary secrets or raw auth
 - **Authorization Headers:** Bearer tokens are transformed to `Bearer [REDACTED_TOKEN_16CHARS]` via `mask_sensitive_data()`.
 - **Canary Objects:** Target secret values (`secret_canary_...`) are truncated and hashed with SHA-256 for identification while suppressing the raw payload.
 - **Session Cookies:** Sanitized to `session=[MASKED_SESSION_ID]`.
+

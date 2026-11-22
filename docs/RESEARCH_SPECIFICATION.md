@@ -163,3 +163,4 @@ All methods share the **exact same execution oracle, principal pool, and probe b
 - **Test Suite:** $\ge 70$ automated tests passing without external Docker dependencies.
 - **Sandbox Safety:** Attempting to probe any non-loopback, non-private IP throws `UnsafeTargetError` immediately.
 - **Provenance Integrity:** Every finding record in storage includes tool commit, environment metadata, target commit, and input hashes.
+

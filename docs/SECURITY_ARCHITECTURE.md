@@ -92,3 +92,4 @@ All platform actions are permanently logged in the `audit_logs` table:
 | **Evidence Tampering** | Manipulating probe results to claim false vulnerability | Fraudulent research claims or compliance bypass | SHA-256 Content-Addressed Storage verification |
 | **Concurrent State Poisoning** | Destructive probe alters database for subsequent probe | Cascading false positives or corrupted test runs | Mandatory Snapshot $\rightarrow$ Probe $\rightarrow$ Diff $\rightarrow$ Restore cycle |
 | **SQL Injection in Storage** | User injects SQL payload in project or route name | Unauthorized database read/write | Parameterized queries exclusively across all SQLite managers |
+

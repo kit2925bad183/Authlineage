@@ -81,11 +81,18 @@ AuthLineage decouples route equivalence discovery from attack success, evaluates
 python -m pip install -r requirements.txt
 ```
 
-### 2. Run the Full Test Suite
+### 2. Run the Test Suite
+To run the Phase 2 core models and release management unit tests:
 ```bash
-python -m pytest tests/
+python -m pytest tests/unit/core tests/unit/releases -v
 ```
-*Expected output: 88 passed in ~2.5 minutes.*
+*Expected output: 40 passed.*
+
+To run the complete platform test suite (unit, integration, security, and acceptance):
+```bash
+python -m pytest tests/ -q
+```
+*Expected output: 128 passed in ~1 minute.*
 
 ### 3. Start the Unified Server (Backend + Built Frontend)
 ```bash

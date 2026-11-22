@@ -124,3 +124,4 @@ This document evaluates the ten key technical and research risk dimensions assoc
 - **Mitigation Strategy:**
   - Clear methodological partitioning: All UI screens, exported reports, and research documentation explicitly designate controlled benchmark results as semi-synthetic demonstrations with ground truth known by construction.
   - Real-world application testing is segregated and explicitly qualified with observed caveats and limitations.
+

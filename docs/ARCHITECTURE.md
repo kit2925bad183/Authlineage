@@ -339,3 +339,4 @@ The frontend is structured as a feature-driven, modern single-page application b
 12. `EvidenceExplorerPage.tsx` (Module L: Evidence Explorer)
 13. `ReportsPage.tsx` (Module M: Report Generator)
 14. `SettingsPage.tsx` (Module N: System Health & Diagnostics)
+

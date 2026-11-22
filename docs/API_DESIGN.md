@@ -244,3 +244,4 @@ The AuthLineage API is structured according to RESTful principles under the `/ap
 | `404 Not Found` | Entity missing | Requested project, release, or finding ID does not exist |
 | `422 Unprocessable` | Semantic error | Unsafe probe destination rejected by `assert_sandbox_host` |
 | `500 Server Error` | Internal failure | Unhandled backend exception |
+
