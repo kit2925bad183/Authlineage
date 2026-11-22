@@ -95,3 +95,4 @@ Platform Total:                                  203 passed (67.18s)
 2. **Strict Host Safety**: Network calls reject cloud metadata endpoints (`169.254.169.254`) and external public routable IPs, ensuring tests run in isolated sandboxes.
 3. **Research Integrity**: HTTP 200 without canary or diff proof is never treated as an authorization breach, preventing false positive inflation in benchmark scoring.
 4. **Credential Isolation**: Secrets and tokens are converted to transient headers without logging raw credentials in observation telemetry.
+

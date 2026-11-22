@@ -270,3 +270,4 @@ class TestStateRestorationLifecycle:
 
         # Final verification: store still contains pristine original document
         assert store.get("doc-1")["title"] == "Original Document"
+

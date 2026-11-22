@@ -72,3 +72,4 @@ def validate_redirect_target(original_url: str, redirect_url: str, extra_allow: 
     """Validates that an HTTP redirect destination independently satisfies sandbox security constraints."""
     assert_sandbox_host(redirect_url, extra_allow=extra_allow)
     return redirect_url
+

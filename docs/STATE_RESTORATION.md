@@ -67,3 +67,4 @@ If a database connection is dropped, disk write fails, or an in-memory rollback 
 1. `target.restore(snap)` returns `RestorationResult(success=False, error=...)`.
 2. `execute_with_lifecycle` immediately raises `authlineage.execution.exceptions.StateRestorationError`.
 3. Testing halts for that container/sandbox immediately, preventing subsequent probes from executing on corrupted state.
+

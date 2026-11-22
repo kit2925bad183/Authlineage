@@ -63,3 +63,4 @@ class TestSandboxHostSafety:
         # Redirect to external host rejected
         with pytest.raises(UnsafeTargetError):
             validate_redirect_target("http://127.0.0.1:5000/login", "https://attacker.com/steal-creds")
+

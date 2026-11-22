@@ -121,3 +121,4 @@ class TestAgreementEvaluation:
         """If independent check is None, agrees returns True (neutral fallback)."""
         main_effects = [{"type": "canary_disclosure"}]
         assert agrees(main_effects, None) is True
+

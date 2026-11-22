@@ -89,3 +89,4 @@ To eliminate single-point-of-failure bias in the primary diff engine, AuthLineag
 - `independent_mutation_check(before, after, target_id)` computes row-level deltas through an independent code path.
 - `agrees(main_effects, indep)` validates that the primary oracle and independent checker reach identical conclusions regarding mutations and deletions.
 - If disagreement occurs, `OracleResult.agreement` is set to `False` for human audit.
+

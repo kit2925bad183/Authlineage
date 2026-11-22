@@ -57,3 +57,4 @@ $$\text{SNAPSHOT} \longrightarrow \text{PROBE} \longrightarrow \text{DIFF} \long
 - **Diff Computation**: Computed between pre- and post-probe states.
 - **Guaranteed Restoration**: Executed inside a `finally` block to guarantee restoration even if the request handler raises a Python exception or times out.
 - **Verification**: If `restoration_result.success` is `False`, raises `StateRestorationError`.
+

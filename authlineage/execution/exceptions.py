@@ -20,3 +20,4 @@ class ConnectionExecutionError(ExecutionError):
 
 class TimeoutExecutionError(ExecutionError):
     """Raised when an execution probe exceeds its configured timeout budget."""
+

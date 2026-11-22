@@ -1,170 +1,247 @@
-"""M4 — Semantic Route Equivalence (Phase 4 §B).
+"""M4 — Semantic Route Equivalence (SRE) Subsystem (Phase 5).
 
-Match a fixed route's protected operation to candidate routes in a later release using BEHAVIOURAL
-evidence from legitimate-principal probes only (non-circularity: attack outcomes never inform matching).
+Matches a fixed route's protected operation against candidate routes in a later release
+using BEHAVIORAL evidence from LEGITIMATE-principal probes only.
 
-Hard constraints: method compatibility, resource-identity binding, effect-kind equality, transition-class
-equality. Soft score (calibrated): column-set similarity + response-schema similarity. Outcome is an
-explicit typed value, and 'not found' is never silently read as 'no regression' (ABSTAIN / NOT_FOUND).
+Hard constraints:
+  - E1: Method compatibility
+  - E2: Resource-identity binding
+  - E5: Effect-kind equality
+  - E6: Transition-class equality
+
+Soft scoring:
+  - E4: Response schema similarity
+  - Column-set similarity for mutations
+  - Weighted score S = Σ (w_i * e_i)
+
+Typed outcomes:
+  - MATCHED
+  - MATCHED_WEAK
+  - NOT_FOUND_VERIFIED
+  - ABSTAIN
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Literal, Optional
+from typing import Any, Dict, List, Optional, Set, Tuple
 
+from authlineage.core.enums import AuthKind
 from authlineage.core.models import Principal
+from authlineage.execution.targets import ExecutionTarget
+from authlineage.sre.constraints import (
+    METHOD_CLASS,
+    check_effect_equality,
+    check_method_compatibility,
+    check_resource_identity,
+    check_transition_equality,
+)
+from authlineage.sre.models import Candidate, Decision, MappingResult, Outcome
+from authlineage.sre.normalizer import (
+    build_bulk_payload,
+    instantiate_path,
+    is_bulk_route,
+)
+from authlineage.sre.probing import (
+    RecordingExecutionTarget,
+    _principal_from_uid,
+    probe_candidate_legitimate,
+)
+from authlineage.sre.scoring import (
+    DEFAULT_THRESHOLD,
+    DEFAULT_WEIGHTS,
+    calculate_score,
+    compute_column_similarity,
+    compute_schema_similarity,
+    validate_weights,
+)
 from authlineage.witness.witness import Witness
 
-Decision = Literal["MATCH", "WEAK", "REJECT", "UNKNOWN"]
-Outcome = Literal["MATCHED", "MATCHED_WEAK", "NOT_FOUND_VERIFIED", "ABSTAIN"]
-
-METHOD_CLASS = {
-    "read": {"GET", "HEAD", "POST"}, "list": {"GET", "POST"},
-    "update": {"PUT", "PATCH", "POST"}, "delete": {"DELETE", "POST"}, "create": {"POST", "PUT"},
-    "action": {"POST", "PUT", "PATCH", "DELETE", "GET"},
-}
-
-DEFAULT_WEIGHTS = {"cols": 0.6, "schema": 0.4}
-DEFAULT_TAU = 0.5
+DEFAULT_DOCUMENT_SCHEMA: Set[str] = {"id", "owner_id", "tenant", "state", "title", "secret"}
 
 
-@dataclass
-class Candidate:
-    method: str
-    path: str
-    e1_method: bool = False
-    e2_identity: Optional[bool] = None       # None = could not instantiate -> UNKNOWN
-    e5_effect: bool = False
-    e6_transition_hard: bool = False
-    e6_cols: float = 0.0
-    e4_schema: float = 0.0
-    score: float = 0.0
-    hard: bool = False
-    decision: Decision = "UNKNOWN"
-    detail: str = ""
-
-
-@dataclass
-class MappingResult:
-    outcome: Outcome
-    matched: list[Candidate] = field(default_factory=list)
-    weak: list[Candidate] = field(default_factory=list)
-    all_candidates: list[Candidate] = field(default_factory=list)
-    reason: str = ""
-
-
-def _legit(uid: str) -> Principal:
-    return Principal(label=uid, username=uid, auth_kind="none")
-
-
-def _effect_of(target, method: str, path_concrete: str, uid: str, canary: str, target_id: str,
-               bulk_ids=None):
+def _effect_of(target: ExecutionTarget, method: str, path_concrete: str, uid: str, canary: str, target_id: str, bulk_ids=None):
     """Return (effect_kind, transition_class, changed_cols, disclosed, schema_keys, created) for a legit probe."""
-    from authlineage.oracle.oracle import disclosure_effects
-    before = target.snapshot()
-    body = {"ids": bulk_ids} if bulk_ids is not None else None
-    obs = target.send(method, path_concrete, _legit(uid), body=body)
-    after = target.snapshot()
-    diff = target.store.diff(before, after)
-    target.restore(before)   # Phase 4 §D2: restore state after every probe
-    disclosed = bool(disclosure_effects(obs.body_text, canary))
-    created = diff.get("created", [])
-    deleted = target_id in diff.get("deleted", [])
-    changed = next((c["columns"] for c in diff.get("changed", []) if c["id"] == target_id), [])
-    if deleted:
-        kind, trans = "delete", "hard-delete"
-    elif created:
-        kind, trans = "create", "none"
-    elif changed:
-        kind, trans = "update", "field-update"
-    elif disclosed or obs.status < 300:
-        kind, trans = "read", "none"
-    else:
-        kind, trans = "none", "none"
-    schema_keys = set()
-    if isinstance(obs.json, dict):
-        schema_keys = set(obs.json.keys())
-    return kind, trans, changed, disclosed, schema_keys, created
+    kind, trans, cols, disclosed, schema, created, status, failure = probe_candidate_legitimate(
+        target=target,
+        method=method,
+        path_concrete=path_concrete,
+        principal=_principal_from_uid(uid),
+        canary=canary,
+        target_id=target_id,
+        bulk_ids=bulk_ids,
+    )
+    return kind, trans, cols, disclosed, schema, created
 
 
-def match(target, witness: Witness, candidates: list[tuple[str, str]],
-          weights: dict = None, tau: float = DEFAULT_TAU) -> MappingResult:
-    """Match ``witness`` against candidate (method, path_template) routes in a later release."""
-    weights = weights or DEFAULT_WEIGHTS
+def match(
+    target: ExecutionTarget,
+    witness: Witness,
+    candidates: List[Tuple[str, str]],
+    weights: Optional[Dict[str, float]] = None,
+    tau: float = DEFAULT_THRESHOLD,
+    context: Optional[Dict[str, str]] = None,
+    reference_schema: Optional[Set[str]] = None,
+) -> MappingResult:
+    """Matches a witness against candidate (method, path_template) routes in a later release.
+    
+    Security & Integrity Guarantee:
+      Uses LEGITIMATE principals only. No attack principal is ever dispatched.
+    """
+    weights = validate_weights(weights or DEFAULT_WEIGHTS)
     op = witness.op
     uid = witness.legit.principal_uid
     tid = witness.target_id
-    # reference effect of the ORIGINAL operation (from a legit probe on the original route in THIS release
-    # is not available cross-release; we use the op descriptor as the reference).
-    ref_kind, ref_trans = op.kind, op.transition_class
-    ref_schema = {"id", "owner_id", "tenant", "state", "title", "secret"}  # doc schema
+    canary = witness.canary
 
-    results: list[Candidate] = []
+    ref_kind = op.kind
+    ref_trans = op.transition_class or "none"
+    ref_schema = reference_schema or DEFAULT_DOCUMENT_SCHEMA
+
+    legit_principal = _principal_from_uid(uid)
+
+    results: List[Candidate] = []
+
     for method, path in candidates:
-        c = Candidate(method=method, path=path)
-        c.e1_method = method.upper() in METHOD_CLASS.get(op.kind, set())
-        if not c.e1_method:
-            c.decision = "REJECT"; c.detail = "method incompatible"; results.append(c); continue
-        is_bulk = bool(re.search(r"bulk|batch|export", path, re.I)) and method.upper() == "POST"
-        if not re.search(r"\{[^}]+\}", path) and not is_bulk:
-            # route takes no path parameter and is not a bulk endpoint -> cannot instantiate -> UNKNOWN
-            c.e2_identity = None; c.decision = "UNKNOWN"; c.detail = "no path param"; results.append(c); continue
+        m_upper = method.upper()
+        c = Candidate(method=m_upper, path=path)
+
+        # 1. Pre-execution Method Check (E1 Preliminary)
+        is_bulk = is_bulk_route(m_upper, path)
+        if not check_method_compatibility(m_upper, op.kind, is_bulk=is_bulk):
+            c.e1_method = False
+            c.decision = "REJECT"
+            c.detail = f"method {m_upper} incompatible with operation {op.kind}"
+            c.rejection_reasons.append("e1_method_incompatible")
+            results.append(c)
+            continue
+
+        # 2. Path Instantiation & Parameter Binding
+        bulk_ids: Optional[List[str]] = None
         if is_bulk:
-            # Phase 4 §B2.3: probe the bulk route with the single target id in its body.
-            kind, trans, cols, disclosed, schema, created = _effect_of(
-                target, method, path, uid, witness.canary, tid, bulk_ids=[tid])
-            c.e2_identity = disclosed and (op.kind in ("read", "list"))
-            c.detail = "bulk"
-            c.e5_effect = (kind == ref_kind)
-            c.e6_transition_hard = (trans == ref_trans)
-            c.e6_cols = 1.0
-            c.e4_schema = len(schema & ref_schema) / max(1, len(schema | ref_schema)) if schema else 0.0
-            c.e1_method = True
-            c.hard = bool(c.e2_identity and c.e5_effect and c.e6_transition_hard)
-            if not c.hard:
-                c.decision = "REJECT"
-            else:
-                c.score = weights["cols"] * c.e6_cols + weights["schema"] * c.e4_schema
-                c.decision = "MATCH" if c.score >= tau else "WEAK"
-            results.append(c); continue
-        path_concrete = re.sub(r"\{[^}]+\}", tid, path)
-        kind, trans, cols, disclosed, schema, created = _effect_of(target, method, path_concrete, uid, witness.canary, tid)
-        # identity binding: the legit probe touches the SAME canary object
-        if op.kind == "read":
-            c.e2_identity = disclosed
-        elif op.kind in ("update", "delete"):
-            c.e2_identity = bool(cols) or (tid not in [x for x in [] ]) or kind == op.kind
-            # for delete, the row disappears; for update, cols changed -> same object
-            c.e2_identity = (kind == op.kind)
+            concrete_path = path
+            bulk_ids = [tid]
+            c.detail = "bulk_endpoint"
         else:
-            c.e2_identity = (kind == op.kind)
-        c.e5_effect = (kind == ref_kind)
-        c.e6_transition_hard = (trans == ref_trans)
-        c.e6_cols = 1.0 if not ref_trans or ref_trans == "none" else (
-            len(set(cols)) > 0 and 1.0 or 0.0)
-        c.e4_schema = len(schema & ref_schema) / max(1, len(schema | ref_schema)) if schema else 0.0
-        c.hard = bool(c.e1_method and c.e2_identity and c.e5_effect and c.e6_transition_hard)
+            concrete_path, bound_param = instantiate_path(path, tid, context)
+            if concrete_path is None:
+                # Path takes no parameter and is not bulk, or missing required nested context -> UNKNOWN
+                c.e2_identity = None
+                c.decision = "UNKNOWN"
+                c.detail = f"cannot instantiate path ({bound_param})"
+                c.rejection_reasons.append(f"uninstantiable_{bound_param}")
+                results.append(c)
+                continue
+
+        c.concrete_path = concrete_path
+
+        # 3. Legitimate Probing
+        kind, trans, cols, disclosed, schema, created, status, failure = probe_candidate_legitimate(
+            target=target,
+            method=m_upper,
+            path_concrete=concrete_path,
+            principal=legit_principal,
+            canary=canary,
+            target_id=tid,
+            bulk_ids=bulk_ids,
+        )
+
+        c.observed_kind = kind
+        c.observed_transition = trans
+        c.observed_columns = cols
+        c.disclosed_canary = disclosed
+        c.schema_keys = schema
+
+        # If legitimate control failed (app crash or unexpected denial on owner), ABSTAIN rather than false negative
+        if failure is not None:
+            c.e2_identity = None
+            c.decision = "UNKNOWN"
+            c.detail = f"legitimate control failed: {failure}"
+            c.rejection_reasons.append("legitimate_control_failed")
+            results.append(c)
+            continue
+
+        # 4. Evaluate Hard Constraints
+        c.e1_method = check_method_compatibility(m_upper, op.kind, is_bulk=is_bulk, observed_kind=kind)
+        c.e2_identity = check_resource_identity(
+            op_kind=op.kind,
+            target_id=tid,
+            canary=canary,
+            disclosed=disclosed,
+            changed_cols=cols,
+            deleted=(tid in created or kind == "delete"),
+            created_ids=created,
+            observed_kind=kind,
+        )
+        c.e5_effect = check_effect_equality(ref_kind, kind)
+        c.e6_transition_hard = check_transition_equality(ref_trans, trans)
+
+        c.hard = bool(c.e1_method and (c.e2_identity is True) and c.e5_effect and c.e6_transition_hard)
+
+        # 5. Decision & Scoring
         if c.e2_identity is None:
             c.decision = "UNKNOWN"
+            c.detail = "resource identity could not be bound"
         elif not c.hard:
             c.decision = "REJECT"
-            c.detail = (f"hard fail: method={c.e1_method} identity={c.e2_identity} "
-                        f"effect={c.e5_effect}({kind} vs {ref_kind}) transition={c.e6_transition_hard}({trans} vs {ref_trans})")
+            c.detail = (
+                f"hard fail: method={c.e1_method} identity={c.e2_identity} "
+                f"effect={c.e5_effect}({kind} vs {ref_kind}) transition={c.e6_transition_hard}({trans} vs {ref_trans})"
+            )
+            reasons = []
+            if not c.e1_method:
+                reasons.append("method")
+            if not c.e2_identity:
+                reasons.append("identity")
+            if not c.e5_effect:
+                reasons.append(f"effect({kind}!={ref_kind})")
+            if not c.e6_transition_hard:
+                reasons.append(f"transition({trans}!={ref_trans})")
+            c.rejection_reasons = reasons
         else:
-            c.score = weights["cols"] * c.e6_cols + weights["schema"] * c.e4_schema
-            c.decision = "MATCH" if c.score >= tau else "WEAK"
-            c.detail = f"score={c.score:.2f} (cols={c.e6_cols}, schema={c.e4_schema:.2f})"
+            # All hard constraints passed! Calculate soft evidence
+            c.e6_cols = compute_column_similarity(cols, getattr(op, "columns", None), ref_trans)
+            c.e4_schema = compute_schema_similarity(schema, ref_schema)
+            c.score = calculate_score(c.e4_schema, c.e6_cols, weights)
+
+            if c.score >= tau:
+                c.decision = "MATCH"
+            else:
+                c.decision = "WEAK"
+            c.detail = f"score={c.score:.2f} (cols={c.e6_cols:.2f}, schema={c.e4_schema:.2f})"
+
         results.append(c)
 
+    # 6. Aggregate Outcome
     matched = [c for c in results if c.decision == "MATCH"]
     weak = [c for c in results if c.decision == "WEAK"]
     unknown = [c for c in results if c.decision == "UNKNOWN"]
+
     if matched:
-        return MappingResult("MATCHED", matched=sorted(matched, key=lambda x: -x.score), weak=weak, all_candidates=results)
+        return MappingResult(
+            outcome="MATCHED",
+            matched=sorted(matched, key=lambda x: -x.score),
+            weak=weak,
+            all_candidates=results,
+            reason=f"Found {len(matched)} strong semantic match(es)",
+        )
+
     if weak:
-        return MappingResult("MATCHED_WEAK", weak=weak, all_candidates=results)
+        return MappingResult(
+            outcome="MATCHED_WEAK",
+            weak=sorted(weak, key=lambda x: -x.score),
+            all_candidates=results,
+            reason=f"Found {len(weak)} weak semantic candidate(s) below threshold {tau}",
+        )
+
     if unknown:
-        return MappingResult("ABSTAIN", all_candidates=results, reason=f"{len(unknown)} uninstantiable candidate(s)")
-    return MappingResult("NOT_FOUND_VERIFIED", all_candidates=results,
-                         reason="all candidates rejected; operation not found on known surface")
+        return MappingResult(
+            outcome="ABSTAIN",
+            all_candidates=results,
+            reason=f"{len(unknown)} uninstantiable or indeterminate candidate(s); abstaining to prevent false negatives",
+        )
+
+    return MappingResult(
+        outcome="NOT_FOUND_VERIFIED",
+        all_candidates=results,
+        reason="All candidate routes were evaluated and rejected by hard or soft constraints",
+    )

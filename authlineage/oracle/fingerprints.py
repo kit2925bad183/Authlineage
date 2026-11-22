@@ -41,3 +41,4 @@ def matches_error_fingerprint(body_text: str, custom_fingerprints: Optional[List
     lower = body_text.lower()
     fps = custom_fingerprints or DEFAULT_ERROR_FINGERPRINTS
     return any(fp in lower for fp in fps)
+

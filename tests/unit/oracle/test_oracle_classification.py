@@ -314,3 +314,4 @@ class TestDifferentialLeakage:
 
         effects = differential_leakage_effects(obs1, obs2)
         assert len(effects) == 0
+

@@ -108,3 +108,4 @@ class TestSandboxHttpTarget:
             mock_assert.side_effect = UnsafeTargetError("Prohibited external host")
             with pytest.raises(UnsafeTargetError):
                 target.send("GET", "/steal", principal)
+
