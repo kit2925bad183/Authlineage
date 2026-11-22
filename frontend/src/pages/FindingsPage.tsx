@@ -256,3 +256,4 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({ findings, selectedFi
     </div>
   );
 };
+

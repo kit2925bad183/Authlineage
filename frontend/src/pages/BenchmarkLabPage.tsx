@@ -256,3 +256,4 @@ export const BenchmarkLabPage: React.FC<BenchmarkLabPageProps> = ({ benchmarks, 
     </div>
   );
 };
+

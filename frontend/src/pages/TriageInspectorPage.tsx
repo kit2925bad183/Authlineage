@@ -180,3 +180,4 @@ export const TriageInspectorPage: React.FC<TriageInspectorPageProps> = ({ analys
     </div>
   );
 };
+

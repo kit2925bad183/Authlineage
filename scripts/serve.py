@@ -21,3 +21,4 @@ if __name__ == "__main__":
     print("=" * 70)
     app = create_app()
     app.run(host=host, port=port, debug=False)
+

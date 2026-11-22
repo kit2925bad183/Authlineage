@@ -282,3 +282,4 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
     </div>
   );
 };
+
