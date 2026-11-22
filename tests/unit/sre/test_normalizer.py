@@ -102,3 +102,4 @@ class TestBulkEndpointHandling:
         """Constructs items and doc_ids payloads."""
         assert build_bulk_payload("doc-alpha", format_hint="items") == {"items": [{"id": "doc-alpha"}]}
         assert build_bulk_payload("doc-alpha", format_hint="doc_ids") == {"doc_ids": ["doc-alpha"]}
+

@@ -85,3 +85,4 @@ class MappingResult:
     @property
     def strong_match(self) -> Optional[Candidate]:
         return self.matched[0] if self.matched else None
+

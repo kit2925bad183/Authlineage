@@ -108,3 +108,4 @@ class TestWeightValidationAndScoreCalculation:
     def test_score_clamped_to_one(self):
         """Score cannot exceed 1.0."""
         assert calculate_score(e4_schema=1.5, e6_cols=1.5) == 1.0
+

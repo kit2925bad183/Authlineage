@@ -35,8 +35,17 @@ def mask_sensitive_data(text: str) -> str:
     return sanitized
 
 
-def sanitize_evidence_dict(evidence: Dict[str, Any]) -> Dict[str, Any]:
-    """Recursively sanitize a dictionary containing evidence or HTTP payload."""
+def sanitize_evidence_dict(evidence: Any) -> Any:
+    """Recursively sanitize a dictionary or list containing evidence or HTTP payload."""
+    if isinstance(evidence, list):
+        return [
+            sanitize_evidence_dict(item) if isinstance(item, (dict, list))
+            else (mask_sensitive_data(item) if isinstance(item, str) else item)
+            for item in evidence
+        ]
+    if not isinstance(evidence, dict):
+        return evidence
+
     cleaned = {}
     for k, v in evidence.items():
         lower_k = k.lower()

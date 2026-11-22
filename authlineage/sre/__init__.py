@@ -84,3 +84,4 @@ __all__ = [
     "InvalidWeightsError",
     "ConstraintEvaluationError",
 ]
+

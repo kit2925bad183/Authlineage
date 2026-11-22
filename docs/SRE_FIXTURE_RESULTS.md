@@ -37,3 +37,4 @@ Integration test `tests/integration/sre/test_legitimate_only_probing.py` used `R
 - **100%** of dispatches used legitimate owner `t0-owner`.
 - **0%** used attack principals or flip-set members.
 - Non-circularity of semantic route matching is verified.
+

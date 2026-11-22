@@ -78,3 +78,4 @@ $$\text{Decision}(c_i) = \begin{cases}
 \text{MATCH} & \text{if } \mathcal{H}(c_i) = \text{True} \land S(c_i) \ge \tau \\
 \text{WEAK} & \text{if } \mathcal{H}(c_i) = \text{True} \land S(c_i) < \tau
 \end{cases}$$
+

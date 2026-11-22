@@ -47,3 +47,4 @@ def test_sre_dispatches_only_legitimate_principals():
         assert caller == legit_uid, f"Probed with unexpected principal '{caller}'!"
         assert caller not in attack_uids, f"Research Integrity Violation: Probed with attack principal '{caller}'!"
         assert caller not in flip_uids, f"Research Integrity Violation: Probed with flip set principal '{caller}'!"
+

@@ -119,11 +119,56 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     details_json TEXT DEFAULT '{}'
 );
 
+CREATE TABLE IF NOT EXISTS triage_runs (
+    id TEXT PRIMARY KEY,
+    project_id TEXT,
+    release_id TEXT,
+    finding_id TEXT,
+    route TEXT,
+    operation TEXT,
+    outcome TEXT NOT NULL,
+    rule_id TEXT NOT NULL,
+    mode TEXT NOT NULL DEFAULT 'default',
+    human_explanation TEXT NOT NULL,
+    machine_explanation_json TEXT DEFAULT '{}',
+    supporting_evidence_ids_json TEXT DEFAULT '[]',
+    contradicting_evidence_ids_json TEXT DEFAULT '[]',
+    missing_evidence_json TEXT DEFAULT '[]',
+    mapping_status TEXT NOT NULL,
+    relaxation_status INTEGER NOT NULL,
+    input_fingerprint TEXT NOT NULL,
+    result_fingerprint TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS triage_evidence (
+    id TEXT PRIMARY KEY,
+    triage_run_id TEXT NOT NULL,
+    evidence_id TEXT NOT NULL,
+    evidence_type TEXT NOT NULL,
+    polarity TEXT NOT NULL,
+    strength TEXT NOT NULL,
+    source_file TEXT,
+    source_commit TEXT,
+    line_range TEXT,
+    description TEXT,
+    verified INTEGER NOT NULL DEFAULT 1,
+    content_hash TEXT NOT NULL,
+    provenance_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(triage_run_id) REFERENCES triage_runs(id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_releases_project ON releases(project_id);
 CREATE INDEX IF NOT EXISTS idx_routes_release ON routes(release_id);
 CREATE INDEX IF NOT EXISTS idx_analyses_project ON analyses(project_id);
 CREATE INDEX IF NOT EXISTS idx_findings_analysis ON findings(analysis_id);
 CREATE INDEX IF NOT EXISTS idx_findings_project ON findings(project_id);
+CREATE INDEX IF NOT EXISTS idx_triage_runs_project ON triage_runs(project_id);
+CREATE INDEX IF NOT EXISTS idx_triage_runs_finding ON triage_runs(finding_id);
+CREATE INDEX IF NOT EXISTS idx_triage_runs_fingerprint ON triage_runs(input_fingerprint);
+CREATE INDEX IF NOT EXISTS idx_triage_evidence_run ON triage_evidence(triage_run_id);
+CREATE INDEX IF NOT EXISTS idx_triage_evidence_hash ON triage_evidence(content_hash);
 """
 
 

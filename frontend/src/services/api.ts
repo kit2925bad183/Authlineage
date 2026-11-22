@@ -101,6 +101,31 @@ export const api = {
   // Evidence
   getEvidence: (id: string) => request<any>(`/evidence/${id}`),
 
+  // Policy Evolution Triage (Phase 6)
+  evaluateTriage: (data: any) =>
+    request<any>("/v1/triage/evaluate", { method: "POST", body: JSON.stringify(data) }),
+  getTriageRun: (id: string) => request<any>(`/v1/triage/${id}`),
+  getTriageEvidence: (id: string) => request<any>(`/v1/triage/${id}/evidence`),
+  getTriageExplanation: (id: string) => request<any>(`/v1/triage/${id}/explanation`),
+  reEvaluateTriage: (id: string, data: { mode?: string; evidence_items?: any[] }) =>
+    request<any>(`/v1/triage/${id}/re-evaluate`, { method: "POST", body: JSON.stringify(data) }),
+  getTriageRuns: (params?: { projectId?: string; releaseId?: string; outcome?: string; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.projectId) q.append("project_id", params.projectId);
+    if (params?.releaseId) q.append("release_id", params.releaseId);
+    if (params?.outcome) q.append("outcome", params.outcome);
+    if (params?.limit) q.append("limit", params.limit.toString());
+    return request<any>(`/v1/triage/runs?${q}`);
+  },
+  getTriageFindings: (params?: { projectId?: string; releaseId?: string; outcome?: string; severity?: string }) => {
+    const q = new URLSearchParams();
+    if (params?.projectId) q.append("project_id", params.projectId);
+    if (params?.releaseId) q.append("release_id", params.releaseId);
+    if (params?.outcome) q.append("outcome", params.outcome);
+    if (params?.severity) q.append("severity", params.severity);
+    return request<Finding[]>(`/v1/triage/findings?${q}`);
+  },
+
   // Reports
   generateReport: (data: { type: string; format: string; project_id?: string; benchmark_id?: string }) =>
     request<any>("/reports/generate", { method: "POST", body: JSON.stringify(data) }),

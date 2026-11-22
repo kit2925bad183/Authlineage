@@ -113,3 +113,4 @@ SRE produces exactly four typed outcomes:
 2. **`MATCHED_WEAK`**: All hard constraints passed, but soft evidence scored below $\tau$.
 3. **`NOT_FOUND_VERIFIED`**: All candidate routes were successfully instantiated, probed, and rejected by hard or soft constraints. (Does *not* mean "no regression"; it indicates the operation is absent from the scanned surface).
 4. **`ABSTAIN`**: One or more candidates could not be instantiated or legitimate control execution crashed/erred. Prevents false negatives resulting from infrastructure failure.
+

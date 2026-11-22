@@ -24,3 +24,4 @@ class InvalidWeightsError(SREError):
 
 class ConstraintEvaluationError(SREError):
     """Raised when a hard constraint cannot be evaluated due to insufficient data."""
+

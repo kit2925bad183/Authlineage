@@ -311,6 +311,20 @@ class AnalysisService:
                 )
 
         record_audit(operator, "run_analysis", "analysis", analysis_id, {"triage": triage_res.label, "is_regression": is_regression}, self.db)
+        try:
+            from authlineage.storage.triage_store import triage_store
+            from authlineage.triage import legacy_evidence_to_items
+            triage_store.save_triage_run(
+                result=triage_res,
+                project_id=project_id,
+                release_id=later_rel_id,
+                finding_id=findings_to_insert[0]["id"] if findings_to_insert else None,
+                route=matched_pair[1] if matched_pair else None,
+                operation=OP.kind,
+                evidence_items=legacy_evidence_to_items(ev_obj),
+            )
+        except Exception:
+            pass
         return self.get_analysis(analysis_id)
 
 

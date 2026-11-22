@@ -20,6 +20,8 @@ from authlineage.services.project_service import project_service
 from authlineage.services.report_service import report_service
 from authlineage.storage.db import db
 from authlineage.storage.seed import seed_database
+from authlineage.storage.triage_store import triage_store
+from authlineage.triage import EvidenceItem, TriageInput, triage_policy_change
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -226,6 +228,164 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
     @app.route("/api/experiments/results", methods=["GET"])
     def experiments_results():
         return jsonify(benchmark_service.get_canonical_results())
+
+    # ---------------------------------------------------- Policy Evolution Triage (Phase 6)
+    @app.route("/api/v1/triage/evaluate", methods=["POST"])
+    @app.route("/api/triage/evaluate", methods=["POST"])
+    def triage_evaluate():
+        data = request.get_json() or {}
+        try:
+            triage_in = TriageInput(**data)
+        except Exception as exc:
+            return jsonify({"error": f"Invalid triage input: {exc}"}), 400
+
+        result = triage_policy_change(triage_in)
+        triage_id = triage_store.save_triage_run(
+            result=result,
+            project_id=triage_in.project_id,
+            release_id=triage_in.release_id,
+            finding_id=triage_in.finding_id,
+            route=triage_in.route,
+            operation=triage_in.operation,
+            evidence_items=triage_in.evidence_items,
+        )
+
+        res_dict = result.model_dump()
+        res_dict["triage_id"] = triage_id
+        return jsonify(sanitize_evidence_dict(res_dict)), 201
+
+    @app.route("/api/v1/triage/<triage_id>", methods=["GET"])
+    @app.route("/api/triage/<triage_id>", methods=["GET"])
+    def triage_detail(triage_id: str):
+        record = triage_store.get_triage_run(triage_id)
+        if not record:
+            return jsonify({"error": "Triage record not found"}), 404
+        return jsonify(sanitize_evidence_dict(record))
+
+    @app.route("/api/v1/triage/<triage_id>/evidence", methods=["GET"])
+    @app.route("/api/triage/<triage_id>/evidence", methods=["GET"])
+    def triage_evidence(triage_id: str):
+        record = triage_store.get_triage_run(triage_id)
+        if not record:
+            return jsonify({"error": "Triage record not found"}), 404
+        items = triage_store.get_triage_evidence(triage_id)
+        return jsonify(sanitize_evidence_dict({"triage_id": triage_id, "evidence": items}))
+
+    @app.route("/api/v1/triage/<triage_id>/explanation", methods=["GET"])
+    @app.route("/api/triage/<triage_id>/explanation", methods=["GET"])
+    def triage_explanation(triage_id: str):
+        record = triage_store.get_triage_run(triage_id)
+        if not record:
+            return jsonify({"error": "Triage record not found"}), 404
+        return jsonify({
+            "triage_id": triage_id,
+            "outcome": record["outcome"],
+            "rule_id": record["rule_id"],
+            "mode": record["mode"],
+            "human_explanation": record["human_explanation"],
+            "machine_explanation": record["machine_explanation"],
+            "supporting_evidence_ids": record["supporting_evidence_ids"],
+            "contradicting_evidence_ids": record["contradicting_evidence_ids"],
+            "missing_evidence": record["missing_evidence"],
+        })
+
+    @app.route("/api/v1/triage/<triage_id>/re-evaluate", methods=["POST"])
+    @app.route("/api/triage/<triage_id>/re-evaluate", methods=["POST"])
+    def triage_re_evaluate(triage_id: str):
+        record = triage_store.get_triage_run(triage_id)
+        if not record:
+            return jsonify({"error": "Triage record not found"}), 404
+
+        data = request.get_json() or {}
+        new_mode = data.get("mode", record["mode"])
+
+        # Fetch existing evidence items
+        raw_ev = triage_store.get_triage_evidence(triage_id)
+        evidence_items = []
+        if "evidence_items" in data:
+            for item in data["evidence_items"]:
+                evidence_items.append(EvidenceItem(**item))
+        else:
+            for r in raw_ev:
+                evidence_items.append(
+                    EvidenceItem(
+                        evidence_id=r["evidence_id"],
+                        evidence_type=r["evidence_type"],
+                        source_file=r["source_file"],
+                        source_commit=r["source_commit"],
+                        line_range=r["line_range"],
+                        description=r["description"] or "",
+                        verified=bool(r["verified"]),
+                        content_hash=r["content_hash"],
+                        provenance=r.get("provenance", {}),
+                    )
+                )
+
+        triage_in = TriageInput(
+            mapping_outcome=record["mapping_status"],
+            relaxed=bool(record["relaxation_status"]),
+            mode=new_mode,
+            evidence_items=evidence_items,
+            project_id=record["project_id"],
+            release_id=record["release_id"],
+            finding_id=record["finding_id"],
+            route=record["route"],
+            operation=record["operation"],
+        )
+
+        result = triage_policy_change(triage_in)
+        new_triage_id = triage_store.save_triage_run(
+            result=result,
+            project_id=triage_in.project_id,
+            release_id=triage_in.release_id,
+            finding_id=triage_in.finding_id,
+            route=triage_in.route,
+            operation=triage_in.operation,
+            evidence_items=evidence_items,
+        )
+
+        res_dict = result.model_dump()
+        res_dict["triage_id"] = new_triage_id
+        res_dict["previous_triage_id"] = triage_id
+        return jsonify(sanitize_evidence_dict(res_dict)), 200
+
+    @app.route("/api/v1/triage/runs", methods=["GET"])
+    @app.route("/api/triage/runs", methods=["GET"])
+    def triage_list():
+        project_id = request.args.get("project_id")
+        release_id = request.args.get("release_id")
+        outcome = request.args.get("outcome")
+        limit = int(request.args.get("limit", 50))
+        offset = int(request.args.get("offset", 0))
+
+        runs = triage_store.list_triage_runs(
+            project_id=project_id,
+            release_id=release_id,
+            outcome=outcome,
+            limit=limit,
+            offset=offset,
+        )
+        return jsonify({"runs": sanitize_evidence_dict(runs), "count": len(runs)})
+
+    @app.route("/api/v1/triage/findings", methods=["GET"])
+    @app.route("/api/triage/findings", methods=["GET"])
+    def triage_findings():
+        project_id = request.args.get("project_id")
+        release_id = request.args.get("release_id")
+        outcome = request.args.get("outcome")
+        severity = request.args.get("severity")
+
+        findings = analysis_service.list_findings(project_id=project_id)
+        filtered = []
+        for f in findings:
+            if release_id and f.get("release_id") != release_id:
+                continue
+            if outcome and f.get("triage_outcome") != outcome:
+                continue
+            if severity and f.get("severity") != severity:
+                continue
+            filtered.append(f)
+        return jsonify(sanitize_evidence_dict(filtered))
 
     # ---------------------------------------------------- Evidence Explorer
     @app.route("/api/evidence/<evidence_id>", methods=["GET"])

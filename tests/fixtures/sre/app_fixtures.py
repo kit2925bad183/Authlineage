@@ -90,3 +90,4 @@ def make_failing_control_app(store: Store) -> Tuple[Flask, InProcessTarget]:
 
     target = InProcessTarget(app, store=store)
     return app, target
+

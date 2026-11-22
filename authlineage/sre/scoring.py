@@ -93,3 +93,4 @@ def calculate_score(
     w = validate_weights(weights)
     score = (w.get("cols", 0.6) * e6_cols) + (w.get("schema", 0.4) * e4_schema)
     return max(0.0, min(1.0, round(score, 4)))
+

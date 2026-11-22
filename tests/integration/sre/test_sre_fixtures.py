@@ -162,3 +162,4 @@ class TestSREAcceptanceFixtures:
         assert len(res.matched) == 0
         assert res.all_candidates[0].decision == "UNKNOWN"
         assert "legitimate control failed" in res.all_candidates[0].detail
+

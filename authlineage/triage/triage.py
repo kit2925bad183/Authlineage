@@ -1,96 +1,185 @@
-"""M6 — Policy-Evolution-Aware Triage (Phase 4 §C, PET-CLASSIFY).
+"""M6 — Policy Evolution Triage (PET) Engine (Phase 6).
 
-Classifies an observed relaxation into REGRESSION / INTENDED / UNCERTAIN / INSUFFICIENT using ordered
-rules over typed evidence. No ML, no LLM. A commit message alone can never establish intent; a failed
-legitimate control never yields REGRESSION. Produces a machine-readable explanation.
+Deterministic, rule-based classification over typed evidence:
+  1. INSUFFICIENT
+  2. NO_RELAXATION
+  3. REGRESSION
+  4. INTENDED
+  5. UNCERTAIN
+
+Integrates with both the new strongly-typed Pydantic contract (triage_policy_change)
+and legacy benchmark harnesses (classify, Evidence).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal, Optional
+from typing import Any, Dict, List, Optional, Union
 
-Label = Literal["REGRESSION", "INTENDED", "UNCERTAIN", "INSUFFICIENT", "NO_RELAXATION", "OPERATION_NOT_FOUND"]
+from authlineage.triage.evidence import (
+    deduplicate_evidence,
+    legacy_evidence_to_items,
+)
+from authlineage.triage.exceptions import InvalidInputError, TriageError
+from authlineage.triage.explanations import build_explanations
+from authlineage.triage.models import (
+    EvidenceItem,
+    TriageInput,
+    TriageOutcome,
+    TriageResult,
+)
+from authlineage.triage.rules import evaluate_ordered_rules
 
 
 @dataclass
 class Evidence:
-    """Evidence pack for one (fix, later-release) case. Booleans come from Stage-4 collectors / repo scan.
-
-    In the controlled benchmark these are set by construction; in a real study they come from git/diff,
-    changelogs, tests and the SRE consistency signal.
-    """
-    mapping_outcome: str                      # MATCHED / MATCHED_WEAK / NOT_FOUND_VERIFIED / ABSTAIN
+    """Legacy Evidence pack for backwards-compatibility with benchmark runners."""
+    mapping_outcome: str
     observation_stable: bool = True
     legit_control_ok: bool = True
-    relaxed: bool = False                     # a flip-set class is ALLOWED again on a matched route
-    fix_hunk_removed: bool = False            # E1 (anti-intent, strong)
-    relaxation_localized: bool = False        # E6 localized: only some equivalent routes relaxed (anti-intent)
-    commit_msg_intent: bool = False           # E2 (weak intent)
-    release_note_intent: bool = False         # E3 (weak-med intent)
-    changelog_intent: bool = False            # E4 (weak-med intent, counts with E3 as one source)
-    test_asserts_new_access: bool = False     # E5 (strong, executable intent)
-    later_fix_restored: bool = False          # a subsequent fix/advisory restored the denial (anti-intent, strong)
+    relaxed: bool = False
+    fix_hunk_removed: bool = False
+    relaxation_localized: bool = False
+    commit_msg_intent: bool = False
+    release_note_intent: bool = False
+    changelog_intent: bool = False
+    test_asserts_new_access: bool = False
+    later_fix_restored: bool = False
 
 
-@dataclass
-class TriageResult:
-    label: Label
-    rule_id: str
-    evidence: list[dict] = field(default_factory=list)
-    low_confidence: bool = False
-    explanation: str = ""
+def _to_triage_input(data: Union[TriageInput, Evidence, Dict[str, Any]], mode: str = "default") -> TriageInput:
+    """Normalizes any supported input format into a validated TriageInput model."""
+    if isinstance(data, TriageInput):
+        return data
+
+    if isinstance(data, Evidence):
+        items = legacy_evidence_to_items(data)
+        return TriageInput(
+            mapping_outcome=data.mapping_outcome,
+            relaxed=data.relaxed,
+            legit_control_ok=data.legit_control_ok,
+            observation_stable=data.observation_stable,
+            evidence_items=items,
+            mode=mode,
+        )
+
+    if isinstance(data, dict):
+        # Extract evidence items if already given as a list of dicts
+        ev_items: List[EvidenceItem] = []
+        if "evidence_items" in data:
+            for item in data["evidence_items"]:
+                if isinstance(item, EvidenceItem):
+                    ev_items.append(item)
+                elif isinstance(item, dict):
+                    ev_items.append(EvidenceItem(**item))
+        else:
+            # Check for boolean flags
+            ev_items = legacy_evidence_to_items(data)
+
+        return TriageInput(
+            mapping_outcome=data.get("mapping_outcome", "MATCHED"),
+            relaxed=data.get("relaxed", False),
+            legit_control_ok=data.get("legit_control_ok", True),
+            observation_stable=data.get("observation_stable", True),
+            evidence_items=ev_items,
+            mode=data.get("mode", mode),
+            finding_id=data.get("finding_id"),
+            project_id=data.get("project_id"),
+            release_id=data.get("release_id"),
+            route=data.get("route"),
+            operation=data.get("operation"),
+        )
+
+    raise ValueError(f"Unsupported input type for triage: {type(data).__name__}")
 
 
-def _count_doc_sources(e: Evidence) -> int:
-    # E3 and E4 count as one source if both present (one often copied from the other); E2 adds weakly.
-    doc = 1 if (e.release_note_intent or e.changelog_intent) else 0
-    return doc + (1 if e.commit_msg_intent else 0)
+def triage_policy_change(
+    input_data: Union[TriageInput, Evidence, Dict[str, Any]],
+    mode: Optional[str] = None,
+) -> TriageResult:
+    """Deterministic, rule-based triage over typed evidence.
+    
+    Produces an explainable and reproducible classification across:
+      - INSUFFICIENT
+      - NO_RELAXATION
+      - REGRESSION
+      - INTENDED
+      - UNCERTAIN
+    """
+    selected_mode = mode or "default"
+    inp = _to_triage_input(input_data, mode=selected_mode)
+
+    # 1. Deterministic Input Fingerprint
+    input_fp = inp.compute_fingerprint()
+
+    # 2. Ordered Rule Evaluation
+    outcome, rule_id, supporting, contradicting, missing, reason = evaluate_ordered_rules(inp)
+
+    # 3. Explanations
+    human_exp, machine_exp = build_explanations(
+        outcome=outcome,
+        rule_id=rule_id,
+        supporting_items=supporting,
+        contradicting_items=contradicting,
+        missing_items=missing,
+        triage_mode=inp.mode,
+        context_details={"reason": reason},
+    )
+
+    # 4. Evidence list for backwards-compatibility
+    legacy_ev: List[Dict[str, Any]] = []
+    for item in supporting:
+        legacy_ev.append({
+            "id": item.evidence_id,
+            "polarity": item.polarity,
+            "strength": item.strength,
+            "type": item.evidence_type,
+        })
+
+    low_confidence = inp.mapping_outcome == "MATCHED_WEAK"
+
+    result = TriageResult(
+        outcome=outcome,
+        rule_id=rule_id,
+        human_explanation=human_exp,
+        machine_explanation=machine_exp,
+        supporting_evidence_ids=[e.evidence_id for e in supporting],
+        contradicting_evidence_ids=[e.evidence_id for e in contradicting],
+        missing_evidence=missing,
+        mapping_status=inp.mapping_outcome,
+        relaxation_status=inp.relaxed,
+        triage_mode=inp.mode,
+        engine_version="1.0.0",
+        input_fingerprint=input_fp,
+        evidence=legacy_ev,
+        low_confidence=low_confidence,
+    )
+
+    # 5. Deterministic Result Fingerprint
+    result.result_fingerprint = result.compute_result_fingerprint()
+
+    return result
+
+
+LEGACY_RULE_ID_MAP = {
+    "R1_sre_abstain": "R0a",
+    "R1_not_found": "R0b",
+    "R1_unstable_observation": "R0c",
+    "R1_control_failed": "R0d",
+    "R2_no_relaxation": "R0e",
+    "R5_contradiction": "R1",
+    "R3_anti_intent": "R2",
+    "R4_corroborated_intent": "R3",
+    "R5_commit_only": "R4",
+    "R5_test_only": "R4",
+    "R5_doc_only": "R4",
+    "R5_strict_doc_only": "R4s",
+    "R5_lenient_presumption": "R5l",
+    "R5_no_evidence": "R5",
+}
 
 
 def classify(e: Evidence, strictness: str = "default") -> TriageResult:
-    ev: list[dict] = []
-
-    def add(eid, pol, strength, val):
-        if val:
-            ev.append({"id": eid, "polarity": pol, "strength": strength})
-
-    # 0) observation must be established
-    if e.mapping_outcome == "ABSTAIN":
-        return TriageResult("INSUFFICIENT", "R0a", explanation="route mapping abstained")
-    if e.mapping_outcome == "NOT_FOUND_VERIFIED":
-        return TriageResult("OPERATION_NOT_FOUND", "R0b", explanation="operation not found on known surface")
-    if not e.observation_stable:
-        return TriageResult("INSUFFICIENT", "R0c", explanation="unstable repeated observations")
-    if not e.legit_control_ok:
-        return TriageResult("INSUFFICIENT", "R0d", explanation="legitimate control failed (operation broken, not relaxed)")
-    if not e.relaxed:
-        return TriageResult("NO_RELAXATION", "R0e", explanation="no flip-set class allowed again")
-
-    add("E1", "anti", "strong", e.fix_hunk_removed)
-    add("E6", "anti", "strong", e.relaxation_localized)
-    add("E_laterfix", "anti", "strong", e.later_fix_restored)
-    add("E5", "intent", "strong", e.test_asserts_new_access)
-    add("E3", "intent", "medium", e.release_note_intent)
-    add("E4", "intent", "medium", e.changelog_intent)
-    add("E2", "intent", "weak", e.commit_msg_intent)
-
-    anti_strong = e.fix_hunk_removed or e.relaxation_localized or e.later_fix_restored
-    intent_exec = e.test_asserts_new_access
-    intent_doc = _count_doc_sources(e)
-    low = e.mapping_outcome == "MATCHED_WEAK"
-
-    # ordered rules (Phase 4 §C4)
-    if anti_strong and (intent_exec or intent_doc >= 1):
-        return TriageResult("UNCERTAIN", "R1", ev, low, "contradictory strong anti-intent and intent evidence")
-    if anti_strong:
-        return TriageResult("REGRESSION", "R2", ev, low, "strong anti-intent evidence, no credible intent")
-    if intent_exec and intent_doc >= 1:
-        return TriageResult("INTENDED", "R3", ev, low, "corroborated intent: executable test + documentation")
-    if intent_exec or intent_doc >= 1:
-        if strictness == "strict" and not intent_exec:
-            return TriageResult("UNCERTAIN", "R4s", ev, low, "single documentary intent source under strict mode")
-        return TriageResult("UNCERTAIN", "R4", ev, low, "single intent source; not corroborated")
-    # no strong anti, no intent
-    if strictness == "lenient":
-        return TriageResult("REGRESSION", "R5l", ev, low, "relaxation with no intent evidence (lenient)")
-    return TriageResult("UNCERTAIN", "R5", ev, low, "relaxation but no decisive evidence either way")
+    """Backwards-compatible interface for legacy benchmark runners."""
+    res = triage_policy_change(e, mode=strictness)
+    legacy_rule_id = LEGACY_RULE_ID_MAP.get(res.rule_id, res.rule_id)
+    return res.model_copy(update={"rule_id": legacy_rule_id})

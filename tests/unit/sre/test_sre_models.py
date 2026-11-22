@@ -89,3 +89,4 @@ class TestMappingResultModel:
 
         r_abstain = MappingResult(outcome="ABSTAIN")
         assert r_abstain.has_match is False
+
