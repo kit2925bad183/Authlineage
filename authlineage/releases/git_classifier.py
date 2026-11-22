@@ -100,3 +100,4 @@ class GitClassifier:
             return "vulnerable_or_earlier"
         except GitClassificationError:
             return "UNKNOWN"
+

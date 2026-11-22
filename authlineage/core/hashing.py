@@ -56,3 +56,4 @@ def sha256_json(data: Any) -> str:
         raise HashingError(f"Failed to serialize object for hashing: {exc}") from exc
 
     return hashlib.sha256(encoded_bytes).hexdigest()
+

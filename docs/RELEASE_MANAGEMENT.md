@@ -82,3 +82,4 @@ $$\text{Clean State} \xrightarrow{\text{Snapshot}} S_0 \xrightarrow{\text{Probe}
 1. **Shallow Repositories (`--depth 1`):** In CI environments using shallow clones, Git lacks complete commit history. `git merge-base --is-ancestor` will fail with exit code 128 unless the repository is unshallowed (`git fetch --unshallow`).
 2. **Rebased or Cherry-Picked Fixes:** If a fix was cherry-picked onto a maintenance branch rather than merged, Git commit SHAs differ. In such cases, the commit SHA of the cherry-pick on that specific branch must be supplied.
 3. **Squashed Merges:** A squashed merge creates a new commit SHA. Lineage verification must reference the squashed commit on the mainline branch.
+

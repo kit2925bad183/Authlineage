@@ -135,3 +135,4 @@ class Principal(BaseModel):
 - String Representations (`__repr__` and `__str__`): `secret` and `token` are masked as `"[REDACTED]"`.
 - `safe_dict()`: Returns a dictionary where `secret` is replaced with `"[REDACTED_SECRET]"` and `token` with `"[REDACTED_TOKEN]"`.
 - Never use ordinary serialization to dump live secrets to log files or reports.
+

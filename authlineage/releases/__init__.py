@@ -42,3 +42,4 @@ __all__ = [
     "parse_semver_tuple",
     "validate_chronological_releases",
 ]
+

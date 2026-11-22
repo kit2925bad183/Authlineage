@@ -121,3 +121,4 @@ class TestGitClassifierRealRepo:
         # v2.0.0 descends from v1.0.1 -> fix IS an ancestor
         assert classifier.tag_contains_commit(repo_dir, "v2.0.0", fix_sha) is True
         assert classifier.classify_release(repo_dir, "v2.0.0", fix_sha) == "fixed"
+

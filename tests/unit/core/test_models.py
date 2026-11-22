@@ -160,3 +160,4 @@ class TestPrincipalModel:
     def test_invalid_auth_kind_rejected(self):
         with pytest.raises(InvalidPrincipalError):
             Principal(label="test", auth_kind="unsupported_auth")
+

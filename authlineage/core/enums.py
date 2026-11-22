@@ -66,3 +66,4 @@ class NetworkMode(str, Enum):
     NONE = "none"
     BRIDGE = "bridge"
     HOST = "host"
+

@@ -66,3 +66,4 @@ class TestHashingEngine:
         # Complex numbers must raise HashingError
         with pytest.raises(HashingError):
             sha256_json({"complex": 1 + 2j})
+

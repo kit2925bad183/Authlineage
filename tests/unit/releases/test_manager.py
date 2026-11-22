@@ -102,3 +102,4 @@ class TestReleaseManager:
         assert prov.app_repo == "https://repo.git"
         assert prov.operator == "tester"
         assert prov.created_at.endswith("+00:00")
+

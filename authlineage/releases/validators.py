@@ -42,3 +42,4 @@ def validate_chronological_releases(releases: List[Release]) -> List[Release]:
         return []
     # Sort releases by semver tuple
     return sorted(releases, key=lambda r: parse_semver_tuple(r.version))
+

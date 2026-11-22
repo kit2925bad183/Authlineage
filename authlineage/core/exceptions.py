@@ -40,3 +40,4 @@ class InvalidRouteError(AuthLineageCoreError):
 
 class InvalidPrincipalError(AuthLineageCoreError):
     """Raised when principal configuration or credentials are invalid."""
+

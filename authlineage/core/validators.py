@@ -21,8 +21,8 @@ from authlineage.core.exceptions import (
 # Git commit SHA (7 to 40 hex characters) or valid git ref (e.g. tag v1.0.0)
 _COMMIT_RE = re.compile(r"^[0-9a-fA-F]{7,40}$|^v?[0-9A-Za-z][0-9A-Za-z._/-]*$")
 
-# Permitted HTTP methods
-_VALID_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}
+# Permitted HTTP methods (including ANY for unconstrained framework patterns such as Django)
+_VALID_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "ANY"}
 
 # Dangerous or metadata IP addresses that must never be permitted in allowed_hosts
 _BLOCKED_HOST_PATTERNS = {
