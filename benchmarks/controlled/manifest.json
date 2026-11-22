@@ -1,0 +1,41 @@
+{
+  "case_ids": [
+    "INTENDED#000_1c859765",
+    "INTENDED#001_65b58c12",
+    "INTENDED#002_6c84b83f",
+    "NOCHANGE#000_50fd55f6",
+    "NOCHANGE#001_4938bcc0",
+    "NOCHANGE#002_af010776",
+    "REG_archived#000_159211f8",
+    "REG_archived#001_7cd4b1c3",
+    "REG_archived#002_87126780",
+    "REG_bulk#000_556ff25f",
+    "REG_bulk#001_614261cd",
+    "REG_bulk#002_4f5671e9",
+    "REG_direct#000_31fe5ad4",
+    "REG_direct#001_ff58c357",
+    "REG_direct#002_2635c994",
+    "REG_moved#000_3779701f",
+    "REG_moved#001_166e7f13",
+    "REG_moved#002_1954643a",
+    "UNCERTAIN#000_41f25442",
+    "UNCERTAIN#001_74ecf488",
+    "UNCERTAIN#002_ecdc2d8e"
+  ],
+  "category_counts": {
+    "INTENDED": 3,
+    "NOCHANGE": 3,
+    "REG_archived": 3,
+    "REG_bulk": 3,
+    "REG_direct": 3,
+    "REG_moved": 3,
+    "UNCERTAIN": 3
+  },
+  "created_at": "2026-11-22T13:59:36+00:00",
+  "dataset_name": "AUTHLINEAGE-Controlled-Benchmark",
+  "dataset_version": "1.0.0",
+  "manifest_hash": "ec32049805bdc13bee94708a317d46032a3eb6b0fb35a591f59e9b6ba96b7b43",
+  "master_seed": 42,
+  "n_instances": 3,
+  "total_cases": 21
+}

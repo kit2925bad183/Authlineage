@@ -82,17 +82,17 @@ python -m pip install -r requirements.txt
 ```
 
 ### 2. Run the Test Suite
-To run the Phase 2 core models and release management unit tests:
+To run the Phase 7 test suite (localization, content-addressed storage, benchmark suite, and acceptance):
 ```bash
-python -m pytest tests/unit/core tests/unit/releases -v
+python -m pytest tests/unit/localization tests/unit/storage tests/unit/benchmark tests/acceptance/phase7 -v
 ```
-*Expected output: 40 passed.*
+*Expected output: 32 passed.*
 
-To run the complete platform test suite (unit, integration, security, and acceptance):
+To run the complete platform test suite across all phases (Phases 0 through 7):
 ```bash
 python -m pytest tests/ -q
 ```
-*Expected output: 128 passed in ~1 minute.*
+*Expected output: 322 passed.*
 
 ### 3. Start the Unified Server (Backend + Built Frontend)
 ```bash

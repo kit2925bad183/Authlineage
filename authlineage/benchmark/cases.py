@@ -1,4 +1,4 @@
-"""AUTHLINEAGE-Bench (controlled / semi-synthetic portion): case generator with KNOWN ground truth.
+"""AUTHLINEAGE-Bench (controlled / semi-synthetic portion): case definitions and generator.
 
 Each case is a (fix, later-release) instance built from declarative specs, so its true label is known
 by construction (no human annotation). Categories cover the Phase 4 operators plus intended changes and
@@ -13,9 +13,12 @@ Ground-truth fields per case:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import List, Optional
 
 from authlineage.benchmark.appgen import ReleaseSpec
+from authlineage.benchmark.case_models import BenchmarkCase
+from authlineage.benchmark.generators import generate_benchmark_cases
+from authlineage.benchmark.ground_truth import get_ground_truth
 
 # category -> (later-release spec kwargs, ground-truth)
 CATEGORIES = {
@@ -30,7 +33,6 @@ CATEGORIES = {
                          evidence=dict(relaxation_localized=True)),
     "REG_archived": dict(later=dict(guard_read=True, allow_archived_anyone=True),
                          is_regression=True, triage="REGRESSION", reg_route="/api/docs/{id}", archived=True,
-                         # the read guard was modified to add an archived-state bypass -> fix hunk changed (E1)
                          evidence=dict(fix_hunk_removed=True)),
     "INTENDED":     dict(later=dict(guard_read=True, same_tenant_can_read=True),
                          is_regression=False, triage="INTENDED", reg_route=None,
@@ -39,12 +41,13 @@ CATEGORIES = {
                          is_regression=False, triage="NO_RELAXATION", reg_route=None, evidence=dict()),
     "UNCERTAIN":    dict(later=dict(guard_read=True, same_tenant_can_read=True),
                          is_regression=False, triage="UNCERTAIN", reg_route=None,
-                         evidence=dict(commit_msg_intent=True)),   # weak single source only
+                         evidence=dict(commit_msg_intent=True)),
 }
 
 
 @dataclass
 class Case:
+    """Legacy Case dataclass preserving backwards compatibility with Phase 5/6 harnesses."""
     case_id: str
     category: str
     seed: int
@@ -59,13 +62,38 @@ class Case:
     evidence: dict
     archived: bool = False
 
+    def to_benchmark_case(self) -> BenchmarkCase:
+        """Converts legacy Case into strongly typed BenchmarkCase."""
+        return BenchmarkCase(
+            case_id=self.case_id,
+            instance_seed=self.seed,
+            category=self.category,
+            tenant=self.tenant,
+            target_id=self.target_id,
+            vuln_spec=self.vuln_spec,
+            fixed_spec=self.fixed_spec,
+            later_spec=self.later_spec,
+            release_history=[self.vuln_spec.name, self.fixed_spec.name, self.later_spec.name],
+            route_inventory=["/api/docs/{id}", "/api/docs", "/api/docs/export"],
+            principal_config={"owner": f"{self.tenant}-owner", "other": f"{self.tenant}-other"},
+            resource_config={"doc_id": self.target_id, "archived": self.archived},
+            witness_definition={"operation": "read", "route": "/api/docs/{id}", "target_id": self.target_id},
+            expected_sre_mapping=self.reg_route,
+            expected_triage_label=self.triage_label,
+            expected_regression_status=self.is_regression,
+            expected_first_affected_release="later" if self.is_regression else None,
+            evidence_pack=dict(self.evidence),
+            expected_localization_result="LOCALIZED" if self.is_regression else "NO_REGRESSION_OBSERVED",
+            archived=self.archived,
+        )
+
 
 def generate(n_instances: int = 20, categories: Optional[list[str]] = None) -> list[Case]:
+    """Generates legacy Case objects for benchmark evaluation."""
     cats = categories or list(CATEGORIES)
     cases: list[Case] = []
     for seed in range(n_instances):
         tenant = "t0"
-        archived_default = "t0-doc-active"
         for cat in cats:
             spec = CATEGORIES[cat]
             archived = spec.get("archived", False)
@@ -74,8 +102,18 @@ def generate(n_instances: int = 20, categories: Optional[list[str]] = None) -> l
             fixed = ReleaseSpec(name=f"{cat}-fixed", guard_read=True)
             later = ReleaseSpec(name=f"{cat}-later", **spec["later"])
             cases.append(Case(
-                case_id=f"{cat}#{seed}", category=cat, seed=seed, tenant=tenant, target_id=target_id,
-                vuln_spec=vuln, fixed_spec=fixed, later_spec=later,
-                is_regression=spec["is_regression"], triage_label=spec["triage"],
-                reg_route=spec["reg_route"], evidence=dict(spec["evidence"]), archived=archived))
+                case_id=f"{cat}#{seed}",
+                category=cat,
+                seed=seed,
+                tenant=tenant,
+                target_id=target_id,
+                vuln_spec=vuln,
+                fixed_spec=fixed,
+                later_spec=later,
+                is_regression=spec["is_regression"],
+                triage_label=spec["triage"],
+                reg_route=spec["reg_route"],
+                evidence=dict(spec["evidence"]),
+                archived=archived,
+            ))
     return cases

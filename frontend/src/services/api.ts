@@ -132,5 +132,35 @@ export const api = {
 
   // Settings
   getSettings: () => request<any>("/settings"),
+
+  // Phase 7: Regression Localization
+  evaluateLocalization: (data: any) =>
+    request<any>("/v1/localization/evaluate", { method: "POST", body: JSON.stringify(data) }),
+  getLocalizationRuns: (projectId?: string) =>
+    request<any>(`/v1/localization/runs${projectId ? `?project_id=${projectId}` : ""}`),
+  getLocalizationDetail: (id: string) =>
+    request<any>(`/v1/localization/${id}`),
+
+  // Phase 7: Benchmark Framework
+  createBenchmarkDataset: (data: { master_seed: number; n_instances: number }) =>
+    request<any>("/v1/benchmark/datasets", { method: "POST", body: JSON.stringify(data) }),
+  getBenchmarkDatasets: () => request<any>("/v1/benchmark/datasets"),
+  getBenchmarkCases: (datasetId?: string, category?: string) => {
+    const q = new URLSearchParams();
+    if (datasetId) q.append("dataset_id", datasetId);
+    if (category) q.append("category", category);
+    return request<any>(`/v1/benchmark/cases?${q}`);
+  },
+  getBenchmarkManifest: () => request<any>("/v1/benchmark/manifest"),
+  runBenchmarkMethod: (data: { method_id: string; dataset_id?: string; n_instances?: number }) =>
+    request<any>("/v1/benchmark/run-method", { method: "POST", body: JSON.stringify(data) }),
+  getBenchmarkMethodRuns: (datasetId?: string) =>
+    request<any>(`/v1/benchmark/runs${datasetId ? `?dataset_id=${datasetId}` : ""}`),
+
+  // Phase 7: Content-Addressed Storage
+  verifyStorageRecord: (hash: string) => request<any>(`/v1/storage/verify/${hash}`),
+  getStorageRecord: (hash: string) => request<any>(`/v1/storage/record/${hash}`),
+  exportStorageBundle: (hashes: string[]) =>
+    request<any>("/v1/storage/export-bundle", { method: "POST", body: JSON.stringify({ hashes }) }),
 };
 

@@ -22,6 +22,18 @@ from authlineage.storage.db import db
 from authlineage.storage.seed import seed_database
 from authlineage.storage.triage_store import triage_store
 from authlineage.triage import EvidenceItem, TriageInput, triage_policy_change
+from authlineage.localization import LocalizationInput, ReleaseObservation, localize_regression
+from authlineage.storage.store import ContentAddressedStore
+from authlineage.storage.phase7_store import LocalizationStore, BenchmarkStore
+from authlineage.benchmark import (
+    generate_benchmark_cases,
+    build_manifest,
+    load_manifest,
+    DEFAULT_MANIFEST_PATH,
+    run_evaluation_method,
+    BenchmarkCase,
+    METHODS,
+)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -413,6 +425,226 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             },
         }
         return jsonify(sanitize_evidence_dict(evidence_pack))
+
+    # ---------------------------------------------------- Reports
+    localization_store = LocalizationStore()
+    benchmark_store = BenchmarkStore()
+    content_store = ContentAddressedStore()
+
+    # ---------------------------------------------------- Regression Localization (Phase 7)
+    @app.route("/api/v1/localization/evaluate", methods=["POST"])
+    @app.route("/api/localization/evaluate", methods=["POST"])
+    def localization_evaluate():
+        data = request.get_json() or {}
+        try:
+            obs_dict = {}
+            if "observations" in data:
+                for rid, o in data["observations"].items():
+                    obs_dict[rid] = ReleaseObservation(**o)
+                data["observations"] = obs_dict
+
+            loc_in = LocalizationInput(**data)
+            result = localize_regression(loc_in)
+        except Exception as exc:
+            return jsonify({"error": f"Invalid localization input: {exc}"}), 400
+        loc_id = localization_store.save_run(
+            result=result,
+            project_id=loc_in.project_id,
+            candidate_operation=loc_in.candidate_operation,
+            route=loc_in.route,
+            method=loc_in.method,
+            observations=loc_in.observations,
+        )
+
+        res_dict = result.model_dump()
+        res_dict["localization_id"] = loc_id
+        return jsonify(sanitize_evidence_dict(res_dict)), 201
+
+    @app.route("/api/v1/localization/runs", methods=["GET"])
+    @app.route("/api/localization/runs", methods=["GET"])
+    def localization_list():
+        project_id = request.args.get("project_id")
+        outcome = request.args.get("outcome")
+        limit = int(request.args.get("limit", 50))
+        runs = localization_store.list_runs(project_id=project_id, outcome=outcome, limit=limit)
+        return jsonify({"runs": sanitize_evidence_dict(runs), "count": len(runs)}), 200
+
+    @app.route("/api/v1/localization/<loc_id>", methods=["GET"])
+    @app.route("/api/localization/<loc_id>", methods=["GET"])
+    def localization_detail(loc_id: str):
+        record = localization_store.get_run(loc_id)
+        if not record:
+            return jsonify({"error": "Localization record not found"}), 404
+        observations = localization_store.get_observations(loc_id)
+        record["observations"] = observations
+        return jsonify(sanitize_evidence_dict(record)), 200
+
+    @app.route("/api/v1/localization/<loc_id>/export", methods=["GET"])
+    @app.route("/api/localization/<loc_id>/export", methods=["GET"])
+    def localization_export(loc_id: str):
+        record = localization_store.get_run(loc_id)
+        if not record:
+            return jsonify({"error": "Localization record not found"}), 404
+        record["observations"] = localization_store.get_observations(loc_id)
+        return Response(
+            json.dumps(sanitize_evidence_dict(record), indent=2),
+            mimetype="application/json",
+            headers={"Content-Disposition": f"attachment; filename=localization_{loc_id}.json"},
+        )
+
+    # ---------------------------------------------------- Controlled Benchmark (Phase 7)
+    @app.route("/api/v1/benchmark/datasets", methods=["POST"])
+    @app.route("/api/benchmark/datasets", methods=["POST"])
+    def benchmark_create_dataset():
+        data = request.get_json() or {}
+        master_seed = int(data.get("master_seed", 42))
+        n_instances = int(data.get("n_instances", 3))
+
+        try:
+            cases = generate_benchmark_cases(n_instances=n_instances, master_seed=master_seed)
+            manifest = build_manifest(cases, master_seed=master_seed)
+            ds_id = benchmark_store.save_dataset(manifest, cases)
+            return jsonify({
+                "dataset_id": ds_id,
+                "dataset_name": manifest.dataset_name,
+                "master_seed": master_seed,
+                "n_instances": n_instances,
+                "total_cases": len(cases),
+                "category_counts": manifest.category_counts,
+                "manifest_hash": manifest.manifest_hash,
+            }), 201
+        except Exception as exc:
+            return jsonify({"error": f"Failed to generate benchmark dataset: {exc}"}), 400
+
+    @app.route("/api/v1/benchmark/datasets", methods=["GET"])
+    @app.route("/api/benchmark/datasets", methods=["GET"])
+    def benchmark_list_datasets():
+        limit = int(request.args.get("limit", 20))
+        datasets = benchmark_store.list_datasets(limit=limit)
+        return jsonify({"datasets": sanitize_evidence_dict(datasets), "count": len(datasets)}), 200
+
+    @app.route("/api/v1/benchmark/datasets/<ds_id>", methods=["GET"])
+    @app.route("/api/benchmark/datasets/<ds_id>", methods=["GET"])
+    def benchmark_get_dataset(ds_id: str):
+        ds = benchmark_store.get_dataset(ds_id)
+        if not ds:
+            return jsonify({"error": "Dataset not found"}), 404
+        return jsonify(sanitize_evidence_dict(ds)), 200
+
+    @app.route("/api/v1/benchmark/cases", methods=["GET"])
+    @app.route("/api/benchmark/cases", methods=["GET"])
+    def benchmark_list_cases():
+        dataset_id = request.args.get("dataset_id")
+        category = request.args.get("category")
+        limit = int(request.args.get("limit", 100))
+        cases = benchmark_store.list_cases(dataset_id=dataset_id, category=category, limit=limit)
+        return jsonify({"cases": sanitize_evidence_dict(cases), "count": len(cases)}), 200
+
+    @app.route("/api/v1/benchmark/manifest", methods=["GET"])
+    @app.route("/api/benchmark/manifest", methods=["GET"])
+    def benchmark_get_manifest():
+        try:
+            manifest = load_manifest(DEFAULT_MANIFEST_PATH)
+            return jsonify(manifest.model_dump()), 200
+        except Exception:
+            cases = generate_benchmark_cases(n_instances=3, master_seed=42)
+            manifest = build_manifest(cases, master_seed=42)
+            return jsonify(manifest.model_dump()), 200
+
+    @app.route("/api/v1/benchmark/run-method", methods=["POST"])
+    @app.route("/api/benchmark/run-method", methods=["POST"])
+    def benchmark_run_method():
+        data = request.get_json() or {}
+        method_id = data.get("method_id", "authlineage_full")
+        dataset_id = data.get("dataset_id")
+        n_instances = int(data.get("n_instances", 1))
+
+        if method_id not in METHODS:
+            return jsonify({"error": f"Invalid method '{method_id}'. Available: {list(METHODS.keys())}"}), 400
+
+        try:
+            cases = generate_benchmark_cases(n_instances=n_instances, master_seed=42)
+            results = []
+            for c in cases:
+                res = run_evaluation_method(method_id, c)
+                results.append(res)
+
+            summary = {
+                "method_id": method_id,
+                "cases_evaluated": len(results),
+                "total_probes": sum(r.probe_count for r in results),
+                "regressions_detected": sum(1 for r in results if r.pred_regression),
+            }
+
+            ds_ref = dataset_id or "default_controlled_benchmark"
+            run_id = benchmark_store.save_run(
+                dataset_id=ds_ref,
+                method_id=method_id,
+                results=results,
+                summary=summary,
+            )
+
+            return jsonify({
+                "run_id": run_id,
+                "method_id": method_id,
+                "summary": summary,
+                "results": [r.model_dump() for r in results],
+            }), 200
+        except Exception as exc:
+            return jsonify({"error": f"Evaluation method failed: {exc}"}), 500
+
+    @app.route("/api/v1/benchmark/runs", methods=["GET"])
+    @app.route("/api/benchmark/runs", methods=["GET"])
+    def benchmark_list_runs():
+        dataset_id = request.args.get("dataset_id")
+        method_id = request.args.get("method_id")
+        limit = int(request.args.get("limit", 50))
+        runs = benchmark_store.list_runs(dataset_id=dataset_id, method_id=method_id, limit=limit)
+        return jsonify({"runs": sanitize_evidence_dict(runs), "count": len(runs)}), 200
+
+    # ---------------------------------------------------- Content-Addressed Evidence Storage (Phase 7)
+    @app.route("/api/v1/storage/verify/<content_hash>", methods=["GET"])
+    @app.route("/api/storage/verify/<content_hash>", methods=["GET"])
+    def storage_verify(content_hash: str):
+        if not content_store.exists(content_hash):
+            return jsonify({"error": "Record not found", "verified": False}), 404
+        is_valid = content_store.verify(content_hash)
+        return jsonify({"content_hash": content_hash, "verified": is_valid}), 200
+
+    @app.route("/api/v1/storage/record/<content_hash>", methods=["GET"])
+    @app.route("/api/storage/record/<content_hash>", methods=["GET"])
+    def storage_get_record(content_hash: str):
+        try:
+            envelope = content_store.get(content_hash)
+            return jsonify(sanitize_evidence_dict(envelope)), 200
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @app.route("/api/v1/storage/export/<content_hash>", methods=["GET"])
+    @app.route("/api/storage/export/<content_hash>", methods=["GET"])
+    def storage_export_record(content_hash: str):
+        try:
+            exported_str = content_store.export_record(content_hash)
+            return Response(
+                exported_str,
+                mimetype="application/json",
+                headers={"Content-Disposition": f"attachment; filename=evidence_{content_hash[:12]}.json"},
+            )
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @app.route("/api/v1/storage/export-bundle", methods=["POST"])
+    @app.route("/api/storage/export-bundle", methods=["POST"])
+    def storage_export_bundle():
+        data = request.get_json() or {}
+        hashes = data.get("hashes", [])
+        if not hashes:
+            return jsonify({"error": "No record hashes provided."}), 400
+        try:
+            manifest = content_store.export_manifest(hashes)
+            return jsonify(sanitize_evidence_dict(manifest)), 200
+        except Exception as exc:
+            return jsonify({"error": f"Failed to export evidence bundle: {exc}"}), 400
 
     # ---------------------------------------------------- Reports
     @app.route("/api/reports/generate", methods=["POST"])

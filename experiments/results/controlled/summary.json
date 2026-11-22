@@ -107,12 +107,110 @@
    "recall": 0.75,
    "tn": 30,
    "tp": 90
+  },
+  "authlineage_full": {
+   "f1": 1.0,
+   "f1_ci95": [
+    1.0,
+    1.0
+   ],
+   "fn": 0,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tn": 90,
+   "tp": 120
+  },
+  "authlineage_no_sre": {
+   "f1": 0.6666666666666666,
+   "f1_ci95": [
+    0.6666666666666666,
+    0.6666666666666666
+   ],
+   "fn": 60,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 0.5,
+   "tn": 90,
+   "tp": 60
+  },
+  "authlineage_no_triage": {
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "tn": 30,
+   "tp": 120
+  },
+  "differential_replay_all_routes": {
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "tn": 30,
+   "tp": 120
+  },
+  "effect_kind_only_mapping": {
+   "f1": 0.6666666666666665,
+   "f1_ci95": [
+    0.6666666666666665,
+    0.6666666666666665
+   ],
+   "fn": 30,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.6,
+   "recall": 0.75,
+   "tn": 30,
+   "tp": 90
+  },
+  "poc_replay": {
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.5,
+   "recall": 0.5,
+   "tn": 30,
+   "tp": 60
+  },
+  "static_path_similarity": {
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6666666666666666,
+   "precision": 0.5,
+   "recall": 0.5,
+   "tn": 30,
+   "tp": 60
   }
  },
  "env": {
   "numpy": "2.5.3",
   "python": "3.14.6",
-  "tool_commit": "79bab49d3a485a0020059f9cd452eecb171295f0"
+  "tool_commit": "be9a779f1f7d92b8f42e53f020447595c0acaadc"
  },
  "fpr_on_intended_by_method": {
   "AL-full": 0.0,
@@ -121,9 +219,16 @@
   "B1-PoC": 1.0,
   "B2-diff": 1.0,
   "B3-static": 1.0,
-  "B5-effectkind": 1.0
+  "B5-effectkind": 1.0,
+  "authlineage_full": 0.0,
+  "authlineage_no_sre": 0.0,
+  "authlineage_no_triage": 1.0,
+  "differential_replay_all_routes": 1.0,
+  "effect_kind_only_mapping": 1.0,
+  "poc_replay": 1.0,
+  "static_path_similarity": 1.0
  },
- "generated_at": "2026-11-22T12:24:51+00:00",
+ "generated_at": "2026-11-22T15:46:07+00:00",
  "headline_AL_vs_B2diff": {
   "a_minus_b_total": 60.0,
   "clusters": 30,

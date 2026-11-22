@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { FlaskConical, Play, RotateCw, CheckCircle2, ShieldCheck, Layers, HelpCircle, BarChart3, Database } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { FlaskConical, Play, RotateCw, CheckCircle2, ShieldCheck, Layers, HelpCircle, BarChart3, Database, FileText, ChevronDown, ChevronRight } from "lucide-react";
 import { BenchmarkRun } from "../types";
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
@@ -19,6 +19,28 @@ export const BenchmarkLabPage: React.FC<BenchmarkLabPageProps> = ({ benchmarks, 
   const [error, setError] = useState<string | null>(null);
 
   const [activeBenchmark, setActiveBenchmark] = useState<BenchmarkRun | null>(benchmarks[0] || null);
+
+  // Phase 7 Manifest & Cases inspection
+  const [manifest, setManifest] = useState<any>(null);
+  const [loadingManifest, setLoadingManifest] = useState<boolean>(false);
+  const [showManifest, setShowManifest] = useState<boolean>(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+
+  useEffect(() => {
+    loadManifest();
+  }, []);
+
+  const loadManifest = async () => {
+    setLoadingManifest(true);
+    try {
+      const data = await api.getBenchmarkManifest();
+      setManifest(data);
+    } catch {
+      // Manifest not generated or API offline
+    } finally {
+      setLoadingManifest(false);
+    }
+  };
 
   const handleRun = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,6 +271,122 @@ export const BenchmarkLabPage: React.FC<BenchmarkLabPageProps> = ({ benchmarks, 
                 <p className="text-sm font-medium">No benchmark runs available.</p>
                 <p className="text-xs text-slate-400 mt-1">Run a benchmark suite to evaluate detection accuracy.</p>
               </div>
+            )}
+          </Card>
+
+          {/* Phase 7 Ground Truth Manifest & Cases Inspector */}
+          <Card
+            title="Controlled Ground Truth Dataset"
+            subtitle={manifest ? `Manifest v${manifest.manifest_version || "1.0.0"} • ${manifest.total_cases || 0} cases generated with seed ${manifest.master_seed}` : "Controlled benchmark dataset cases"}
+            action={
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowManifest(!showManifest)}
+                  icon={showManifest ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                >
+                  {showManifest ? "Collapse" : "Inspect Cases"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={loadManifest}
+                  disabled={loadingManifest}
+                  icon={loadingManifest ? <RotateCw className="w-3.5 h-3.5 animate-spin" /> : <RotateCw className="w-3.5 h-3.5" />}
+                >
+                  Reload
+                </Button>
+              </div>
+            }
+          >
+            {showManifest ? (
+              manifest && manifest.cases ? (
+                <div className="space-y-4">
+                  {/* Category Filter Pills */}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {["ALL", "REG_direct", "REG_moved", "REG_bulk", "REG_archived", "INTENDED", "NOCHANGE", "UNCERTAIN"].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`text-[11px] px-2.5 py-1 rounded-md font-mono transition-colors ${
+                          selectedCategory === cat
+                            ? "bg-navy-900 text-white dark:bg-sky-600 dark:text-white"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Cases Table */}
+                  <div className="overflow-x-auto max-h-96 border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-[10px] uppercase sticky top-0 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400">
+                        <tr>
+                          <th className="px-3 py-2">Case ID</th>
+                          <th className="px-3 py-2">Category</th>
+                          <th className="px-3 py-2 text-center">Ground Truth Regression</th>
+                          <th className="px-3 py-2">Expected Triage</th>
+                          <th className="px-3 py-2">Description / Invariant</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                        {manifest.cases
+                          .filter((c: any) => selectedCategory === "ALL" || c.category === selectedCategory)
+                          .map((c: any) => (
+                            <tr key={c.case_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                              <td className="px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                                {c.case_id}
+                              </td>
+                              <td className="px-3 py-2">
+                                <Badge
+                                  variant={
+                                    c.category.startsWith("REG_")
+                                      ? "regression"
+                                      : c.category === "INTENDED"
+                                      ? "intended"
+                                      : c.category === "NOCHANGE"
+                                      ? "safe"
+                                      : "uncertain"
+                                  }
+                                >
+                                  {c.category}
+                                </Badge>
+                              </td>
+                              <td className="px-3 py-2 text-center font-mono">
+                                {c.ground_truth?.is_regression ? (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                                    TRUE REGRESSION
+                                  </span>
+                                ) : (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                    SAFE / NO REGRESSION
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-3 py-2 font-mono text-[11px]">
+                                {c.ground_truth?.expected_triage_outcome || "—"}
+                              </td>
+                              <td className="px-3 py-2 text-slate-500 text-[11px] max-w-xs truncate" title={c.description}>
+                                {c.description}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : (
+                <div className="py-6 text-center text-slate-400 text-xs">
+                  No manifest loaded. Click "Reload" or run a benchmark suite to inspect.
+                </div>
+              )
+            ) : (
+              <p className="text-xs text-slate-500">
+                Click "Inspect Cases" to view the 7-category controlled ground truth benchmark instances, expected triage outcomes, and evaluation parameters.
+              </p>
             )}
           </Card>
         </div>

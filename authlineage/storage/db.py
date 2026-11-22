@@ -169,6 +169,91 @@ CREATE INDEX IF NOT EXISTS idx_triage_runs_finding ON triage_runs(finding_id);
 CREATE INDEX IF NOT EXISTS idx_triage_runs_fingerprint ON triage_runs(input_fingerprint);
 CREATE INDEX IF NOT EXISTS idx_triage_evidence_run ON triage_evidence(triage_run_id);
 CREATE INDEX IF NOT EXISTS idx_triage_evidence_hash ON triage_evidence(content_hash);
+
+CREATE TABLE IF NOT EXISTS localization_runs (
+    id TEXT PRIMARY KEY,
+    project_id TEXT,
+    outcome TEXT NOT NULL,
+    first_affected_release TEXT,
+    previous_unaffected_release TEXT,
+    lower_bound TEXT,
+    upper_bound TEXT,
+    candidate_operation TEXT,
+    route TEXT,
+    method TEXT,
+    input_fingerprint TEXT NOT NULL,
+    result_fingerprint TEXT NOT NULL,
+    algorithm_version TEXT NOT NULL DEFAULT '1.0.0',
+    reasoning_trace_json TEXT DEFAULT '[]',
+    oracle_outcomes_json TEXT DEFAULT '{}',
+    releases_evaluated_json TEXT DEFAULT '[]',
+    releases_skipped_json TEXT DEFAULT '[]',
+    build_failures_json TEXT DEFAULT '[]',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS release_observations (
+    id TEXT PRIMARY KEY,
+    localization_run_id TEXT NOT NULL,
+    release_id TEXT NOT NULL,
+    state TEXT NOT NULL,
+    buildable INTEGER NOT NULL DEFAULT 1,
+    build_error TEXT,
+    oracle_verdict TEXT,
+    effect_category TEXT,
+    status_code INTEGER,
+    probed_route TEXT,
+    probed_method TEXT,
+    evidence_hash TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(localization_run_id) REFERENCES localization_runs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS benchmark_datasets (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    version TEXT NOT NULL,
+    master_seed INTEGER NOT NULL,
+    n_instances INTEGER NOT NULL,
+    total_cases INTEGER NOT NULL,
+    category_counts_json TEXT DEFAULT '{}',
+    manifest_hash TEXT NOT NULL,
+    manifest_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS benchmark_cases (
+    id TEXT PRIMARY KEY,
+    dataset_id TEXT NOT NULL,
+    case_uid TEXT NOT NULL,
+    category TEXT NOT NULL,
+    instance_seed INTEGER NOT NULL,
+    target_id TEXT NOT NULL,
+    expected_regression INTEGER NOT NULL,
+    expected_triage TEXT NOT NULL,
+    case_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(dataset_id) REFERENCES benchmark_datasets(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS benchmark_runs (
+    id TEXT PRIMARY KEY,
+    dataset_id TEXT NOT NULL,
+    method_id TEXT NOT NULL,
+    cases_evaluated INTEGER NOT NULL,
+    probe_count INTEGER NOT NULL,
+    duration_ms REAL NOT NULL,
+    summary_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(dataset_id) REFERENCES benchmark_datasets(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_localization_project ON localization_runs(project_id);
+CREATE INDEX IF NOT EXISTS idx_localization_fingerprint ON localization_runs(input_fingerprint);
+CREATE INDEX IF NOT EXISTS idx_release_observations_run ON release_observations(localization_run_id);
+CREATE INDEX IF NOT EXISTS idx_benchmark_cases_dataset ON benchmark_cases(dataset_id);
+CREATE INDEX IF NOT EXISTS idx_benchmark_cases_category ON benchmark_cases(category);
+CREATE INDEX IF NOT EXISTS idx_benchmark_runs_dataset ON benchmark_runs(dataset_id);
 """
 
 
