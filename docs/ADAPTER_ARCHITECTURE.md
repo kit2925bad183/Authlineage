@@ -97,3 +97,4 @@ print(cap.supports_introspection)  # True
 | **Django** | `django-wagtail@0.1` | **TESTED** | Yes | Yes | Yes (Session/Cookie) |
 | **FastAPI** | `fastapi@0.1` | **PARTIALLY_IMPLEMENTED** | Yes | Yes | Planned |
 | **Express** | `express@0.1` | **PENDING** | External AST | Yes | Planned |
+

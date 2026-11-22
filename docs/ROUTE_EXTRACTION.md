@@ -69,3 +69,4 @@ Every extracted `Route` model includes an extraction confidence score between `0
 ### Unsupported Route Patterns
 - **Regex Negative Lookaheads / Lookbehinds:** E.g., `^(?!admin/)` cannot be mapped cleanly to a single `{param}` template.
 - **Dynamic Runtime URL Mutations:** Application code that dynamically modifies `urlpatterns` or `url_map` after application startup.
+

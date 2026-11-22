@@ -83,3 +83,4 @@ class AdapterRegistry:
 
 # Global default registry singleton
 registry = AdapterRegistry()
+

@@ -80,3 +80,4 @@ class PrincipalManager:
             )
         else:
             return Principal(label=clean_label, username=u_name, auth_kind=AuthKind.NONE, extra=extra)
+

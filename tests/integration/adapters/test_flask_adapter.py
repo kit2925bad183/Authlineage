@@ -59,3 +59,4 @@ class TestFlaskAdapterIntegration:
         # Verify login strategy
         logged_in = adapter.login(sandbox=None, principal=p)
         assert logged_in.username == p.username
+

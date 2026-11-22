@@ -50,3 +50,4 @@ class TestAdapterRegistry:
         assert "fastapi" in custom_reg.list_supported_frameworks()
         assert custom_reg.get_adapter_class("fastapi") is DummyAdapter
         assert custom_reg.get_capability("fastapi").status == AdapterStatus.IMPLEMENTED
+

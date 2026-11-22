@@ -24,3 +24,4 @@ class AuthenticationError(AdapterError):
 
 class PrincipalCreationError(AdapterError):
     """Raised when a test principal cannot be synthesized in the application."""
+

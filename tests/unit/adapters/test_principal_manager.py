@@ -47,3 +47,4 @@ class TestPrincipalManager:
     def test_cross_tenant_principal(self, pm: PrincipalManager):
         p = pm.create_principal(label="cross_tenant", auth_kind=AuthKind.BASIC, tenant_id="tenant-beta")
         assert p.extra.get("tenant_id") == "tenant-beta"
+
