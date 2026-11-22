@@ -112,7 +112,7 @@
  "env": {
   "numpy": "2.5.3",
   "python": "3.14.6",
-  "tool_commit": "HEAD"
+  "tool_commit": "5b1eb1908eb33ce849bdcc1c33ee99623ca62aca"
  },
  "fpr_on_intended_by_method": {
   "AL-full": 0.0,
@@ -123,7 +123,7 @@
   "B3-static": 1.0,
   "B5-effectkind": 1.0
  },
- "generated_at": "2026-11-21T18:56:10+00:00",
+ "generated_at": "2026-11-22T06:29:31+00:00",
  "headline_AL_vs_B2diff": {
   "a_minus_b_total": 60.0,
   "clusters": 30,

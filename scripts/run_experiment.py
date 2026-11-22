@@ -124,8 +124,8 @@ def main() -> int:
                 "tool_commit": subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                                               capture_output=True, text=True).stdout.strip()},
     }
-    (OUT / "per_case.json").write_text(json.dumps(per_case, indent=1, sort_keys=True))
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, default=str))
+    (OUT / "per_case.json").write_text(json.dumps(per_case, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
 
     # console
     print(f"n_cases={len(cases)} ({N_INSTANCES} instances x {len(summary['categories'])} categories)")

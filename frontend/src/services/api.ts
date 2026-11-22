@@ -1,0 +1,111 @@
+import {
+  Analysis,
+  BenchmarkRun,
+  DashboardSummary,
+  Finding,
+  Project,
+  Release,
+  RouteItem,
+} from "../types";
+
+const BASE_URL = "/api";
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const url = `${BASE_URL}${endpoint}`;
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+
+  const response = await fetch(url, { ...options, headers });
+  if (!response.ok) {
+    let errorMsg = `HTTP Error ${response.status}: ${response.statusText}`;
+    try {
+      const errJson = await response.json();
+      if (errJson.error) errorMsg = errJson.error;
+    } catch (_) {}
+    throw new Error(errorMsg);
+  }
+
+  // Return text if csv or markdown
+  const contentType = response.headers.get("content-type");
+  if (contentType && (contentType.includes("text/csv") || contentType.includes("text/markdown"))) {
+    return (await response.text()) as unknown as T;
+  }
+
+  return response.json();
+}
+
+export const api = {
+  getHealth: () => request<any>("/health"),
+  getDashboardSummary: () => request<DashboardSummary>("/dashboard/summary"),
+
+  // Projects
+  getProjects: () => request<Project[]>("/projects"),
+  getProject: (id: string) => request<Project>(`/projects/${id}`),
+  createProject: (data: Partial<Project>) =>
+    request<Project>("/projects", { method: "POST", body: JSON.stringify(data) }),
+  updateProject: (id: string, data: Partial<Project>) =>
+    request<Project>(`/projects/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteProject: (id: string) =>
+    request<{ status: string; id: string }>(`/projects/${id}`, { method: "DELETE" }),
+
+  // Releases
+  getReleases: (projectId: string) =>
+    request<Release[]>(`/projects/${projectId}/releases`),
+  createRelease: (projectId: string, data: Partial<Release>) =>
+    request<Release>(`/projects/${projectId}/releases`, { method: "POST", body: JSON.stringify(data) }),
+
+  // Routes
+  getRoutes: (params: { projectId?: string; releaseId?: string; method?: string; search?: string; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params.projectId) q.append("project_id", params.projectId);
+    if (params.releaseId) q.append("release_id", params.releaseId);
+    if (params.method) q.append("method", params.method);
+    if (params.search) q.append("search", params.search);
+    if (params.limit) q.append("limit", params.limit.toString());
+    const path = params.projectId ? `/projects/${params.projectId}/routes?${q}` : `/projects/proj-doc-bench/routes?${q}`;
+    return request<RouteItem[]>(path);
+  },
+
+  // Analyses
+  getAnalyses: (projectId?: string) =>
+    request<Analysis[]>(`/analyses${projectId ? `?project_id=${projectId}` : ""}`),
+  getAnalysis: (id: string) => request<Analysis>(`/analyses/${id}`),
+  runAnalysis: (data: {
+    project_id: string;
+    vuln_rel_id: string;
+    fixed_rel_id: string;
+    later_rel_id: string;
+    name?: string;
+    seed?: number;
+    triage_mode?: string;
+  }) => request<Analysis>("/analyses", { method: "POST", body: JSON.stringify(data) }),
+
+  // Findings
+  getFindings: (params?: { projectId?: string; analysisId?: string }) => {
+    const q = new URLSearchParams();
+    if (params?.projectId) q.append("project_id", params.projectId);
+    if (params?.analysisId) q.append("analysis_id", params.analysisId);
+    return request<Finding[]>(`/findings?${q}`);
+  },
+  getFinding: (id: string) => request<Finding>(`/findings/${id}`),
+
+  // Benchmarks & Experiments
+  getBenchmarks: () => request<BenchmarkRun[]>("/benchmarks"),
+  getBenchmark: (id: string) => request<BenchmarkRun>(`/benchmarks/${id}`),
+  runBenchmark: (data: { n_instances: number; seed: number }) =>
+    request<BenchmarkRun>("/benchmarks/run", { method: "POST", body: JSON.stringify(data) }),
+  getExperimentsResults: () => request<any>("/experiments/results"),
+
+  // Evidence
+  getEvidence: (id: string) => request<any>(`/evidence/${id}`),
+
+  // Reports
+  generateReport: (data: { type: string; format: string; project_id?: string; benchmark_id?: string }) =>
+    request<any>("/reports/generate", { method: "POST", body: JSON.stringify(data) }),
+
+  // Settings
+  getSettings: () => request<any>("/settings"),
+};
+

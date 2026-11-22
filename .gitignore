@@ -12,3 +12,8 @@ secrets/
 AUTHLINEAGE_PUBLICATION_PACKAGE/
 READY_TO_SUBMIT/
 AUTHLINEAGE_PAPER_FINAL/
+frontend/node_modules/
+node_modules/
+.pytest_cache/
+*.db
+

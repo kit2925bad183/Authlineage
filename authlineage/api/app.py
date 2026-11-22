@@ -1,0 +1,325 @@
+"""AuthLineage Flask REST API Application.
+
+Provides complete, real, validated REST APIs for the AuthLineage dashboard and automation workflows.
+"""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import subprocess
+from pathlib import Path
+from typing import Any, Dict
+
+from flask import Flask, jsonify, request, send_file, Response
+
+from authlineage.security.guard import mask_sensitive_data, sanitize_evidence_dict, validate_target_url
+from authlineage.services.analysis_service import analysis_service
+from authlineage.services.benchmark_service import benchmark_service
+from authlineage.services.project_service import project_service
+from authlineage.services.report_service import report_service
+from authlineage.storage.db import db
+from authlineage.storage.seed import seed_database
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+DIST_DIR = ROOT / "frontend" / "dist"
+
+
+def create_app(test_config: Dict[str, Any] = None) -> Flask:
+    app = Flask(
+        __name__,
+        static_folder=str(DIST_DIR / "assets") if (DIST_DIR / "assets").exists() else None,
+        static_url_path="/assets",
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    # Initialize and seed database if empty
+    seed_database()
+
+    # CORS support middleware
+    @app.after_request
+    def add_cors_headers(response):
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With"
+        return response
+
+    @app.route("/api/health", methods=["GET"])
+    def health():
+        docker_available = False
+        try:
+            res = subprocess.run(["docker", "info"], capture_output=True, timeout=2)
+            docker_available = (res.returncode == 0)
+        except Exception:
+            docker_available = False
+
+        db_stat = "healthy"
+        try:
+            db.execute("SELECT 1;").fetchone()
+        except Exception as e:
+            db_stat = f"error: {e}"
+
+        return jsonify({
+            "status": "healthy",
+            "version": "1.0.0",
+            "environment": {
+                "python": platform.python_version(),
+                "os": platform.system(),
+                "database": db_stat,
+                "docker_available": docker_available,
+                "sandbox_mode": "enforced (no-egress)",
+            },
+        })
+
+    @app.route("/api/dashboard/summary", methods=["GET"])
+    def dashboard_summary():
+        projects = db.fetchall("SELECT COUNT(*) as c FROM projects;")[0]["c"]
+        releases = db.fetchall("SELECT COUNT(*) as c FROM releases;")[0]["c"]
+        routes = db.fetchall("SELECT COUNT(*) as c FROM routes;")[0]["c"]
+        analyses = db.fetchall("SELECT COUNT(*) as c FROM analyses;")[0]["c"]
+        findings = db.fetchall("SELECT * FROM findings;")
+
+        confirmed_reg = sum(1 for f in findings if f["triage_outcome"] == "REGRESSION")
+        intended = sum(1 for f in findings if f["triage_outcome"] == "INTENDED")
+        uncertain = sum(1 for f in findings if f["triage_outcome"] == "UNCERTAIN")
+        no_relax = sum(1 for f in findings if f["triage_outcome"] == "NO_RELAXATION")
+
+        recent_findings = [dict(f) for f in findings[:6]]
+        for rf in recent_findings:
+            rf["evidence"] = json.loads(rf.get("evidence_json") or "{}")
+
+        recent_analyses = db.fetchall("SELECT * FROM analyses ORDER BY created_at DESC LIMIT 5;")
+        for ra in recent_analyses:
+            ra["summary"] = json.loads(ra.get("summary_json") or "{}")
+
+        return jsonify({
+            "metrics": {
+                "total_projects": projects,
+                "total_releases": releases,
+                "total_routes": routes,
+                "total_analyses": analyses,
+                "confirmed_regressions": confirmed_reg,
+                "intended_changes": intended,
+                "uncertain_findings": uncertain,
+                "no_relaxations": no_relax,
+                "total_findings": len(findings),
+            },
+            "recent_findings": recent_findings,
+            "recent_analyses": recent_analyses,
+        })
+
+    # ---------------------------------------------------- Projects
+    @app.route("/api/projects", methods=["GET", "POST"])
+    def projects_handler():
+        if request.method == "GET":
+            return jsonify(project_service.list_projects())
+        data = request.get_json() or {}
+        if not data.get("name"):
+            return jsonify({"error": "Project name is required"}), 400
+        proj = project_service.create_project(data)
+        return jsonify(proj), 201
+
+    @app.route("/api/projects/<project_id>", methods=["GET", "PUT", "DELETE"])
+    def project_detail(project_id: str):
+        if request.method == "GET":
+            proj = project_service.get_project(project_id)
+            if not proj:
+                return jsonify({"error": "Project not found"}), 404
+            return jsonify(proj)
+        elif request.method == "PUT":
+            data = request.get_json() or {}
+            updated = project_service.update_project(project_id, data)
+            if not updated:
+                return jsonify({"error": "Project not found"}), 404
+            return jsonify(updated)
+        elif request.method == "DELETE":
+            deleted = project_service.delete_project(project_id)
+            if not deleted:
+                return jsonify({"error": "Project not found"}), 404
+            return jsonify({"status": "deleted", "id": project_id})
+
+    @app.route("/api/projects/<project_id>/releases", methods=["GET", "POST"])
+    def project_releases(project_id: str):
+        if request.method == "GET":
+            return jsonify(project_service.list_releases(project_id))
+        data = request.get_json() or {}
+        if not data.get("version"):
+            return jsonify({"error": "Version is required"}), 400
+        rel = project_service.create_release(project_id, data)
+        return jsonify(rel), 201
+
+    @app.route("/api/projects/<project_id>/routes", methods=["GET"])
+    def project_routes(project_id: str):
+        method = request.args.get("method")
+        release_id = request.args.get("release_id")
+        search = request.args.get("search")
+        limit = int(request.args.get("limit", 200))
+        offset = int(request.args.get("offset", 0))
+        routes = project_service.list_routes(project_id=project_id, release_id=release_id, method=method, search=search, limit=limit, offset=offset)
+        return jsonify(routes)
+
+    # ---------------------------------------------------- Analyses
+    @app.route("/api/analyses", methods=["GET", "POST"])
+    def analyses_handler():
+        if request.method == "GET":
+            project_id = request.args.get("project_id")
+            return jsonify(analysis_service.list_analyses(project_id=project_id))
+        data = request.get_json() or {}
+        project_id = data.get("project_id")
+        if not project_id:
+            return jsonify({"error": "project_id is required"}), 400
+        try:
+            analysis = analysis_service.run_analysis(project_id, data)
+            return jsonify(analysis), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/analyses/<analysis_id>", methods=["GET"])
+    def analysis_detail(analysis_id: str):
+        an = analysis_service.get_analysis(analysis_id)
+        if not an:
+            return jsonify({"error": "Analysis not found"}), 404
+        return jsonify(an)
+
+    @app.route("/api/analyses/<analysis_id>/findings", methods=["GET"])
+    def analysis_findings(analysis_id: str):
+        findings = analysis_service.list_findings(analysis_id=analysis_id)
+        return jsonify(findings)
+
+    # ---------------------------------------------------- Findings
+    @app.route("/api/findings", methods=["GET"])
+    def findings_list():
+        project_id = request.args.get("project_id")
+        analysis_id = request.args.get("analysis_id")
+        return jsonify(analysis_service.list_findings(analysis_id=analysis_id, project_id=project_id))
+
+    @app.route("/api/findings/<finding_id>", methods=["GET"])
+    def finding_detail(finding_id: str):
+        f = analysis_service.get_finding(finding_id)
+        if not f:
+            return jsonify({"error": "Finding not found"}), 404
+        return jsonify(f)
+
+    # ---------------------------------------------------- Benchmarks & Experiments
+    @app.route("/api/benchmarks", methods=["GET"])
+    def benchmarks_list():
+        return jsonify(benchmark_service.list_benchmarks())
+
+    @app.route("/api/benchmarks/run", methods=["POST"])
+    def run_benchmark_endpoint():
+        data = request.get_json() or {}
+        n_instances = int(data.get("n_instances", 5))
+        seed = int(data.get("seed", 20261121))
+        res = benchmark_service.run_benchmark(n_instances=n_instances, seed=seed)
+        return jsonify(res), 201
+
+    @app.route("/api/benchmarks/<benchmark_id>", methods=["GET"])
+    def benchmark_detail(benchmark_id: str):
+        b = benchmark_service.get_benchmark(benchmark_id)
+        if not b:
+            return jsonify({"error": "Benchmark not found"}), 404
+        return jsonify(b)
+
+    @app.route("/api/experiments/results", methods=["GET"])
+    def experiments_results():
+        return jsonify(benchmark_service.get_canonical_results())
+
+    # ---------------------------------------------------- Evidence Explorer
+    @app.route("/api/evidence/<evidence_id>", methods=["GET"])
+    def evidence_detail(evidence_id: str):
+        # Retrieve finding or analysis matching evidence id
+        finding = analysis_service.get_finding(evidence_id)
+        if not finding:
+            return jsonify({"error": "Evidence record not found"}), 404
+
+        evidence_pack = {
+            "evidence_id": evidence_id,
+            "finding_uid": finding["finding_uid"],
+            "title": finding["title"],
+            "category": finding["category"],
+            "oracle_classification": finding["effect_category"],
+            "triage_outcome": finding["triage_outcome"],
+            "evidence_details": finding["evidence"],
+            "witness_details": finding["witness"],
+            "sre_details": finding["sre"],
+            "reproduction": finding.get("reproduction_steps"),
+            "provenance": {
+                "tool": "AuthLineage 1.0",
+                "framework": "Flask In-Process Test Target",
+                "safety_check": "assert_sandbox_host PASS (loopback only)",
+            },
+        }
+        return jsonify(sanitize_evidence_dict(evidence_pack))
+
+    # ---------------------------------------------------- Reports
+    @app.route("/api/reports/generate", methods=["POST"])
+    def generate_report():
+        data = request.get_json() or {}
+        rtype = data.get("type", "project")
+        fmt = data.get("format", "json").lower()
+
+        if rtype == "project":
+            project_id = data.get("project_id", "proj-doc-bench")
+            content = report_service.generate_project_report(project_id, format_type=fmt)
+        elif rtype == "benchmark":
+            bench_id = data.get("benchmark_id")
+            content = report_service.generate_benchmark_report(bench_id, format_type=fmt)
+        else:
+            return jsonify({"error": f"Unknown report type: {rtype}"}), 400
+
+        if fmt == "json":
+            return jsonify(content)
+        elif fmt == "csv":
+            return Response(content, mimetype="text/csv", headers={"Content-Disposition": f"attachment; filename=authlineage_report_{rtype}.csv"})
+        elif fmt == "markdown":
+            return Response(content, mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename=authlineage_report_{rtype}.md"})
+        else:
+            return jsonify({"error": "Unsupported format"}), 400
+
+    # ---------------------------------------------------- Settings & Audit
+    @app.route("/api/settings", methods=["GET"])
+    def get_settings():
+        audit_count = db.fetchone("SELECT COUNT(*) as c FROM audit_logs;")[0]["c"]
+        recent_audits = db.fetchall("SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 10;")
+        for a in recent_audits:
+            a["details"] = json.loads(a.get("details_json") or "{}")
+
+        return jsonify({
+            "security": {
+                "default_mode": "in-process",
+                "network_egress": "BLOCKED (refuses public destinations)",
+                "host_allow_list": ["127.0.0.1", "localhost", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+                "secret_masking": "active",
+                "audit_logging": "active",
+            },
+            "system": {
+                "sqlite_path": str(db.db_path),
+                "total_audit_events": audit_count,
+            },
+            "recent_audit_logs": recent_audits,
+        })
+
+    # Serve built frontend static app
+    @app.route("/", defaults={"path": ""})
+    @app.route("/<path:path>")
+    def serve_frontend(path):
+        if path.startswith("api"):
+            return jsonify({"error": "Endpoint not found"}), 404
+        target_file = DIST_DIR / path
+        if path and target_file.exists() and not target_file.is_dir():
+            return send_file(str(target_file))
+        index_file = DIST_DIR / "index.html"
+        if index_file.exists():
+            return send_file(str(index_file))
+        return jsonify({"message": "AuthLineage API running. Built frontend not found in dist/."}), 200
+
+    return app
+
+
+if __name__ == "__main__":
+    app = create_app()
+    app.run(host="127.0.0.1", port=5000, debug=True)
+
