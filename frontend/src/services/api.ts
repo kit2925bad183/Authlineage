@@ -162,5 +162,21 @@ export const api = {
   getStorageRecord: (hash: string) => request<any>(`/v1/storage/record/${hash}`),
   exportStorageBundle: (hashes: string[]) =>
     request<any>("/v1/storage/export-bundle", { method: "POST", body: JSON.stringify({ hashes }) }),
+
+  // Phase 8: Comprehensive Experiments & Research Results
+  getExperiments: () => request<any>("/v1/experiments"),
+  getLatestExperiment: () => request<any>("/v1/experiments/latest"),
+  getExperimentSummary: (id: string) => request<any>(`/v1/experiments/${id}`),
+  getExperimentMetrics: (id: string) => request<any>(`/v1/experiments/${id}/metrics`),
+  getExperimentMethods: (id: string) => request<any>(`/v1/experiments/${id}/methods`),
+  getExperimentStatistics: (id: string) => request<any>(`/v1/experiments/${id}/statistics`),
+  getExperimentCases: (id: string, params?: { category?: string; is_regression?: boolean; limit?: number; offset?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.category) q.append("category", params.category);
+    if (params?.is_regression !== undefined) q.append("is_regression", String(params.is_regression));
+    if (params?.limit) q.append("limit", String(params.limit));
+    if (params?.offset) q.append("offset", String(params.offset));
+    return request<any>(`/v1/experiments/${id}/cases?${q}`);
+  },
 };
 

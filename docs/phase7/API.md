@@ -95,3 +95,4 @@ Lists benchmark cases with optional query filters: `?dataset_id=...&category=REG
 
 ### `POST /api/v1/benchmark/run-method`
 Executes an evaluation method (`authlineage_full`, `poc_replay`, etc.) over a benchmark dataset with probe budget enforcement.
+

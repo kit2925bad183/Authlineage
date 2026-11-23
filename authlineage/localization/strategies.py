@@ -342,3 +342,4 @@ class LinearLocalizationStrategy(LocalizationStrategy):
             fixed_reference_id=fixed_reference_id,
             vulnerable_reference_id=vulnerable_reference_id,
         )
+

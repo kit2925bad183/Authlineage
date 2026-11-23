@@ -58,3 +58,4 @@ def setup_benchmark_context(case: Case | BenchmarkCase) -> Dict[str, Any]:
         "later_store": sl,
         "routes": routes,
     }
+

@@ -73,3 +73,4 @@ def validate_reference_conditions(
                 f"Reference vulnerable release index ({vuln_idx}) must precede "
                 f"reference fixed release index ({fixed_idx})."
             )
+

@@ -1,0 +1,15 @@
+method,four_class_accuracy,macro_f1,abstention_rate,triage_coverage
+authlineage_full,1.0000,1.0000,0.0000,1.0000
+authlineage_no_sre,0.7143,0.7917,0.0000,1.0000
+authlineage_no_triage,0.7143,0.4500,0.0000,1.0000
+poc_replay,0.4286,0.2500,0.0000,1.0000
+differential_replay_all_routes,0.7143,0.4500,0.0000,1.0000
+static_path_similarity,0.4286,0.2500,0.0000,1.0000
+effect_kind_only_mapping,0.5714,0.3333,0.0000,1.0000
+AL-full,1.0000,1.0000,0.0000,1.0000
+AL-no-SRE,0.7143,0.7917,0.0000,1.0000
+AL-no-triage,0.7143,0.4500,0.0000,1.0000
+B1-PoC,0.4286,0.2500,0.0000,1.0000
+B2-diff,0.7143,0.4500,0.0000,1.0000
+B3-static,0.4286,0.2500,0.0000,1.0000
+B5-effectkind,0.5714,0.3333,0.0000,1.0000

@@ -24,3 +24,4 @@ class InsufficientObservationsError(LocalizationError):
 
 class OracleEvaluationError(LocalizationError):
     """Raised when the execution target or effect oracle encounters an unrecoverable failure."""
+

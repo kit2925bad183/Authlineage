@@ -1,25 +1,13 @@
 #!/usr/bin/env python3
-"""Cluster-aware re-analysis of the AuthLineage synthetic pilot (Phase 4 spec, section F5.1).
+"""Cluster-aware re-analysis of the AuthLineage synthetic pilot (Phase 4 spec, section F5.1)
+and Phase 8 Controlled Benchmark Evaluation.
 
 What it does
 ------------
-The original pilot analysis (exp/analyse.py) used exact one-sided McNemar tests that treat the
-600 evaluation units as independent. There are only 150 independent synthetic application chains
-(column ``seed``), each contributing 4 correlated units. This script re-tests the same four
-pre-registered pilot hypotheses with the chain as the independent cluster:
-
-* cluster (chain) bootstrap, B resamples, percentile 95% CIs (+ BCa as sensitivity);
-* cluster-level paired sign-flip permutation test (exact when <= 20 non-zero chains);
-* Holm-Bonferroni across the same four hypotheses;
-* effect sizes: rate difference, rate ratio, discordant chains;
-* sensitivity: GEE logistic model (exchangeable correlation, cluster = chain).
-
-Integrity rules
----------------
-* The input CSV must match the expected SHA-256, otherwise the script stops (exit code 2).
-* Original pilot files are verified against exp/PILOT_ORIGINALS.sha256 before and after the run.
-* Outputs go only to the output folder (default exp/results/clustered/); nothing else is written.
-* No raw data are reconstructed from summary statistics.
+1. Pilot Mode (default): Re-tests the four pre-registered pilot hypotheses using the application
+   chain as the independent cluster (Holm-Bonferroni, sign-flip permutation, GEE logistic sensitivity).
+2. Controlled Mode (--input-dir): Runs Phase 8 clustered statistical analysis, generates publication
+   figures via Matplotlib, computes cluster bootstrap 95% CIs, and performs the headline sign-flip test.
 """
 from __future__ import annotations
 
@@ -31,7 +19,7 @@ import platform
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable, Optional
 
 import numpy as np
 import pandas as pd
@@ -214,7 +202,7 @@ def original_mcnemar(d: pd.DataFrame, h: Hyp) -> dict:
     return {"a_only": n10, "b_only": n01, "p": float(p)}
 
 
-# --------------------------------------------------------------------------- main
+# --------------------------------------------------------------------------- Phase 4/5 main runner
 def run(args: argparse.Namespace) -> int:
     inp = Path(args.input)
     out = Path(args.out)
@@ -317,16 +305,218 @@ def run(args: argparse.Namespace) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- Phase 8 Controlled Evaluation
+def run_controlled_analysis(
+    input_dir_str: str,
+    out_dir_str: Optional[str] = None,
+    boot_b: int = 10000,
+    perm_p: int = 100000,
+    seed: int = 20261121,
+) -> int:
+    """Executes Phase 8 clustered statistical analysis, publication figures, and hypothesis checks."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ROOT = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(ROOT))
+
+    from authlineage.benchmark.metrics import (
+        compute_binary_metrics,
+        compute_fpr_on_intended,
+        compute_route_mapping_metrics,
+        compute_triage_metrics,
+        normalize_triage_label,
+    )
+    from scripts.run_experiment import (
+        cluster_bootstrap_f1,
+        cluster_sign_flip_test,
+        evaluate_hypotheses,
+        select_strongest_baseline,
+        write_csv_tables,
+    )
+
+    in_dir = Path(input_dir_str)
+    out_dir = Path(out_dir_str) if out_dir_str and out_dir_str != "exp/results/clustered" else in_dir
+    per_case_path = in_dir / "per_case.json"
+
+    if not per_case_path.exists():
+        print(f"Error: {per_case_path} does not exist.", file=sys.stderr)
+        return 1
+
+    per_case = json.loads(per_case_path.read_text(encoding="utf-8"))
+    print(f"Phase 8 Controlled Analysis: Loaded {len(per_case)} cases from {per_case_path}")
+
+    methods = [
+        "authlineage_full",
+        "authlineage_no_sre",
+        "authlineage_no_triage",
+        "poc_replay",
+        "differential_replay_all_routes",
+        "static_path_similarity",
+        "effect_kind_only_mapping",
+    ]
+
+    rng_boot = np.random.default_rng(seed)
+    metrics: dict[str, Any] = {}
+    route_metrics: dict[str, Any] = {}
+    triage_metrics: dict[str, Any] = {}
+    fpr_intended: dict[str, float] = {}
+
+    for m in methods:
+        preds = [c[m]["reg"] for c in per_case]
+        truth = [c["gt_regression"] for c in per_case]
+        rows = [(c["seed"], c[m]["reg"], c["gt_regression"]) for c in per_case]
+        ci95 = cluster_bootstrap_f1(rows, rng_boot, B=boot_b)
+
+        bin_m = compute_binary_metrics(preds, truth, f1_ci95=ci95)
+        metrics[m] = bin_m.to_dict()
+
+        rm = compute_route_mapping_metrics(per_case, method_name=m)
+        route_metrics[m] = rm.to_dict()
+
+        tm = compute_triage_metrics(per_case, method_name=m)
+        triage_metrics[m] = tm.to_dict()
+
+        f_int = compute_fpr_on_intended(per_case, method_name=m)
+        fpr_intended[m] = f_int.fpr_on_intended
+
+    best_baseline_method, best_baseline_f1 = select_strongest_baseline(metrics)
+
+    rng_perm = np.random.default_rng(seed)
+    headline_stat = cluster_sign_flip_test(
+        per_case,
+        method_a="authlineage_full",
+        method_b=best_baseline_method,
+        rng=rng_perm,
+        n_mc=perm_p,
+    )
+    headline_stat["strongest_baseline_selected"] = best_baseline_method
+    headline_stat["selection_criterion"] = "Highest mean detection F1 with alphabetical tie-breaking"
+
+    hypotheses = evaluate_hypotheses(metrics, fpr_intended, headline_stat)
+
+    # Write CSV tables
+    write_csv_tables(out_dir, metrics, triage_metrics, route_metrics, fpr_intended)
+
+    # Generate Figures
+    fig_dir = out_dir / "figures"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+
+    method_labels = {
+        "authlineage_full": "AL-full\n(Full)",
+        "authlineage_no_sre": "AL-no-SRE\n(Ablation)",
+        "authlineage_no_triage": "AL-no-triage\n(Ablation)",
+        "poc_replay": "B1-PoC\n(Replay)",
+        "differential_replay_all_routes": "B2-diff\n(All)",
+        "static_path_similarity": "B3-static\n(Path)",
+        "effect_kind_only_mapping": "B5-effectkind\n(Coarse)",
+    }
+    labels = [method_labels.get(m, m) for m in methods]
+    precisions = [metrics[m]["precision"] for m in methods]
+    recalls = [metrics[m]["recall"] for m in methods]
+    f1s = [metrics[m]["f1"] for m in methods]
+
+    # Figure 1: Detection performance
+    fig, ax = plt.subplots(figsize=(10, 5.5), dpi=300)
+    x = np.arange(len(methods))
+    width = 0.25
+    f1_err_low = [max(0.0, metrics[m]["f1"] - metrics[m].get("f1_ci95", [metrics[m]["f1"]])[0]) for m in methods]
+    f1_err_high = [max(0.0, metrics[m].get("f1_ci95", [0, metrics[m]["f1"]])[1] - metrics[m]["f1"]) for m in methods]
+
+    ax.bar(x - width, precisions, width, label="Precision", color="#0284c7", alpha=0.9)
+    ax.bar(x, recalls, width, label="Recall", color="#8b5cf6", alpha=0.9)
+    ax.bar(x + width, f1s, width, yerr=[f1_err_low, f1_err_high], capsize=3, label="F1-Score (95% CI)", color="#059669", alpha=0.9)
+    ax.set_ylabel("Score (0.0 to 1.0)", fontsize=11, fontweight="bold")
+    ax.set_title("Detection Performance Across 7 Methods (N=210 cases, 30 seeds)", fontsize=12, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=9)
+    ax.set_ylim(0.0, 1.15)
+    ax.legend(loc="upper right", fontsize=9)
+    plt.tight_layout()
+    plt.savefig(fig_dir / "detection_performance.png", dpi=300)
+    plt.close(fig)
+
+    # Figure 2: Intended change FPR
+    fig, ax = plt.subplots(figsize=(9, 5), dpi=300)
+    fpr_vals = [fpr_intended.get(m, 0.0) for m in methods]
+    colors = ["#10b981" if val == 0.0 else "#ef4444" for val in fpr_vals]
+    ax.bar(x, fpr_vals, width=0.55, color=colors, alpha=0.88)
+    ax.set_ylabel("False Positive Rate on Intended Changes", fontsize=11, fontweight="bold")
+    ax.set_title("Safety on Legitimate Evolution: FPR on INTENDED Changes (Lower is better)", fontsize=11, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=9)
+    ax.set_ylim(0.0, 1.15)
+    ax.axhline(0.0, color="#10b981", linestyle="--", linewidth=1.2, label="Ideal Safety (0% False Alarms)")
+    ax.legend(loc="upper left", fontsize=9)
+    plt.tight_layout()
+    plt.savefig(fig_dir / "intended_change_fpr.png", dpi=300)
+    plt.close(fig)
+
+    # Figure 3: Full system confusion matrix
+    fig, ax = plt.subplots(figsize=(6.5, 5.5), dpi=300)
+    classes = ["ACCIDENTAL_REGRESSION", "INTENDED_CHANGE", "UNCERTAIN", "NO_RELAXATION"]
+    short_classes = ["REGRESSION", "INTENDED", "UNCERTAIN", "NO_RELAX"]
+    matrix = np.zeros((len(classes), len(classes)), dtype=int)
+    for r in per_case:
+        gt = normalize_triage_label(r.get("gt_triage"))
+        pred = normalize_triage_label(r.get("authlineage_full", {}).get("triage"))
+        if gt in classes and pred in classes:
+            matrix[classes.index(gt), classes.index(pred)] += 1
+    cax = ax.matshow(matrix, cmap="Blues", alpha=0.85)
+    fig.colorbar(cax)
+    ax.set_xticks(range(len(classes)))
+    ax.set_yticks(range(len(classes)))
+    ax.set_xticklabels(short_classes, fontsize=9, rotation=20, ha="left")
+    ax.set_yticklabels(short_classes, fontsize=9)
+    ax.set_xlabel("Predicted Triage Outcome", fontsize=10, fontweight="bold")
+    ax.set_ylabel("Ground Truth Class", fontsize=10, fontweight="bold")
+    ax.set_title("AuthLineage Full System: 4-Class Policy Triage Confusion Matrix", fontsize=11, fontweight="bold", pad=16)
+    for i in range(len(classes)):
+        for j in range(len(classes)):
+            val = matrix[i, j]
+            color = "white" if val > matrix.max() / 2 else "black"
+            ax.text(j, i, str(val), ha="center", va="center", color=color, fontweight="bold", fontsize=11)
+    plt.tight_layout()
+    plt.savefig(fig_dir / "confusion_matrix_full.png", dpi=300)
+    plt.close(fig)
+
+    # Save statistical tests
+    stat_file = out_dir / "statistical_tests.json"
+    stat_file.write_text(
+        json.dumps(
+            {
+                "headline_comparison": headline_stat,
+                "strongest_baseline": best_baseline_method,
+                "bootstrap_resamples": boot_b,
+                "permutation_resamples": perm_p,
+                "hypotheses": hypotheses,
+            },
+            indent=2,
+            sort_keys=True,
+        ) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    print(f"Publication figures and {stat_file} successfully generated.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--input", default="exp/test_results.csv")
+    ap.add_argument("-i", "--input-dir", default=None, help="Phase 8 controlled benchmark input directory")
     ap.add_argument("--exp-dir", default="exp")
     ap.add_argument("--out", default="exp/results/clustered")
     ap.add_argument("--expected-sha256", default=EXPECTED_SHA256)
     ap.add_argument("--B", type=int, default=10_000, help="cluster bootstrap resamples")
     ap.add_argument("--n-perm", type=int, default=100_000, help="Monte-Carlo sign flips when k > 20")
     ap.add_argument("--seed", type=int, default=20261121)
-    return run(ap.parse_args(argv))
+    args = ap.parse_args(argv)
+
+    if args.input_dir:
+        return run_controlled_analysis(args.input_dir, args.out, args.B, args.n_perm, args.seed)
+    return run(args)
 
 
 if __name__ == "__main__":

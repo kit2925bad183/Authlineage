@@ -116,3 +116,4 @@ def get_ground_truth(category: str) -> Dict[str, Any]:
         }
 
     raise ValueError(f"Unknown benchmark category: '{category}'")
+

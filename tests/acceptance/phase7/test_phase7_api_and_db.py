@@ -154,3 +154,4 @@ def test_phase7_migrations():
         "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('localization_runs', 'benchmark_cases');"
     )
     assert len(rows) == 2
+

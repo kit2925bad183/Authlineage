@@ -89,3 +89,4 @@ class MethodResult(BaseModel):
     abstained: bool = False
     error: Optional[str] = None
     duration_ms: float = 0.0
+

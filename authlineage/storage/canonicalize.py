@@ -76,3 +76,4 @@ def canonicalize_json(record: Any, omit_transient: bool = True) -> bytes:
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")
+

@@ -62,3 +62,4 @@ def load_manifest(path: Union[str, Path] = DEFAULT_MANIFEST_PATH) -> BenchmarkMa
         raise FileNotFoundError(f"Benchmark manifest not found at: {in_path}")
     data = json.loads(in_path.read_text(encoding="utf-8"))
     return BenchmarkManifest(**data)
+

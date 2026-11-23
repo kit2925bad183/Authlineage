@@ -11,6 +11,8 @@
  ],
  "detection_metrics": {
   "AL-full": {
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
    "f1": 1.0,
    "f1_ci95": [
     1.0,
@@ -21,24 +23,32 @@
    "fpr": 0.0,
    "precision": 1.0,
    "recall": 1.0,
+   "specificity": 1.0,
    "tn": 90,
+   "total": 210,
    "tp": 120
   },
   "AL-no-SRE": {
-   "f1": 0.6666666666666666,
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.75,
+   "f1": 0.6667,
    "f1_ci95": [
-    0.6666666666666666,
-    0.6666666666666666
+    0.6667,
+    0.6667
    ],
    "fn": 60,
    "fp": 0,
    "fpr": 0.0,
    "precision": 1.0,
    "recall": 0.5,
+   "specificity": 1.0,
    "tn": 90,
+   "total": 210,
    "tp": 60
   },
   "AL-no-triage": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
    "f1": 0.8,
    "f1_ci95": [
     0.8,
@@ -46,13 +56,17 @@
    ],
    "fn": 0,
    "fp": 60,
-   "fpr": 0.6666666666666666,
-   "precision": 0.6666666666666666,
+   "fpr": 0.6667,
+   "precision": 0.6667,
    "recall": 1.0,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 120
   },
   "B1-PoC": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
    "f1": 0.5,
    "f1_ci95": [
     0.5,
@@ -60,13 +74,17 @@
    ],
    "fn": 60,
    "fp": 60,
-   "fpr": 0.6666666666666666,
+   "fpr": 0.6667,
    "precision": 0.5,
    "recall": 0.5,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 60
   },
   "B2-diff": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
    "f1": 0.8,
    "f1_ci95": [
     0.8,
@@ -74,13 +92,17 @@
    ],
    "fn": 0,
    "fp": 60,
-   "fpr": 0.6666666666666666,
-   "precision": 0.6666666666666666,
+   "fpr": 0.6667,
+   "precision": 0.6667,
    "recall": 1.0,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 120
   },
   "B3-static": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
    "f1": 0.5,
    "f1_ci95": [
     0.5,
@@ -88,27 +110,35 @@
    ],
    "fn": 60,
    "fp": 60,
-   "fpr": 0.6666666666666666,
+   "fpr": 0.6667,
    "precision": 0.5,
    "recall": 0.5,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 60
   },
   "B5-effectkind": {
-   "f1": 0.6666666666666665,
+   "accuracy": 0.5714,
+   "balanced_accuracy": 0.5417,
+   "f1": 0.6667,
    "f1_ci95": [
-    0.6666666666666665,
-    0.6666666666666665
+    0.6667,
+    0.6667
    ],
    "fn": 30,
    "fp": 60,
-   "fpr": 0.6666666666666666,
+   "fpr": 0.6667,
    "precision": 0.6,
    "recall": 0.75,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 90
   },
   "authlineage_full": {
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
    "f1": 1.0,
    "f1_ci95": [
     1.0,
@@ -119,24 +149,32 @@
    "fpr": 0.0,
    "precision": 1.0,
    "recall": 1.0,
+   "specificity": 1.0,
    "tn": 90,
+   "total": 210,
    "tp": 120
   },
   "authlineage_no_sre": {
-   "f1": 0.6666666666666666,
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.75,
+   "f1": 0.6667,
    "f1_ci95": [
-    0.6666666666666666,
-    0.6666666666666666
+    0.6667,
+    0.6667
    ],
    "fn": 60,
    "fp": 0,
    "fpr": 0.0,
    "precision": 1.0,
    "recall": 0.5,
+   "specificity": 1.0,
    "tn": 90,
+   "total": 210,
    "tp": 60
   },
   "authlineage_no_triage": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
    "f1": 0.8,
    "f1_ci95": [
     0.8,
@@ -144,13 +182,17 @@
    ],
    "fn": 0,
    "fp": 60,
-   "fpr": 0.6666666666666666,
-   "precision": 0.6666666666666666,
+   "fpr": 0.6667,
+   "precision": 0.6667,
    "recall": 1.0,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 120
   },
   "differential_replay_all_routes": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
    "f1": 0.8,
    "f1_ci95": [
     0.8,
@@ -158,27 +200,35 @@
    ],
    "fn": 0,
    "fp": 60,
-   "fpr": 0.6666666666666666,
-   "precision": 0.6666666666666666,
+   "fpr": 0.6667,
+   "precision": 0.6667,
    "recall": 1.0,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 120
   },
   "effect_kind_only_mapping": {
-   "f1": 0.6666666666666665,
+   "accuracy": 0.5714,
+   "balanced_accuracy": 0.5417,
+   "f1": 0.6667,
    "f1_ci95": [
-    0.6666666666666665,
-    0.6666666666666665
+    0.6667,
+    0.6667
    ],
    "fn": 30,
    "fp": 60,
-   "fpr": 0.6666666666666666,
+   "fpr": 0.6667,
    "precision": 0.6,
    "recall": 0.75,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 90
   },
   "poc_replay": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
    "f1": 0.5,
    "f1_ci95": [
     0.5,
@@ -186,13 +236,17 @@
    ],
    "fn": 60,
    "fp": 60,
-   "fpr": 0.6666666666666666,
+   "fpr": 0.6667,
    "precision": 0.5,
    "recall": 0.5,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 60
   },
   "static_path_similarity": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
    "f1": 0.5,
    "f1_ci95": [
     0.5,
@@ -200,18 +254,16 @@
    ],
    "fn": 60,
    "fp": 60,
-   "fpr": 0.6666666666666666,
+   "fpr": 0.6667,
    "precision": 0.5,
    "recall": 0.5,
+   "specificity": 0.3333,
    "tn": 30,
+   "total": 210,
    "tp": 60
   }
  },
- "env": {
-  "numpy": "2.5.3",
-  "python": "3.14.6",
-  "tool_commit": "be9a779f1f7d92b8f42e53f020447595c0acaadc"
- },
+ "experiment_id": "EXP-CONTROLLED-30x7-20261121",
  "fpr_on_intended_by_method": {
   "AL-full": 0.0,
   "AL-no-SRE": 0.0,
@@ -228,19 +280,1470 @@
   "poc_replay": 1.0,
   "static_path_similarity": 1.0
  },
- "generated_at": "2026-11-22T15:46:07+00:00",
  "headline_AL_vs_B2diff": {
   "a_minus_b_total": 60.0,
   "clusters": 30,
   "clusters_favour_a": 30,
   "clusters_favour_b": 0,
-  "method": "MC (100000)",
-  "nonzero": 30,
-  "p_one_sided": 9.99990000099999e-06
+  "effect_size_mean_diff": 2.0,
+  "method": "MC (100000 flips, (b+1)/(B+1))",
+  "nonzero_discordant_clusters": 30,
+  "p_one_sided": 9.99990000099999e-06,
+  "selection_criterion": "Highest mean detection F1 with alphabetical tie-breaking",
+  "strongest_baseline_selected": "differential_replay_all_routes"
+ },
+ "hypotheses": {
+  "H1_full_vs_ablations": {
+   "description": "AL-full F1 (1.000) >= AL-no-SRE (0.667) and AL-no-triage (0.800).",
+   "status": "SUPPORTED"
+  },
+  "H2_sre_recall_gain": {
+   "description": "AL-full recall (1.000) strictly exceeds AL-no-SRE (0.500) on moved/bulk endpoints.",
+   "status": "SUPPORTED"
+  },
+  "H3_triage_fpr_reduction": {
+   "description": "AL-full FPR on intended changes (0.0%) is lower than AL-no-triage (100.0%).",
+   "status": "SUPPORTED"
+  },
+  "H4_statistical_significance": {
+   "description": "Cluster sign-flip test demonstrates statistically significant superiority (p = 0.000010 < 0.05).",
+   "status": "SUPPORTED"
+  },
+  "H5_reproducibility": {
+   "description": "Determinism guaranteed via isolated PRNG derivation and fixed master seed.",
+   "status": "SUPPORTED"
+  }
+ },
+ "methods_evaluated": [
+  "authlineage_full",
+  "authlineage_no_sre",
+  "authlineage_no_triage",
+  "poc_replay",
+  "differential_replay_all_routes",
+  "static_path_similarity",
+  "effect_kind_only_mapping",
+  "AL-full",
+  "AL-no-SRE",
+  "AL-no-triage",
+  "B1-PoC",
+  "B2-diff",
+  "B3-static",
+  "B5-effectkind"
+ ],
+ "metrics": {
+  "AL-full": {
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "f1": 1.0,
+   "f1_ci95": [
+    1.0,
+    1.0
+   ],
+   "fn": 0,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "specificity": 1.0,
+   "tn": 90,
+   "total": 210,
+   "tp": 120
+  },
+  "AL-no-SRE": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.75,
+   "f1": 0.6667,
+   "f1_ci95": [
+    0.6667,
+    0.6667
+   ],
+   "fn": 60,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 0.5,
+   "specificity": 1.0,
+   "tn": 90,
+   "total": 210,
+   "tp": 60
+  },
+  "AL-no-triage": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.6667,
+   "recall": 1.0,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 120
+  },
+  "B1-PoC": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.5,
+   "recall": 0.5,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 60
+  },
+  "B2-diff": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.6667,
+   "recall": 1.0,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 120
+  },
+  "B3-static": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.5,
+   "recall": 0.5,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 60
+  },
+  "B5-effectkind": {
+   "accuracy": 0.5714,
+   "balanced_accuracy": 0.5417,
+   "f1": 0.6667,
+   "f1_ci95": [
+    0.6667,
+    0.6667
+   ],
+   "fn": 30,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.6,
+   "recall": 0.75,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 90
+  },
+  "authlineage_full": {
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "f1": 1.0,
+   "f1_ci95": [
+    1.0,
+    1.0
+   ],
+   "fn": 0,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "specificity": 1.0,
+   "tn": 90,
+   "total": 210,
+   "tp": 120
+  },
+  "authlineage_no_sre": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.75,
+   "f1": 0.6667,
+   "f1_ci95": [
+    0.6667,
+    0.6667
+   ],
+   "fn": 60,
+   "fp": 0,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "recall": 0.5,
+   "specificity": 1.0,
+   "tn": 90,
+   "total": 210,
+   "tp": 60
+  },
+  "authlineage_no_triage": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.6667,
+   "recall": 1.0,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 120
+  },
+  "differential_replay_all_routes": {
+   "accuracy": 0.7143,
+   "balanced_accuracy": 0.6667,
+   "f1": 0.8,
+   "f1_ci95": [
+    0.8,
+    0.8
+   ],
+   "fn": 0,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.6667,
+   "recall": 1.0,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 120
+  },
+  "effect_kind_only_mapping": {
+   "accuracy": 0.5714,
+   "balanced_accuracy": 0.5417,
+   "f1": 0.6667,
+   "f1_ci95": [
+    0.6667,
+    0.6667
+   ],
+   "fn": 30,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.6,
+   "recall": 0.75,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 90
+  },
+  "poc_replay": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.5,
+   "recall": 0.5,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 60
+  },
+  "static_path_similarity": {
+   "accuracy": 0.4286,
+   "balanced_accuracy": 0.4167,
+   "f1": 0.5,
+   "f1_ci95": [
+    0.5,
+    0.5
+   ],
+   "fn": 60,
+   "fp": 60,
+   "fpr": 0.6667,
+   "precision": 0.5,
+   "recall": 0.5,
+   "specificity": 0.3333,
+   "tn": 30,
+   "total": 210,
+   "tp": 60
+  }
  },
  "n_cases": 210,
  "n_instances": 30,
+ "permutation_P": 100000,
+ "probe_budget": 50,
  "route_mapping_accuracy_on_regressions": 1.0,
+ "route_mapping_metrics": {
+  "AL-full": {
+   "abstentions": 0,
+   "correct_mappings": 120,
+   "incorrect_mappings": 0,
+   "mapping_accuracy": 1.0,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "AL-no-SRE": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "AL-no-triage": {
+   "abstentions": 0,
+   "correct_mappings": 120,
+   "incorrect_mappings": 0,
+   "mapping_accuracy": 1.0,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "B1-PoC": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "B2-diff": {
+   "abstentions": 120,
+   "correct_mappings": 0,
+   "incorrect_mappings": 0,
+   "mapping_accuracy": 0.0,
+   "mapping_coverage": 0.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "B3-static": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "B5-effectkind": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "authlineage_full": {
+   "abstentions": 0,
+   "correct_mappings": 120,
+   "incorrect_mappings": 0,
+   "mapping_accuracy": 1.0,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "authlineage_no_sre": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "authlineage_no_triage": {
+   "abstentions": 0,
+   "correct_mappings": 120,
+   "incorrect_mappings": 0,
+   "mapping_accuracy": 1.0,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "differential_replay_all_routes": {
+   "abstentions": 120,
+   "correct_mappings": 0,
+   "incorrect_mappings": 0,
+   "mapping_accuracy": 0.0,
+   "mapping_coverage": 0.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "effect_kind_only_mapping": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "poc_replay": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  },
+  "static_path_similarity": {
+   "abstentions": 0,
+   "correct_mappings": 60,
+   "incorrect_mappings": 60,
+   "mapping_accuracy": 0.5,
+   "mapping_coverage": 1.0,
+   "regression_cases": 120,
+   "total_evaluated": 210
+  }
+ },
  "seed": 20261121,
- "triage_4class_accuracy": 1.0
+ "statistical_comparison_headline": {
+  "a_minus_b_total": 60.0,
+  "clusters": 30,
+  "clusters_favour_a": 30,
+  "clusters_favour_b": 0,
+  "effect_size_mean_diff": 2.0,
+  "method": "MC (100000 flips, (b+1)/(B+1))",
+  "nonzero_discordant_clusters": 30,
+  "p_one_sided": 9.99990000099999e-06,
+  "selection_criterion": "Highest mean detection F1 with alphabetical tie-breaking",
+  "strongest_baseline_selected": "differential_replay_all_routes"
+ },
+ "strongest_baseline": {
+  "criterion": "Highest mean detection F1 with alphabetical tie-breaking",
+  "f1": 0.8,
+  "method": "differential_replay_all_routes"
+ },
+ "triage_4class_accuracy": 1.0,
+ "triage_metrics": {
+  "AL-full": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 120,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 30,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 30
+    }
+   },
+   "four_class_accuracy": 1.0,
+   "macro_f1": 1.0,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 120
+    },
+    "INTENDED_CHANGE": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "NO_RELAXATION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "AL-no-SRE": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 60,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 60,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 30,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 30
+    }
+   },
+   "four_class_accuracy": 0.7143,
+   "macro_f1": 0.7917,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.6667,
+     "fn": 60,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.5,
+     "tp": 60
+    },
+    "INTENDED_CHANGE": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "NO_RELAXATION": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.3333,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "AL-no-triage": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 120,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.7143,
+   "macro_f1": 0.45,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.8,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.6667,
+     "recall": 1.0,
+     "tp": 120
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "B1-PoC": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 60,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 60,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.4286,
+   "macro_f1": 0.25,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.5,
+     "fn": 60,
+     "fp": 60,
+     "precision": 0.5,
+     "recall": 0.5,
+     "tp": 60
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.3333,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "B2-diff": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 120,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.7143,
+   "macro_f1": 0.45,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.8,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.6667,
+     "recall": 1.0,
+     "tp": 120
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "B3-static": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 60,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 60,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.4286,
+   "macro_f1": 0.25,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.5,
+     "fn": 60,
+     "fp": 60,
+     "precision": 0.5,
+     "recall": 0.5,
+     "tp": 60
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.3333,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "B5-effectkind": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 90,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.5714,
+   "macro_f1": 0.3333,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.6667,
+     "fn": 30,
+     "fp": 60,
+     "precision": 0.6,
+     "recall": 0.75,
+     "tp": 90
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 0.6667,
+     "fn": 0,
+     "fp": 30,
+     "precision": 0.5,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "authlineage_full": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 120,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 30,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 30
+    }
+   },
+   "four_class_accuracy": 1.0,
+   "macro_f1": 1.0,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 120
+    },
+    "INTENDED_CHANGE": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "NO_RELAXATION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "authlineage_no_sre": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 60,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 60,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 30,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 30
+    }
+   },
+   "four_class_accuracy": 0.7143,
+   "macro_f1": 0.7917,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.6667,
+     "fn": 60,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.5,
+     "tp": 60
+    },
+    "INTENDED_CHANGE": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "NO_RELAXATION": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.3333,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "authlineage_no_triage": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 120,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.7143,
+   "macro_f1": 0.45,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.8,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.6667,
+     "recall": 1.0,
+     "tp": 120
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "differential_replay_all_routes": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 120,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.7143,
+   "macro_f1": 0.45,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.8,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.6667,
+     "recall": 1.0,
+     "tp": 120
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "effect_kind_only_mapping": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 90,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.5714,
+   "macro_f1": 0.3333,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.6667,
+     "fn": 30,
+     "fp": 60,
+     "precision": 0.6,
+     "recall": 0.75,
+     "tp": 90
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 0.6667,
+     "fn": 0,
+     "fp": 30,
+     "precision": 0.5,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "poc_replay": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 60,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 60,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.4286,
+   "macro_f1": 0.25,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.5,
+     "fn": 60,
+     "fp": 60,
+     "precision": 0.5,
+     "recall": 0.5,
+     "tp": 60
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.3333,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  },
+  "static_path_similarity": {
+   "abstention_count": 0,
+   "abstention_rate": 0.0,
+   "confusion_matrix": {
+    "ACCIDENTAL_REGRESSION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 60,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 60,
+     "UNCERTAIN": 0
+    },
+    "INTENDED_CHANGE": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    },
+    "NO_RELAXATION": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 0,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 30,
+     "UNCERTAIN": 0
+    },
+    "UNCERTAIN": {
+     "ABSTAIN": 0,
+     "ACCIDENTAL_REGRESSION": 30,
+     "INTENDED_CHANGE": 0,
+     "NO_RELAXATION": 0,
+     "UNCERTAIN": 0
+    }
+   },
+   "four_class_accuracy": 0.4286,
+   "macro_f1": 0.25,
+   "per_class": {
+    "ACCIDENTAL_REGRESSION": {
+     "f1": 0.5,
+     "fn": 60,
+     "fp": 60,
+     "precision": 0.5,
+     "recall": 0.5,
+     "tp": 60
+    },
+    "INTENDED_CHANGE": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    },
+    "NO_RELAXATION": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 60,
+     "precision": 0.3333,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "UNCERTAIN": {
+     "f1": 0.0,
+     "fn": 30,
+     "fp": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "tp": 0
+    }
+   },
+   "total_cases": 210,
+   "triage_coverage": 1.0
+  }
+ }
 }

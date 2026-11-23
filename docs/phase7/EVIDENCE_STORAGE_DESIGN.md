@@ -47,3 +47,4 @@ Path traversal attacks (e.g. `../../etc/passwd`) are thwarted at the root:
 - Content hashes are validated against strict regex `^[a-f0-9]{64}$`.
 - Record types are validated against `^[a-zA-Z0-9_-]+$`.
 - Resolved file paths are asserted to be relative to the initialized storage root (`Path.resolve().is_relative_to(root)`). Attempted escapes raise `PathTraversalError`.
+

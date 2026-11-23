@@ -16,6 +16,7 @@ from flask import Flask, jsonify, request, send_file, Response
 from authlineage.security.guard import mask_sensitive_data, sanitize_evidence_dict, validate_target_url
 from authlineage.services.analysis_service import analysis_service
 from authlineage.services.benchmark_service import benchmark_service
+from authlineage.services.experiment_service import ExperimentService
 from authlineage.services.project_service import project_service
 from authlineage.services.report_service import report_service
 from authlineage.storage.db import db
@@ -237,9 +238,76 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             return jsonify({"error": "Benchmark not found"}), 404
         return jsonify(b)
 
+    # ---------------------------------------------------- Benchmarks & Experiments (Phase 8)
+    experiment_service = ExperimentService()
+
+    @app.route("/api/v1/experiments", methods=["GET"])
+    @app.route("/api/experiments", methods=["GET"])
+    def list_experiments_endpoint():
+        exps = experiment_service.list_experiments()
+        return jsonify({"experiments": exps, "count": len(exps)}), 200
+
+    @app.route("/api/v1/experiments/latest", methods=["GET"])
+    @app.route("/api/experiments/latest", methods=["GET"])
+    def latest_experiment_endpoint():
+        summary = experiment_service.get_latest_experiment()
+        if not summary:
+            return jsonify({"error": "No experiment results found. Run scripts/run_experiment.py first."}), 404
+        return jsonify(sanitize_evidence_dict(summary)), 200
+
     @app.route("/api/experiments/results", methods=["GET"])
     def experiments_results():
         return jsonify(benchmark_service.get_canonical_results())
+
+    @app.route("/api/v1/experiments/<exp_id>", methods=["GET"])
+    def experiment_summary_endpoint(exp_id: str):
+        summary = experiment_service.get_experiment_summary(exp_id)
+        if not summary:
+            return jsonify({"error": f"Experiment '{exp_id}' not found."}), 404
+        return jsonify(sanitize_evidence_dict(summary)), 200
+
+    @app.route("/api/v1/experiments/<exp_id>/metrics", methods=["GET"])
+    def experiment_metrics_endpoint(exp_id: str):
+        fmt = request.args.get("format", "json").lower()
+        res = experiment_service.get_metrics(exp_id, format_type=fmt)
+        if res is None:
+            return jsonify({"error": f"Experiment '{exp_id}' not found."}), 404
+        if fmt == "csv":
+            return Response(res, mimetype="text/csv", headers={"Content-Disposition": f"attachment; filename=metrics_{exp_id}.csv"})
+        return jsonify(sanitize_evidence_dict(res)), 200
+
+    @app.route("/api/v1/experiments/<exp_id>/methods", methods=["GET"])
+    def experiment_methods_endpoint(exp_id: str):
+        res = experiment_service.get_methods_comparison(exp_id)
+        if not res:
+            return jsonify({"error": f"Experiment '{exp_id}' not found."}), 404
+        return jsonify(sanitize_evidence_dict(res)), 200
+
+    @app.route("/api/v1/experiments/<exp_id>/statistics", methods=["GET"])
+    def experiment_statistics_endpoint(exp_id: str):
+        res = experiment_service.get_statistics(exp_id)
+        if not res:
+            return jsonify({"error": f"Experiment '{exp_id}' not found."}), 404
+        return jsonify(sanitize_evidence_dict(res)), 200
+
+    @app.route("/api/v1/experiments/<exp_id>/cases", methods=["GET"])
+    def experiment_cases_endpoint(exp_id: str):
+        cat = request.args.get("category")
+        is_reg = request.args.get("is_regression").lower() == "true" if request.args.get("is_regression") else None
+        limit = int(request.args.get("limit", 100))
+        offset = int(request.args.get("offset", 0))
+
+        res = experiment_service.get_cases(exp_id, category=cat, is_regression=is_reg, limit=limit, offset=offset)
+        if not res:
+            return jsonify({"error": f"Per-case data for '{exp_id}' not found."}), 404
+        return jsonify(sanitize_evidence_dict(res)), 200
+
+    @app.route("/api/v1/experiments/<exp_id>/figures/<figure_name>", methods=["GET"])
+    def experiment_figure_endpoint(exp_id: str, figure_name: str):
+        fig_path = experiment_service.get_figure_path(exp_id, figure_name)
+        if not fig_path or not fig_path.exists():
+            return jsonify({"error": f"Figure '{figure_name}' not found."}), 404
+        return send_file(str(fig_path), mimetype="image/png")
 
     # ---------------------------------------------------- Policy Evolution Triage (Phase 6)
     @app.route("/api/v1/triage/evaluate", methods=["POST"])

@@ -24,3 +24,4 @@ class PathTraversalError(StorageError):
 
 class SecretExposureError(StorageError):
     """Raised when an unredacted credential, session cookie, or secret token is detected."""
+

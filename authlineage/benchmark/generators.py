@@ -108,3 +108,4 @@ def generate_benchmark_cases(
             cases.append(case)
 
     return cases
+

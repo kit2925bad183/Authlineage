@@ -97,3 +97,4 @@ class ReleaseSequence:
 
     def slice(self, start_idx: int, end_idx: int) -> List[ReleaseSequenceItem]:
         return self._items[start_idx:end_idx]
+

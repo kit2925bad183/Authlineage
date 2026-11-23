@@ -1,0 +1,12 @@
+{
+  "generated_at_utc": "2026-11-23T12:04:18.824060+00:00",
+  "git_commit": "c07926bb4c2b4cd63017d352c11cbd59f556a93e",
+  "master_seed": 20261121,
+  "n_instances": 30,
+  "numpy_version": "2.5.3",
+  "os": "Windows-11-10.0.26200-SP0",
+  "per_case_sha256": "02aa83a1b5aef1f6a8f0457ec56a930d5941399be5e27931a84597ae5e4e8407",
+  "python_version": "3.14.6",
+  "summary_sha256": "dd2b4f2a0e7b93fa011aa186c349fc88452076a8ac3d4086ea40c2ddf9cb96bd",
+  "total_cases": 210
+}

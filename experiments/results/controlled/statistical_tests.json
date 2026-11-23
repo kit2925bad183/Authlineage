@@ -1,0 +1,39 @@
+{
+  "bootstrap_resamples": 10000,
+  "headline_comparison": {
+    "a_minus_b_total": 60.0,
+    "clusters": 30,
+    "clusters_favour_a": 30,
+    "clusters_favour_b": 0,
+    "effect_size_mean_diff": 2.0,
+    "method": "MC (100000 flips, (b+1)/(B+1))",
+    "nonzero_discordant_clusters": 30,
+    "p_one_sided": 9.99990000099999e-06,
+    "selection_criterion": "Highest mean detection F1 with alphabetical tie-breaking",
+    "strongest_baseline_selected": "differential_replay_all_routes"
+  },
+  "hypotheses": {
+    "H1_full_vs_ablations": {
+      "description": "AL-full F1 (1.000) >= AL-no-SRE (0.667) and AL-no-triage (0.800).",
+      "status": "SUPPORTED"
+    },
+    "H2_sre_recall_gain": {
+      "description": "AL-full recall (1.000) strictly exceeds AL-no-SRE (0.500) on moved/bulk endpoints.",
+      "status": "SUPPORTED"
+    },
+    "H3_triage_fpr_reduction": {
+      "description": "AL-full FPR on intended changes (0.0%) is lower than AL-no-triage (100.0%).",
+      "status": "SUPPORTED"
+    },
+    "H4_statistical_significance": {
+      "description": "Cluster sign-flip test demonstrates statistically significant superiority (p = 0.000010 < 0.05).",
+      "status": "SUPPORTED"
+    },
+    "H5_reproducibility": {
+      "description": "Determinism guaranteed via isolated PRNG derivation and fixed master seed.",
+      "status": "SUPPORTED"
+    }
+  },
+  "permutation_resamples": 100000,
+  "strongest_baseline": "differential_replay_all_routes"
+}

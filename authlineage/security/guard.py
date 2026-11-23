@@ -49,7 +49,11 @@ def sanitize_evidence_dict(evidence: Any) -> Any:
     cleaned = {}
     for k, v in evidence.items():
         lower_k = k.lower()
-        if any(secret_term in lower_k for secret_term in ["token", "cookie", "auth", "secret", "password", "api_key"]):
+        is_secret_key = not lower_k.startswith("authlineage") and any(
+            secret_term in lower_k
+            for secret_term in ["token", "cookie", "authorization", "auth_token", "auth_header", "secret", "password", "api_key"]
+        )
+        if is_secret_key:
             if isinstance(v, str):
                 cleaned[k] = "[REDACTED_SENSITIVE_FIELD]"
             else:

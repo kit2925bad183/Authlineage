@@ -48,3 +48,4 @@ The benchmark manifest is exported to `benchmarks/controlled/manifest.json`:
   - `ground_truth`: `is_regression`, `expected_triage_outcome`, `expected_mapped_route`
   - `commit_metadata`: `commit_message`, `author`, `has_test_coverage`
   - `description`: Plain-English invariant statement
+

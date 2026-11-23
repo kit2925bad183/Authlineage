@@ -424,3 +424,4 @@ class BenchmarkStore:
             d["summary"] = json.loads(d.get("summary_json") or "{}")
             results.append(d)
         return results
+

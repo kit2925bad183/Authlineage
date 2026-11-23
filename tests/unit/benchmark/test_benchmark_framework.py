@@ -127,3 +127,4 @@ def test_probe_budget_accounting():
     res = run_evaluation_method("authlineage_full", case)
     assert res.probe_count > 0
     assert res.probe_count <= 50  # Must adhere to maximum probe budget
+

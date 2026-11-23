@@ -46,6 +46,18 @@ from authlineage.benchmark.methods import (
     run_evaluation_method,
     _relaxed_on,
 )
+from authlineage.benchmark.metrics import (
+    BinaryClassificationMetrics,
+    IntendedChangeFPR,
+    RouteMappingMetrics,
+    TriageMetrics,
+    compute_binary_metrics,
+    compute_fpr_on_intended,
+    compute_route_mapping_metrics,
+    compute_triage_metrics,
+    normalize_route_template,
+    normalize_triage_label,
+)
 from authlineage.benchmark.validation import (
     BenchmarkValidationError,
     validate_benchmark_suite,

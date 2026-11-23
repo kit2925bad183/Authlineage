@@ -1,0 +1,15 @@
+method,regression_cases,correct_mappings,incorrect_mappings,abstentions,mapping_accuracy,mapping_coverage
+authlineage_full,120,120,0,0,1.0000,1.0000
+authlineage_no_sre,120,60,60,0,0.5000,1.0000
+authlineage_no_triage,120,120,0,0,1.0000,1.0000
+poc_replay,120,60,60,0,0.5000,1.0000
+differential_replay_all_routes,120,0,0,120,0.0000,0.0000
+static_path_similarity,120,60,60,0,0.5000,1.0000
+effect_kind_only_mapping,120,60,60,0,0.5000,1.0000
+AL-full,120,120,0,0,1.0000,1.0000
+AL-no-SRE,120,60,60,0,0.5000,1.0000
+AL-no-triage,120,120,0,0,1.0000,1.0000
+B1-PoC,120,60,60,0,0.5000,1.0000
+B2-diff,120,0,0,120,0.0000,0.0000
+B3-static,120,60,60,0,0.5000,1.0000
+B5-effectkind,120,60,60,0,0.5000,1.0000

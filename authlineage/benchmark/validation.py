@@ -80,3 +80,4 @@ def validate_benchmark_suite(cases: List[BenchmarkCase]) -> None:
         raise BenchmarkValidationError(
             f"Benchmark suite is missing mandatory categories: {', '.join(sorted(missing_cats))}"
         )
+

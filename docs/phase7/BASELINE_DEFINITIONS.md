@@ -50,3 +50,4 @@ To evaluate the contributions of Semantic Route Equivalence (SRE) and Policy Evo
 ### 7. `effect_kind_only_mapping` (B5-effectkind)
 - Matches routes based solely on coarse effect category (e.g. `MUTATION` vs `READ`) without deep schema, parameter, or invariant alignment.
 - **Expected Behavior**: Prone to mapping to the wrong mutation endpoint when multiple state-modifying endpoints exist.
+

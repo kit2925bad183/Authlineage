@@ -61,3 +61,4 @@ All inputs, observations, and outputs are strictly typed in `authlineage.localiz
 - `LocalizationOutcome`: `LOCALIZED`, `AMBIGUOUS_RANGE`, `NO_REGRESSION_OBSERVED`, `INSUFFICIENT_OBSERVATIONS`.
 - `ReleaseObservation`: Immutable record of release metadata, evaluated state, HTTP status, effect summary, build status, and execution duration.
 - `LocalizationResult`: Complete audit trail containing `outcome`, `first_regressed_release`, `last_safe_release`, `ambiguous_interval`, `observations`, `evaluations_performed`, `releases_skipped`, `reasoning_trace`, and cryptographic `fingerprint_sha256`.
+

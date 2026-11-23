@@ -28,3 +28,4 @@ The bisection engine's handling of unbuildable releases prioritizes **honesty ov
 
 The Policy Evolution Triage engine relies on observable artifacts: commit messages, issue tracker tags, PR discussions, and test suite changes.
 - **Limitation**: If a developer intentionally removes an authorization check but writes no commit message, adds no tests, and includes no documentation, AuthLineage will conservatively classify the relaxation as `UNCERTAIN` or `ACCIDENTAL_REGRESSION`. AuthLineage treats uncorroborated privilege expansion as a security risk by design.
+

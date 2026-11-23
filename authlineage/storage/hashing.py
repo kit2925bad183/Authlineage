@@ -21,3 +21,4 @@ def is_valid_content_hash(content_hash: str) -> bool:
     if not isinstance(content_hash, str):
         return False
     return bool(_HASH_REGEX.match(content_hash.strip().lower()))
+

@@ -82,17 +82,17 @@ python -m pip install -r requirements.txt
 ```
 
 ### 2. Run the Test Suite
-To run the Phase 7 test suite (localization, content-addressed storage, benchmark suite, and acceptance):
+To run the Phase 8 experiment and statistical evaluation tests:
 ```bash
-python -m pytest tests/unit/localization tests/unit/storage tests/unit/benchmark tests/acceptance/phase7 -v
+python -m pytest tests/unit/experiment tests/acceptance/phase8 -v
 ```
-*Expected output: 32 passed.*
+*Expected output: 29 passed.*
 
-To run the complete platform test suite across all phases (Phases 0 through 7):
+To run the complete platform test suite across all phases (Phases 0 through 8):
 ```bash
 python -m pytest tests/ -q
 ```
-*Expected output: 322 passed.*
+*Expected output: 351 passed in ~1 minute.*
 
 ### 3. Start the Unified Server (Backend + Built Frontend)
 ```bash
@@ -109,13 +109,22 @@ Open **[http://localhost:5173](http://localhost:5173)** with hot-module reloadin
 
 ---
 
-## Controlled Benchmark Reproduction
+## Controlled Benchmark Reproduction & Statistical Analysis
 
 To deterministically re-run the 210-case controlled research experiment across all 7 methods:
 ```bash
-python scripts/run_experiment.py 30
+python scripts/run_experiment.py -n 30 -s 20261121 -o experiments/results/controlled
 ```
-This writes `experiments/results/controlled/summary.json` and byte-identical `per_case.json` using fixed seed `20261121`.
+
+To run the clustered statistical analysis and generate publication figures:
+```bash
+python scripts/analyse_clustered.py --input-dir experiments/results/controlled
+```
+
+To verify 100% byte-identical reproducibility:
+```bash
+python scripts/verify_reproducibility.py --input-dir experiments/results/controlled
+```
 
 ### Canonical Benchmark Results Summary
 

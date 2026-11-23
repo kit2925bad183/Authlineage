@@ -26,3 +26,4 @@ def deserialize_record(blob: bytes | str) -> Dict[str, Any]:
         return data
     except Exception as exc:
         raise InvalidRecordError(f"Malformed JSON payload: {exc}") from exc
+

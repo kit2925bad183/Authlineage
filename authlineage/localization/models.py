@@ -106,3 +106,4 @@ class LocalizationResult(BaseModel):
             "algorithm_version": self.algorithm_version,
         }
         return sha256_json(canonical)
+
