@@ -1,0 +1,24 @@
+[
+  {
+    "test_id": "MLFLOW-01-EXP-CANARY-READ",
+    "route": "/api/2.0/mlflow/experiments/get?experiment_id=exp-001",
+    "vuln_status": 200,
+    "fixed_status": 403,
+    "status": "PASSED",
+    "evidence_id": "b8127795be2910cc5bfed2c1b7013375f4fe3a8711c2c8258c36bba3cb97e3aa"
+  },
+  {
+    "test_id": "MLFLOW-02-EXP-DELETE-BOUNDARY",
+    "route": "/api/2.0/mlflow/experiments/delete",
+    "vuln_status": 200,
+    "fixed_status": 403,
+    "status": "PASSED",
+    "evidence_id": "65d74f08612c04f920f834def52c17b9498848f1b800c1fab866fac6e32b4cbe"
+  },
+  {
+    "test_id": "MLFLOW-03-DOCKER-CONTAINER-TEST",
+    "route": "http://127.0.0.1:5001/health",
+    "status": "BLOCKED_BY_ENVIRONMENT",
+    "reason": "Docker daemon not running: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+  }
+]

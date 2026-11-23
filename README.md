@@ -126,6 +126,26 @@ To verify 100% byte-identical reproducibility:
 python scripts/verify_reproducibility.py --input-dir experiments/results/controlled
 ```
 
+### Real-World Application Integrations (Phase 9)
+
+To run the complete real-world application integration suite across Flask, Django, MLflow, and Wagtail:
+```bash
+python scripts/run_integrations.py --app all
+```
+
+To execute an individual framework or application suite:
+```bash
+python scripts/run_integrations.py --app flask
+python scripts/run_integrations.py --app django
+python scripts/run_integrations.py --app mlflow
+python scripts/run_integrations.py --app wagtail
+```
+
+To inspect Docker environment availability and image manifests:
+```bash
+python scripts/run_integrations.py --check-docker
+```
+
 ### Canonical Benchmark Results Summary
 
 | Method | Precision | Recall | FPR | F1-Score | 95% Bootstrap CI | FPR on INTENDED |

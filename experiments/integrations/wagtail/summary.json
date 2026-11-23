@@ -1,0 +1,32 @@
+{
+  "integration_id": "integration-wagtail-001",
+  "app_name": "Wagtail CMS",
+  "framework": "Django (Wagtail)",
+  "app_version_vuln": "6.3.5",
+  "app_version_fixed": "6.3.6",
+  "status": "PARTIALLY_SUPPORTED",
+  "execution_mode": "live_http_fixture",
+  "total_tests": 3,
+  "passed_tests": 2,
+  "failed_tests": 0,
+  "blocked_tests": 1,
+  "skipped_tests": 0,
+  "supported_features": [
+    "wagtail_collection_privacy_restriction",
+    "wagtail_page_deletion_authorization",
+    "canary_content_protection",
+    "offline_wheelhouse_recipe_manifest"
+  ],
+  "unsupported_features": [
+    "live_docker_container_runtime"
+  ],
+  "limitations": [
+    "Docker container testing is BLOCKED_BY_ENVIRONMENT because Docker daemon is not active on this Windows host.",
+    "In-process Wagtail REST fixture verified authentic access control behavior."
+  ],
+  "evidence_hashes": [
+    "6befbce774d347675b1ba2f978a64b896f98c9b394f58f370a4faafa90604663",
+    "1d91fd634dce8cb133d081b968114e9769b313586cce7ca7bf0d29a2af31e22b"
+  ],
+  "timestamp": "2026-11-23T13:19:27.848965+00:00"
+}

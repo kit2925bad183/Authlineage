@@ -178,5 +178,13 @@ export const api = {
     if (params?.offset) q.append("offset", String(params.offset));
     return request<any>(`/v1/experiments/${id}/cases?${q}`);
   },
+  // Phase 9: Real-World Application Integrations
+  getIntegrations: () => request<any>("/v1/integrations"),
+  getIntegrationsMatrix: () => request<any>("/v1/integrations/matrix"),
+  getIntegrationDetail: (id: string) => request<any>(`/v1/integrations/${id}`),
+  getIntegrationEnvironments: (id: string) => request<any>(`/v1/integrations/${id}/environments`),
+  getIntegrationObservations: (id: string) => request<any>(`/v1/integrations/${id}/observations`),
+  getIntegrationEvidence: (id: string) => request<any>(`/v1/integrations/${id}/evidence`),
+  getIntegrationReport: (id: string) => request<any>(`/v1/integrations/${id}/report`),
 };
 

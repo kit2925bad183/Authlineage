@@ -15,6 +15,7 @@ import {
   FileText,
   Settings,
   ShieldCheck,
+  Server,
 } from "lucide-react";
 
 export type NavTab =
@@ -29,6 +30,7 @@ export type NavTab =
   | "findings"
   | "benchmarks"
   | "experiments"
+  | "integrations"
   | "evidence"
   | "reports"
   | "settings";
@@ -65,6 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, findi
       items: [
         { id: "benchmarks" as NavTab, label: "Benchmark Lab", icon: FlaskConical },
         { id: "experiments" as NavTab, label: "Experimental Results", icon: LineChart },
+        { id: "integrations" as NavTab, label: "App Integrations", icon: Server },
         { id: "evidence" as NavTab, label: "Evidence Explorer", icon: FileSearch },
         { id: "reports" as NavTab, label: "Report Generator", icon: FileText },
         { id: "settings" as NavTab, label: "Settings & Health", icon: Settings },

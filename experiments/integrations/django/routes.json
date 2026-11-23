@@ -1,0 +1,47 @@
+[
+  {
+    "method": "ANY",
+    "path": "/health",
+    "handler": "integrations.django_app.views_vulnerable.health_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/public/catalog",
+    "handler": "integrations.django_app.views_vulnerable.public_catalog_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/profile",
+    "handler": "integrations.django_app.views_vulnerable.profile_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/articles/{article_id}",
+    "handler": "integrations.django_app.views_vulnerable.article_detail_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/articles",
+    "handler": "integrations.django_app.views_vulnerable.article_create_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/articles/{article_id}/delete",
+    "handler": "integrations.django_app.views_vulnerable.article_delete_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/articles/bulk/export",
+    "handler": "integrations.django_app.views_vulnerable.article_bulk_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/staff/audit",
+    "handler": "integrations.django_app.views_vulnerable.staff_audit_view"
+  },
+  {
+    "method": "ANY",
+    "path": "/api/v1/system/metrics",
+    "handler": "integrations.django_app.views_vulnerable.system_metrics_v1_view"
+  }
+]

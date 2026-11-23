@@ -1,0 +1,50 @@
+version: "3.8"
+
+networks:
+  sandbox_net:
+    driver: bridge
+    internal: true # Categorically blocks external internet egress
+
+services:
+  mlflow_vuln:
+    build:
+      context: .
+      args:
+        APP_VERSION: "3.10.1"
+    image: authlineage/mlflow:3.10.1
+    networks:
+      - sandbox_net
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - type: tmpfs
+        target: /data
+    environment:
+      - MLFLOW_AUTH_CONFIG_PATH=/opt/app/vulnerable/auth.ini
+    cap_drop:
+      - ALL
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+
+  mlflow_fixed:
+    build:
+      context: .
+      args:
+        APP_VERSION: "3.11.1"
+    image: authlineage/mlflow:3.11.1
+    networks:
+      - sandbox_net
+    ports:
+      - "127.0.0.1:5002:5000"
+    volumes:
+      - type: tmpfs
+        target: /data
+    environment:
+      - MLFLOW_AUTH_CONFIG_PATH=/opt/app/fixed/auth.ini
+    cap_drop:
+      - ALL
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+

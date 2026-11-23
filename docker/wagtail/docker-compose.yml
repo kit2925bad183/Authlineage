@@ -1,0 +1,44 @@
+version: "3.8"
+
+networks:
+  sandbox_net:
+    driver: bridge
+    internal: true
+
+services:
+  wagtail_vuln:
+    build:
+      context: .
+      args:
+        APP_VERSION: "6.3.5"
+    image: authlineage/wagtail:6.3.5
+    networks:
+      - sandbox_net
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - type: tmpfs
+        target: /site/media
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  wagtail_fixed:
+    build:
+      context: .
+      args:
+        APP_VERSION: "6.3.6"
+    image: authlineage/wagtail:6.3.6
+    networks:
+      - sandbox_net
+    ports:
+      - "127.0.0.1:8002:8000"
+    volumes:
+      - type: tmpfs
+        target: /site/media
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+

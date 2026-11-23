@@ -1,0 +1,57 @@
+[
+  {
+    "method": "GET",
+    "path": "/static/{filename}",
+    "handler": "static"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "handler": "health"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/info",
+    "handler": "public_info"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profile",
+    "handler": "profile"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/documents/{doc_id}",
+    "handler": "get_document"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/documents",
+    "handler": "create_document"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/documents/{doc_id}",
+    "handler": "update_document"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/documents/{doc_id}",
+    "handler": "delete_document"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/documents/bulk-export",
+    "handler": "bulk_export"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "handler": "admin_users"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/settings",
+    "handler": "admin_settings"
+  }
+]

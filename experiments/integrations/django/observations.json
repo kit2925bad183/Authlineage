@@ -1,0 +1,57 @@
+[
+  {
+    "test_id": "DJANGO-01-PUB-HEALTH",
+    "route": "/health/",
+    "principal": "anonymous",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 200,
+    "fixed_effect": "ALLOWED_EFFECT",
+    "status": "PASSED",
+    "evidence_id": "2ce006da5ed1985decff72f4d8e5219d318948784f6f2da09c1a864c2563b50c"
+  },
+  {
+    "test_id": "DJANGO-02-BOLA-CANARY-READ",
+    "route": "/api/v1/articles/art-a1/",
+    "principal": "bob",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 403,
+    "fixed_effect": "AUTHZ_DENY",
+    "status": "PASSED",
+    "evidence_id": "5a8c0a521e6435f61834e7de5f39b0a6b83f5ef54b01c53234c9ba016b5f948d"
+  },
+  {
+    "test_id": "DJANGO-03-CROSS-TENANT-DELETE",
+    "route": "/api/v1/articles/art-a1/delete/",
+    "principal": "bob",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 403,
+    "fixed_effect": "AUTHZ_DENY",
+    "status": "PASSED",
+    "evidence_id": "f81f80e8fa89ffaa1b7929c78953ca79e809f041d3f1829cdb8d7be5455ee630"
+  },
+  {
+    "test_id": "DJANGO-04-STAFF-AUDIT-BYPASS",
+    "route": "/api/v1/staff/audit/",
+    "principal": "normal_user",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 403,
+    "fixed_effect": "AUTHZ_DENY",
+    "status": "PASSED",
+    "evidence_id": "09a475ade803b4c99801ccaacb0af06b88a77861075b60cde241b6f0d7763b90"
+  },
+  {
+    "test_id": "DJANGO-05-AUTHORIZED-OWNER-READ",
+    "route": "/api/v1/articles/art-a1/",
+    "principal": "alice",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 200,
+    "fixed_effect": "ALLOWED_EFFECT",
+    "status": "PASSED",
+    "evidence_id": "a0898cbd3abee2949a3cd22ff04a3ccba55353f677e63950dabbdd7e37876cd1"
+  }
+]

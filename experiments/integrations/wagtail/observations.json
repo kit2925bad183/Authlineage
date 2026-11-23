@@ -1,0 +1,24 @@
+[
+  {
+    "test_id": "WAGTAIL-01-COLLECTION-CANARY-READ",
+    "route": "/api/v2/collections/1",
+    "vuln_status": 200,
+    "fixed_status": 403,
+    "status": "PASSED",
+    "evidence_id": "6befbce774d347675b1ba2f978a64b896f98c9b394f58f370a4faafa90604663"
+  },
+  {
+    "test_id": "WAGTAIL-02-PAGE-DELETION-BOUNDARY",
+    "route": "/api/v2/pages/101",
+    "vuln_status": 200,
+    "fixed_status": 403,
+    "status": "PASSED",
+    "evidence_id": "1d91fd634dce8cb133d081b968114e9769b313586cce7ca7bf0d29a2af31e22b"
+  },
+  {
+    "test_id": "WAGTAIL-03-DOCKER-CONTAINER-TEST",
+    "route": "http://127.0.0.1:8001/admin/login/",
+    "status": "BLOCKED_BY_ENVIRONMENT",
+    "reason": "Docker daemon not running: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+  }
+]

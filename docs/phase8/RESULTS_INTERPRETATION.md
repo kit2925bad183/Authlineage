@@ -41,3 +41,4 @@ The canonical controlled benchmark experiment was executed using seed `20261121`
 ### Hypothesis 5 (H5: Byte-Identical Reproducibility) — SUPPORTED
 - **Statement**: Repeated executions on the fixed master seed produce byte-identical per-case results.
 - **Observed**: Verified with `scripts/verify_reproducibility.py`. Baseline SHA-256 and re-execution SHA-256 match perfectly (`02aa83a1b5aef1f6a8f0457ec56a930d5941399be5e27931a84597ae5e4e8407`).
+

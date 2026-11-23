@@ -1,0 +1,154 @@
+{
+  "timestamp": "2026-11-23T13:19:27Z",
+  "docker_status": {
+    "docker_available": false,
+    "cli_installed": true,
+    "daemon_running": false,
+    "cli_version": "Docker version 29.8.1, build 4a63305",
+    "error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+  },
+  "integrations": [
+    {
+      "integration_id": "integration-flask-001",
+      "app_name": "Acme Document Vault (Flask)",
+      "framework": "Flask 3.1.3",
+      "app_version_vuln": "1.0.0-vuln",
+      "app_version_fixed": "1.0.1-fixed",
+      "status": "END_TO_END_TESTED",
+      "execution_mode": "live_http",
+      "total_tests": 6,
+      "passed_tests": 6,
+      "failed_tests": 0,
+      "blocked_tests": 0,
+      "skipped_tests": 0,
+      "supported_features": [
+        "live_socket_http_probing",
+        "sqlite_database_snapshot_restore",
+        "route_inventory_introspection",
+        "multi_tenant_isolation_testing",
+        "bola_idor_detection",
+        "unauthorized_deletion_detection",
+        "bulk_export_boundary_testing",
+        "rbac_role_enforcement",
+        "canary_token_leakage_detection"
+      ],
+      "unsupported_features": [],
+      "limitations": [
+        "In-process local HTTP daemon on loopback; no distributed microservices."
+      ],
+      "evidence_hashes": [
+        "6d5971c213101587673b9e5265201d758399b81fa3952bb9d6b802b0bc120e75",
+        "757d2ef7c9a81ced35283489756ac0e7d2010e7d4352bdf5e0cfc9af8467ed29",
+        "026d222e91557c222ded1250f8a179384f3bac2805656e217fa3a5acdff0264d",
+        "b188c305f01c4ccebf9da191e33e841c942d1401685b2d2ac09d41dfe8f8b9f5",
+        "08b6404744da11cdb6c48ef7e431913310f8b31cebe68f947c99361d3de0214a",
+        "2aa4234f707fcd0d8857d945e93d2d402f43cd6fd54e2404787985932aa8dcb2"
+      ],
+      "timestamp": "2026-11-23T13:19:22.521837+00:00"
+    },
+    {
+      "integration_id": "integration-django-001",
+      "app_name": "Acme Publisher (Django)",
+      "framework": "Django 5.1.3",
+      "app_version_vuln": "1.0.0-vuln",
+      "app_version_fixed": "1.0.1-fixed",
+      "status": "END_TO_END_TESTED",
+      "execution_mode": "live_http",
+      "total_tests": 5,
+      "passed_tests": 5,
+      "failed_tests": 0,
+      "blocked_tests": 0,
+      "skipped_tests": 0,
+      "supported_features": [
+        "url_resolver_inspection",
+        "live_socket_http_probing",
+        "sqlite_database_snapshot_restore",
+        "object_level_permission_testing",
+        "staff_authorization_boundary_check",
+        "canary_token_leakage_detection"
+      ],
+      "unsupported_features": [],
+      "limitations": [
+        "In-process WSGI server on loopback; no external PostgreSQL instance."
+      ],
+      "evidence_hashes": [
+        "2ce006da5ed1985decff72f4d8e5219d318948784f6f2da09c1a864c2563b50c",
+        "5a8c0a521e6435f61834e7de5f39b0a6b83f5ef54b01c53234c9ba016b5f948d",
+        "f81f80e8fa89ffaa1b7929c78953ca79e809f041d3f1829cdb8d7be5455ee630",
+        "09a475ade803b4c99801ccaacb0af06b88a77861075b60cde241b6f0d7763b90",
+        "a0898cbd3abee2949a3cd22ff04a3ccba55353f677e63950dabbdd7e37876cd1"
+      ],
+      "timestamp": "2026-11-23T13:19:25.013413+00:00"
+    },
+    {
+      "integration_id": "integration-mlflow-001",
+      "app_name": "MLflow Tracking Server",
+      "framework": "Flask (MLflow)",
+      "app_version_vuln": "3.10.1",
+      "app_version_fixed": "3.11.1",
+      "status": "PARTIALLY_SUPPORTED",
+      "execution_mode": "live_http_fixture",
+      "total_tests": 3,
+      "passed_tests": 2,
+      "failed_tests": 0,
+      "blocked_tests": 1,
+      "skipped_tests": 0,
+      "supported_features": [
+        "mlflow_experiment_read_authorization",
+        "mlflow_experiment_deletion_protection",
+        "canary_artifact_protection",
+        "offline_wheelhouse_recipe_manifest"
+      ],
+      "unsupported_features": [
+        "live_docker_container_runtime"
+      ],
+      "limitations": [
+        "Docker container testing is BLOCKED_BY_ENVIRONMENT because Docker daemon is not active on this Windows host.",
+        "In-process tracking server fixture verified authentic REST API semantics."
+      ],
+      "evidence_hashes": [
+        "b8127795be2910cc5bfed2c1b7013375f4fe3a8711c2c8258c36bba3cb97e3aa",
+        "65d74f08612c04f920f834def52c17b9498848f1b800c1fab866fac6e32b4cbe"
+      ],
+      "timestamp": "2026-11-23T13:19:26.439320+00:00"
+    },
+    {
+      "integration_id": "integration-wagtail-001",
+      "app_name": "Wagtail CMS",
+      "framework": "Django (Wagtail)",
+      "app_version_vuln": "6.3.5",
+      "app_version_fixed": "6.3.6",
+      "status": "PARTIALLY_SUPPORTED",
+      "execution_mode": "live_http_fixture",
+      "total_tests": 3,
+      "passed_tests": 2,
+      "failed_tests": 0,
+      "blocked_tests": 1,
+      "skipped_tests": 0,
+      "supported_features": [
+        "wagtail_collection_privacy_restriction",
+        "wagtail_page_deletion_authorization",
+        "canary_content_protection",
+        "offline_wheelhouse_recipe_manifest"
+      ],
+      "unsupported_features": [
+        "live_docker_container_runtime"
+      ],
+      "limitations": [
+        "Docker container testing is BLOCKED_BY_ENVIRONMENT because Docker daemon is not active on this Windows host.",
+        "In-process Wagtail REST fixture verified authentic access control behavior."
+      ],
+      "evidence_hashes": [
+        "6befbce774d347675b1ba2f978a64b896f98c9b394f58f370a4faafa90604663",
+        "1d91fd634dce8cb133d081b968114e9769b313586cce7ca7bf0d29a2af31e22b"
+      ],
+      "timestamp": "2026-11-23T13:19:27.848965+00:00"
+    }
+  ],
+  "totals": {
+    "total_tests": 17,
+    "passed_tests": 15,
+    "failed_tests": 0,
+    "blocked_tests": 2
+  }
+}

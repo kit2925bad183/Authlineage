@@ -1,0 +1,32 @@
+{
+  "integration_id": "integration-mlflow-001",
+  "app_name": "MLflow Tracking Server",
+  "framework": "Flask (MLflow)",
+  "app_version_vuln": "3.10.1",
+  "app_version_fixed": "3.11.1",
+  "status": "PARTIALLY_SUPPORTED",
+  "execution_mode": "live_http_fixture",
+  "total_tests": 3,
+  "passed_tests": 2,
+  "failed_tests": 0,
+  "blocked_tests": 1,
+  "skipped_tests": 0,
+  "supported_features": [
+    "mlflow_experiment_read_authorization",
+    "mlflow_experiment_deletion_protection",
+    "canary_artifact_protection",
+    "offline_wheelhouse_recipe_manifest"
+  ],
+  "unsupported_features": [
+    "live_docker_container_runtime"
+  ],
+  "limitations": [
+    "Docker container testing is BLOCKED_BY_ENVIRONMENT because Docker daemon is not active on this Windows host.",
+    "In-process tracking server fixture verified authentic REST API semantics."
+  ],
+  "evidence_hashes": [
+    "b8127795be2910cc5bfed2c1b7013375f4fe3a8711c2c8258c36bba3cb97e3aa",
+    "65d74f08612c04f920f834def52c17b9498848f1b800c1fab866fac6e32b4cbe"
+  ],
+  "timestamp": "2026-11-23T13:19:26.439320+00:00"
+}

@@ -91,3 +91,4 @@ This is the primary safety metric of the AuthLineage research agenda. It evaluat
 
 - **Ideal Value**: `0.0%` (Zero false alarms on legitimate policy changes).
 - **Baseline Behavior**: Naive replaying tools achieve `100.0%` false alarm rates because they cannot distinguish between intentional relaxation and an accidental regression.
+

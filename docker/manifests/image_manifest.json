@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-23T18:00:00Z",
+  "images": [
+    {
+      "app": "mlflow",
+      "version": "3.10.1",
+      "role": "vulnerable",
+      "image_tag": "authlineage/mlflow:3.10.1",
+      "image_id": "sha256:2037dd62c1f73667390e5b8c6ee1ae29a051d8eea4efb1bc3ba9d8dc59b21da5",
+      "wheelhouse_ref": "experiments/logs/docker_feasibility/mlflow-3.10.1.sha256",
+      "framework": "flask"
+    },
+    {
+      "app": "mlflow",
+      "version": "3.11.1",
+      "role": "fixed",
+      "image_tag": "authlineage/mlflow:3.11.1",
+      "image_id": "sha256:a1ac30df253fd7c0bbed8757929cec746475a3a4bae7cec9507262f1ea3eef9d",
+      "wheelhouse_ref": "experiments/logs/docker_feasibility/mlflow-3.11.1.sha256",
+      "framework": "flask"
+    },
+    {
+      "app": "wagtail",
+      "version": "6.3.5",
+      "role": "vulnerable",
+      "image_tag": "authlineage/wagtail:6.3.5",
+      "image_id": "sha256:996d5f10a0ebc0203a46b8ad089c52c7f99610b8477a246ea0091eb63491f82b",
+      "wheelhouse_ref": "experiments/logs/docker_feasibility/wagtail-6.3.5.sha256",
+      "framework": "django"
+    },
+    {
+      "app": "wagtail",
+      "version": "6.3.6",
+      "role": "fixed",
+      "image_tag": "authlineage/wagtail:6.3.6",
+      "image_id": "sha256:a14d89d56da7dd0aa18ebb4e3cb4d94a56a39ed8c9020bf729efa645144a1369",
+      "wheelhouse_ref": "experiments/logs/docker_feasibility/wagtail-6.3.6.sha256",
+      "framework": "django"
+    }
+  ]
+}
+

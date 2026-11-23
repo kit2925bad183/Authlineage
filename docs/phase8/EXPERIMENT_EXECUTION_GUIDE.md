@@ -94,3 +94,4 @@ Open **[http://127.0.0.1:5000](http://127.0.0.1:5000)** in your browser and navi
 - **Benchmark Lab**: Real-time suite execution and ground-truth manifest inspector.
 - **Research Evaluation**: Publication figures, statistical analysis, H1–H5 hypothesis validation, and individual Case Explorer.
 - **Evidence Explorer**: Content-addressed storage (CAS) cryptographic integrity verification.
+

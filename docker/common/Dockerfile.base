@@ -1,0 +1,23 @@
+# Base image definition for AuthLineage containerized sandbox environments.
+# Uses pinned Ubuntu Noble LTS with Python 3.12 and non-root unprivileged execution.
+FROM ubuntu:24.04@sha256:722978884143dff60881a8f45c26b7da86ef9168b1aa1986d7d9d933336813bf
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-venv \
+    python3-pip \
+    ca-certificates \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Hardened unprivileged sandbox user
+RUN groupadd -g 10001 sandbox && \
+    useradd -u 10001 -g sandbox -m -s /bin/bash sandbox
+
+WORKDIR /home/sandbox
+USER sandbox
+

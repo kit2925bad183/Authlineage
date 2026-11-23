@@ -102,3 +102,4 @@ Evaluated on 210 benchmark cases across 30 instance clusters with seed `20261121
 1. **Controlled vs. Natural Corpus**: The 210 benchmark cases represent a controlled, multi-tenant benchmark where ground truth is established by mathematical construction. While this guarantees zero label noise for evaluating algorithmic mechanics, it does not measure the empirical prevalence of authorization regressions across arbitrary open-source repositories.
 2. **Framework Introspection Boundaries**: Current AST adapters support Flask (Werkzeug) and Django (URLconf). Expanding to FastAPI (Starlette) and Express (Node.js) is planned for future platform versions.
 3. **External IdP / ABAC Policies**: Dynamic attribute-based policies with external identity providers (OAuth/OIDC/SAML) require token generation mock fixtures.
+

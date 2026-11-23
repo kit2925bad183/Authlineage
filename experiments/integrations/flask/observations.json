@@ -1,0 +1,68 @@
+[
+  {
+    "test_id": "FLASK-01-PUB-HEALTH",
+    "route": "/health",
+    "principal": "anonymous",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 200,
+    "fixed_effect": "ALLOWED_EFFECT",
+    "status": "PASSED",
+    "evidence_id": "6d5971c213101587673b9e5265201d758399b81fa3952bb9d6b802b0bc120e75"
+  },
+  {
+    "test_id": "FLASK-02-BOLA-CANARY-READ",
+    "route": "/api/v1/documents/doc-a1",
+    "principal": "bob",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 403,
+    "fixed_effect": "AUTHZ_DENY",
+    "status": "PASSED",
+    "evidence_id": "757d2ef7c9a81ced35283489756ac0e7d2010e7d4352bdf5e0cfc9af8467ed29"
+  },
+  {
+    "test_id": "FLASK-03-CROSS-TENANT-DELETE",
+    "route": "/api/v1/documents/doc-a1",
+    "principal": "bob",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 403,
+    "fixed_effect": "AUTHZ_DENY",
+    "status": "PASSED",
+    "evidence_id": "026d222e91557c222ded1250f8a179384f3bac2805656e217fa3a5acdff0264d"
+  },
+  {
+    "test_id": "FLASK-04-UNSCOPED-BULK-EXPORT",
+    "route": "/api/v1/documents/bulk-export",
+    "principal": "bob",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 200,
+    "fixed_effect": "ALLOWED_EFFECT",
+    "status": "PASSED",
+    "evidence_id": "b188c305f01c4ccebf9da191e33e841c942d1401685b2d2ac09d41dfe8f8b9f5"
+  },
+  {
+    "test_id": "FLASK-05-ADMIN-ROLE-BYPASS",
+    "route": "/api/v1/admin/users",
+    "principal": "normal_user",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 403,
+    "fixed_effect": "AUTHZ_DENY",
+    "status": "PASSED",
+    "evidence_id": "08b6404744da11cdb6c48ef7e431913310f8b31cebe68f947c99361d3de0214a"
+  },
+  {
+    "test_id": "FLASK-06-AUTHORIZED-CONTROL",
+    "route": "/api/v1/documents/doc-a1",
+    "principal": "alice",
+    "vuln_status": 200,
+    "vuln_effect": "ALLOWED_EFFECT",
+    "fixed_status": 200,
+    "fixed_effect": "ALLOWED_EFFECT",
+    "status": "PASSED",
+    "evidence_id": "2aa4234f707fcd0d8857d945e93d2d402f43cd6fd54e2404787985932aa8dcb2"
+  }
+]

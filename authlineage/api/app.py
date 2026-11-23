@@ -17,6 +17,7 @@ from authlineage.security.guard import mask_sensitive_data, sanitize_evidence_di
 from authlineage.services.analysis_service import analysis_service
 from authlineage.services.benchmark_service import benchmark_service
 from authlineage.services.experiment_service import ExperimentService
+from authlineage.services.integration_service import IntegrationService
 from authlineage.services.project_service import project_service
 from authlineage.services.report_service import report_service
 from authlineage.storage.db import db
@@ -308,6 +309,54 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
         if not fig_path or not fig_path.exists():
             return jsonify({"error": f"Figure '{figure_name}' not found."}), 404
         return send_file(str(fig_path), mimetype="image/png")
+
+    # ---------------------------------------------------- Real-World Integrations (Phase 9)
+    integration_service = IntegrationService()
+
+    @app.route("/api/v1/integrations", methods=["GET"])
+    def integrations_list():
+        integrations = integration_service.list_integrations()
+        return jsonify({"integrations": sanitize_evidence_dict(integrations), "count": len(integrations)}), 200
+
+    @app.route("/api/v1/integrations/matrix", methods=["GET"])
+    def integrations_matrix():
+        matrix = integration_service.get_matrix()
+        return jsonify(sanitize_evidence_dict(matrix)), 200
+
+    @app.route("/api/v1/integrations/<integration_id>", methods=["GET"])
+    def integrations_detail(integration_id: str):
+        summary = integration_service.get_integration(integration_id)
+        if not summary:
+            return jsonify({"error": f"Integration '{integration_id}' not found."}), 404
+        return jsonify(sanitize_evidence_dict(summary)), 200
+
+    @app.route("/api/v1/integrations/<integration_id>/environments", methods=["GET"])
+    def integrations_environments(integration_id: str):
+        envs = integration_service.get_environments(integration_id)
+        if envs is None:
+            return jsonify({"error": f"Integration '{integration_id}' not found."}), 404
+        return jsonify({"environments": sanitize_evidence_dict(envs)}), 200
+
+    @app.route("/api/v1/integrations/<integration_id>/observations", methods=["GET"])
+    def integrations_observations(integration_id: str):
+        obs = integration_service.get_observations(integration_id)
+        if obs is None:
+            return jsonify({"error": f"Integration '{integration_id}' not found."}), 404
+        return jsonify({"observations": sanitize_evidence_dict(obs), "count": len(obs)}), 200
+
+    @app.route("/api/v1/integrations/<integration_id>/evidence", methods=["GET"])
+    def integrations_evidence(integration_id: str):
+        ev = integration_service.get_evidence(integration_id)
+        if ev is None:
+            return jsonify({"error": f"Integration '{integration_id}' not found."}), 404
+        return jsonify({"evidence": sanitize_evidence_dict(ev), "count": len(ev)}), 200
+
+    @app.route("/api/v1/integrations/<integration_id>/report", methods=["GET"])
+    def integrations_report(integration_id: str):
+        rep = integration_service.get_report(integration_id)
+        if rep is None:
+            return jsonify({"error": f"Integration '{integration_id}' not found."}), 404
+        return jsonify(sanitize_evidence_dict(rep)), 200
 
     # ---------------------------------------------------- Policy Evolution Triage (Phase 6)
     @app.route("/api/v1/triage/evaluate", methods=["POST"])

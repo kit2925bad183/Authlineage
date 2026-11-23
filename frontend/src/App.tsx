@@ -24,6 +24,7 @@ import { TimelinePage } from "./pages/TimelinePage";
 import { FindingsPage } from "./pages/FindingsPage";
 import { BenchmarkLabPage } from "./pages/BenchmarkLabPage";
 import { ExperimentsPage } from "./pages/ExperimentsPage";
+import { IntegrationsPage } from "./pages/IntegrationsPage";
 import { EvidenceExplorerPage } from "./pages/EvidenceExplorerPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -215,7 +216,7 @@ export const App: React.FC = () => {
             )}
 
             {currentTab === "experiments" && <ExperimentsPage />}
-
+            {currentTab === "integrations" && <IntegrationsPage />}
             {currentTab === "evidence" && <EvidenceExplorerPage findings={findings} />}
 
             {currentTab === "reports" && <ReportsPage selectedProject={selectedProject} />}

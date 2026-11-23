@@ -70,3 +70,4 @@ All methods operate under strictly fair and identical evaluation constraints:
    \text{seed}_{c, i} = \text{DeriveSeed}(\text{master\_seed}, c, i)
    \]
 3. **Execution Safety**: Execution occurs strictly in-process using Werkzeug test targets with loopback host verification. Zero egress to external networks is permitted.
+

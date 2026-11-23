@@ -1,0 +1,8 @@
+{
+  "status": "COMPLETED",
+  "docker_available": false,
+  "integrations_count": 4,
+  "passed_tests": 15,
+  "blocked_tests": 2,
+  "failed_tests": 0
+}
