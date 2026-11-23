@@ -27,9 +27,15 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { Card } from "../components/Card";
-import { Button } from "../components/Button";
-import { Badge } from "../components/Badge";
+import {
+  Button,
+  Card,
+  Badge,
+  StatCard,
+  Alert,
+  SearchInput,
+  Select,
+} from "../components/ui";
 import { api } from "../services/api";
 
 export const ExperimentsPage: React.FC = () => {
@@ -45,7 +51,6 @@ export const ExperimentsPage: React.FC = () => {
   const [casesLoading, setCasesLoading] = useState<boolean>(false);
   const [caseCategory, setCaseCategory] = useState<string>("ALL");
   const [caseSearch, setCaseSearch] = useState<string>("");
-  const [selectedCase, setSelectedCase] = useState<any | null>(null);
 
   useEffect(() => {
     loadData();
@@ -87,8 +92,8 @@ export const ExperimentsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="py-24 text-center">
-        <RotateCw className="w-8 h-8 animate-spin mx-auto text-sky-600 mb-3" />
-        <p className="text-xs text-slate-500 font-mono">Loading canonical experimental outputs...</p>
+        <RotateCw className="w-8 h-8 animate-spin mx-auto text-brand-primary mb-3" />
+        <p className="text-xs text-brand-muted font-mono">Loading canonical experimental outputs...</p>
       </div>
     );
   }
@@ -98,10 +103,8 @@ export const ExperimentsPage: React.FC = () => {
   const headline = summary.statistical_comparison_headline || summary.headline_AL_vs_B2diff || {};
   const fprIntended = summary.fpr_on_intended_by_method || {};
   const routeMetrics = summary.route_mapping_metrics || {};
-  const triageMetrics = summary.triage_metrics || {};
   const hypotheses = summary.hypotheses || {};
 
-  // Standard 7 methods list
   const methodsList = [
     "authlineage_full",
     "authlineage_no_sre",
@@ -140,15 +143,17 @@ export const ExperimentsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-navy-900 dark:text-white">Research Evaluation & Benchmark Lab</h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+            Research Evaluation & Benchmark Lab
+          </h1>
+          <p className="text-sm text-brand-muted mt-1">
             Empirical validation of Semantic Route Equivalence (SRE) and Policy Evolution Triage across 210 controlled benchmark cases.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="safe">SEED: {summary.seed || 20261121}</Badge>
-          <Badge variant="method">N={summary.n_cases || 210} CASES</Badge>
+          <Badge variant="success">SEED: {summary.seed || 20261121}</Badge>
+          <Badge variant="primary">N={summary.n_cases || 210} CASES</Badge>
           <Button
             variant="outline"
             size="sm"
@@ -161,115 +166,96 @@ export const ExperimentsPage: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4 text-xs font-medium">
-        <button
-          onClick={() => handleTabChange("overview")}
-          className={`pb-2.5 transition-colors border-b-2 ${activeTab === "overview"
-              ? "border-sky-600 text-sky-600 font-bold dark:border-sky-400 dark:text-sky-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+      <div className="flex border-b border-brand-border gap-4 text-xs font-medium">
+        {[
+          { id: "overview", label: "Executive Overview" },
+          { id: "comparison", label: "7-Method Comparison Table" },
+          { id: "hypotheses", label: "Hypotheses Evaluation (H1–H5)" },
+          { id: "cases", label: `Case Explorer (${cases.length > 0 ? cases.length : "210"})` },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => handleTabChange(tab.id as any)}
+            className={`pb-2.5 transition-colors border-b-2 ${
+              activeTab === tab.id
+                ? "border-brand-primary text-brand-primary font-bold"
+                : "border-transparent text-brand-muted hover:text-brand-text"
             }`}
-        >
-          Executive Overview
-        </button>
-        <button
-          onClick={() => handleTabChange("comparison")}
-          className={`pb-2.5 transition-colors border-b-2 ${activeTab === "comparison"
-              ? "border-sky-600 text-sky-600 font-bold dark:border-sky-400 dark:text-sky-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-            }`}
-        >
-          7-Method Comparison Table
-        </button>
-        <button
-          onClick={() => handleTabChange("hypotheses")}
-          className={`pb-2.5 transition-colors border-b-2 ${activeTab === "hypotheses"
-              ? "border-sky-600 text-sky-600 font-bold dark:border-sky-400 dark:text-sky-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-            }`}
-        >
-          Hypotheses Evaluation (H1–H5)
-        </button>
-        <button
-          onClick={() => handleTabChange("cases")}
-          className={`pb-2.5 transition-colors border-b-2 ${activeTab === "cases"
-              ? "border-sky-600 text-sky-600 font-bold dark:border-sky-400 dark:text-sky-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-            }`}
-        >
-          Case Explorer ({cases.length > 0 ? cases.length : "210"})
-        </button>
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Experimental Integrity Alert */}
-      <div className="p-3.5 rounded-xl bg-slate-100 border border-slate-300/80 text-slate-800 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200 text-xs flex items-start gap-3">
-        <Info className="w-4 h-4 text-sky-600 flex-shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <span className="font-bold">Controlled Multi-Tenant Benchmark (Ground Truth by Construction)</span>
-          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            All results below derive from executed test targets under uniform probe budgets (max 50 probes). No baseline receives ground-truth labels.
-            These metrics validate algorithmic correctness on controlled structures and do not measure empirical vulnerability prevalence in open-source repositories.
-          </p>
-        </div>
-      </div>
+      <Alert
+        variant="info"
+        title="Controlled Multi-Tenant Benchmark (Ground Truth by Construction)"
+        description="All results derive from executed test targets under uniform probe budgets (max 50 probes). No baseline receives ground-truth labels. These metrics validate algorithmic correctness on controlled structures and do not measure empirical vulnerability prevalence in arbitrary repositories."
+      />
 
       {/* TAB 1: EXECUTIVE OVERVIEW */}
       {activeTab === "overview" && (
         <div className="space-y-6">
           {/* Headline Statistical Card */}
-          <div className="p-5 rounded-xl bg-gradient-to-r from-sky-950 via-slate-900 to-navy-950 text-white border border-sky-800/60 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="p-6 rounded-2xl bg-brand-text text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6 border border-brand-border">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-mono text-sky-300">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>PRIMARY HYPOTHESIS VALIDATION (Cluster Sign-Flip Test)</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-brand-primary">
+                <CheckCircle2 className="w-4 h-4 text-brand-success" />
+                <span className="text-white/90 font-semibold">PRIMARY HYPOTHESIS VALIDATION (Cluster Sign-Flip Test)</span>
               </div>
-              <h3 className="text-base font-bold">
+              <h3 className="text-lg font-bold text-white">
                 Full Pipeline (AL-full) vs Strongest Baseline ({headline.strongest_baseline_selected || "differential_replay_all_routes"})
               </h3>
-              <p className="text-xs text-slate-300 max-w-xl">
+              <p className="text-xs text-white/70 max-w-xl leading-relaxed">
                 Across 30 independent tenant clusters, AL-full achieved 100% precision and recall while eliminating false alarms on intended policy relaxations.
               </p>
             </div>
 
             <div className="flex items-center gap-6 text-right font-mono">
-              <div className="border-r border-slate-800 pr-6">
-                <span className="text-[10px] text-slate-400 uppercase block">One-Sided p-value</span>
-                <span className="text-2xl font-black text-emerald-400">
+              <div className="border-r border-white/20 pr-6">
+                <span className="text-[10px] text-white/60 uppercase block">One-Sided p-value</span>
+                <span className="text-2xl font-black text-brand-success">
                   {headline.p_one_sided ? `p = ${headline.p_one_sided.toFixed(5)}` : "p < 0.0001"}
                 </span>
-                <span className="text-[10px] text-emerald-300 block">Statistically Significant</span>
+                <span className="text-[10px] text-brand-success block">Statistically Significant</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 uppercase block">Clusters / Nonzero</span>
+                <span className="text-[10px] text-white/60 uppercase block">Clusters / Nonzero</span>
                 <span className="text-2xl font-black text-white">
                   {headline.clusters || 30} / {headline.nonzero_discordant_clusters || 30}
                 </span>
-                <span className="text-[10px] text-slate-400 block">100,000 Permutations</span>
+                <span className="text-[10px] text-white/60 block">100,000 Permutations</span>
               </div>
             </div>
           </div>
 
           {/* Key Metric Stat Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-              <span className="text-[11px] font-mono text-slate-500 uppercase block">AL-full Detection F1</span>
-              <span className="text-2xl font-bold font-mono text-sky-600 dark:text-sky-400 mt-1 block">1.000</span>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">95% CI: [1.000, 1.000]</span>
-            </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-              <span className="text-[11px] font-mono text-slate-500 uppercase block">SRE Recall Gain</span>
-              <span className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 block">+50.0%</span>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">1.000 vs 0.500 (AL-no-SRE)</span>
-            </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-              <span className="text-[11px] font-mono text-slate-500 uppercase block">FPR on INTENDED</span>
-              <span className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 block">0.0%</span>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Baselines: 100% false alarms</span>
-            </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-              <span className="text-[11px] font-mono text-slate-500 uppercase block">Triage 4-Class Accuracy</span>
-              <span className="text-2xl font-bold font-mono text-sky-600 dark:text-sky-400 mt-1 block">100.0%</span>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Deterministic rules R1–R5</span>
-            </div>
+            <StatCard
+              title="AL-full Detection F1"
+              value="1.000"
+              variant="primary"
+              trend={{ direction: "up", label: "95% CI: [1.000, 1.000]" }}
+            />
+            <StatCard
+              title="SRE Recall Gain"
+              value="+50.0%"
+              variant="success"
+              trend={{ direction: "up", label: "1.000 vs 0.500 (AL-no-SRE)" }}
+            />
+            <StatCard
+              title="FPR on INTENDED"
+              value="0.0%"
+              variant="success"
+              trend={{ direction: "neutral", label: "Baselines: 100% false alarms" }}
+            />
+            <StatCard
+              title="Triage 4-Class Accuracy"
+              value="100.0%"
+              variant="primary"
+              trend={{ direction: "up", label: "Deterministic rules R1–R5" }}
+            />
           </div>
 
           {/* Charts Section */}
@@ -279,13 +265,13 @@ export const ExperimentsPage: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 25 }}>
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#64748b" }} interval={0} angle={-25} textAnchor="end" />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} domain={[0, 100]} />
-                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#0f172a", borderColor: "#334155", color: "#fff" }} />
+                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#69778D" }} interval={0} angle={-25} textAnchor="end" />
+                    <YAxis tick={{ fontSize: 10, fill: "#69778D" }} domain={[0, 100]} />
+                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#182338", borderColor: "#E5EAF2", color: "#fff" }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="F1" fill="#0284c7" radius={[4, 4, 0, 0]} name="F1-Score (%)" />
-                    <Bar dataKey="Precision" fill="#10b981" radius={[4, 4, 0, 0]} name="Precision (%)" />
-                    <Bar dataKey="Recall" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="Recall (%)" />
+                    <Bar dataKey="F1" fill="#315EF6" radius={[4, 4, 0, 0]} name="F1-Score (%)" />
+                    <Bar dataKey="Precision" fill="#159B72" radius={[4, 4, 0, 0]} name="Precision (%)" />
+                    <Bar dataKey="Recall" fill="#6557D9" radius={[4, 4, 0, 0]} name="Recall (%)" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -296,11 +282,11 @@ export const ExperimentsPage: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 25 }}>
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#64748b" }} interval={0} angle={-25} textAnchor="end" />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} domain={[0, 100]} />
-                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#0f172a", borderColor: "#334155", color: "#fff" }} />
+                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#69778D" }} interval={0} angle={-25} textAnchor="end" />
+                    <YAxis tick={{ fontSize: 10, fill: "#69778D" }} domain={[0, 100]} />
+                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#182338", borderColor: "#E5EAF2", color: "#fff" }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="FPR_Intended" fill="#ef4444" radius={[4, 4, 0, 0]} name="False Alarms on Intended (%)" />
+                    <Bar dataKey="FPR_Intended" fill="#DC4B55" radius={[4, 4, 0, 0]} name="False Alarms on Intended (%)" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -311,34 +297,34 @@ export const ExperimentsPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card title="Export Research Artifacts" subtitle="Machine-readable experimental outputs">
               <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-                  <span className="font-mono text-slate-700 dark:text-slate-300">metrics_by_method.csv</span>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-brand-bg border border-brand-border">
+                  <span className="font-mono text-brand-text font-semibold">metrics_by_method.csv</span>
                   <a
                     href="/api/v1/experiments/latest/metrics?format=csv"
                     download="metrics_by_method.csv"
-                    className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-700 font-semibold"
+                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-semibold"
                   >
                     <Download className="w-3.5 h-3.5" /> CSV
                   </a>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-                  <span className="font-mono text-slate-700 dark:text-slate-300">summary.json</span>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-brand-bg border border-brand-border">
+                  <span className="font-mono text-brand-text font-semibold">summary.json</span>
                   <a
                     href="/api/v1/experiments/latest"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-700 font-semibold"
+                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-semibold"
                   >
                     <FileText className="w-3.5 h-3.5" /> JSON
                   </a>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-                  <span className="font-mono text-slate-700 dark:text-slate-300">detection_performance.png</span>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-brand-bg border border-brand-border">
+                  <span className="font-mono text-brand-text font-semibold">detection_performance.png</span>
                   <a
                     href="/api/v1/experiments/latest/figures/detection_performance.png"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-700 font-semibold"
+                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-semibold"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Figure
                   </a>
@@ -348,13 +334,13 @@ export const ExperimentsPage: React.FC = () => {
 
             <Card title="Deterministic Reproduction" subtitle="Execute from repository root">
               <div className="space-y-2 text-xs">
-                <div className="p-2.5 rounded bg-slate-900 text-slate-100 font-mono text-[11px] flex items-center justify-between border border-slate-800">
+                <div className="p-3 rounded-lg bg-brand-text text-brand-bg font-mono text-[11px] flex items-center justify-between">
                   <code>python scripts/run_experiment.py 30</code>
                 </div>
-                <div className="p-2.5 rounded bg-slate-900 text-slate-100 font-mono text-[11px] flex items-center justify-between border border-slate-800">
+                <div className="p-3 rounded-lg bg-brand-text text-brand-bg font-mono text-[11px] flex items-center justify-between">
                   <code>python scripts/verify_reproducibility.py</code>
                 </div>
-                <p className="text-[11px] text-slate-500 pt-1">
+                <p className="text-[11px] text-brand-muted pt-1">
                   Guarantees 100% byte-identical per_case.json outputs across independent machines and Python runtimes.
                 </p>
               </div>
@@ -368,7 +354,7 @@ export const ExperimentsPage: React.FC = () => {
         <Card title="Full Benchmark Comparison Table" subtitle="Side-by-side performance across all 7 evaluated methods">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-[11px] uppercase dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400">
+              <thead className="bg-brand-bg border-b border-brand-border text-brand-muted font-mono text-[11px] uppercase">
                 <tr>
                   <th className="px-4 py-3">Method</th>
                   <th className="px-4 py-3 text-right">Precision</th>
@@ -381,7 +367,7 @@ export const ExperimentsPage: React.FC = () => {
                   <th className="px-4 py-3 text-right">Route Mapping</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-mono">
+              <tbody className="divide-y divide-brand-border text-brand-text font-mono">
                 {methodsList.map((mName) => {
                   const m = metrics[mName] || {};
                   const isFull = mName === "authlineage_full";
@@ -394,34 +380,34 @@ export const ExperimentsPage: React.FC = () => {
                       key={mName}
                       className={
                         isFull
-                          ? "bg-sky-50/70 dark:bg-sky-950/30 font-semibold"
-                          : "hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                          ? "bg-brand-primary/5 font-semibold"
+                          : "hover:bg-brand-bg/50 transition-colors"
                       }
                     >
                       <td className="px-4 py-3 font-sans">
-                        <span className={isFull ? "text-sky-700 dark:text-sky-300 font-bold" : ""}>
+                        <span className={isFull ? "text-brand-primary font-bold" : ""}>
                           {mName}
                         </span>
                         {isFull && (
-                          <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-200 text-sky-800 dark:bg-sky-900 dark:text-sky-200">
+                          <Badge variant="primary" size="sm" className="ml-2">
                             PROPOSED
-                          </span>
+                          </Badge>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right">{(m.precision || 0).toFixed(3)}</td>
                       <td className="px-4 py-3 text-right">{(m.recall || 0).toFixed(3)}</td>
                       <td className="px-4 py-3 text-right">{(m.specificity || 0).toFixed(3)}</td>
                       <td className="px-4 py-3 text-right">{(m.fpr || 0).toFixed(3)}</td>
-                      <td className="px-4 py-3 text-right font-bold text-navy-900 dark:text-white">
+                      <td className="px-4 py-3 text-right font-bold text-brand-text">
                         {(m.f1 || 0).toFixed(3)}
                       </td>
-                      <td className="px-4 py-3 text-right text-slate-500">
+                      <td className="px-4 py-3 text-right text-brand-muted">
                         [{ci[0]?.toFixed(3)}, {ci[1]?.toFixed(3)}]
                       </td>
-                      <td className={`px-4 py-3 text-right font-bold ${fprInt === 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                      <td className={`px-4 py-3 text-right font-bold ${fprInt === 0 ? "text-brand-success" : "text-brand-critical"}`}>
                         {(fprInt * 100).toFixed(0)}%
                       </td>
-                      <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-400">
+                      <td className="px-4 py-3 text-right text-brand-muted">
                         {(rmAcc * 100).toFixed(0)}%
                       </td>
                     </tr>
@@ -443,24 +429,25 @@ export const ExperimentsPage: React.FC = () => {
               return (
                 <div
                   key={hKey}
-                  className={`p-4 rounded-xl border flex items-start gap-4 ${isSupported
-                      ? "bg-emerald-50/50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900"
-                      : "bg-rose-50/50 border-rose-200 dark:bg-rose-950/20 dark:border-rose-900"
-                    }`}
+                  className={`p-4 rounded-xl border flex items-start gap-4 ${
+                    isSupported
+                      ? "bg-brand-success/5 border-brand-success/30"
+                      : "bg-brand-critical/5 border-brand-critical/30"
+                  }`}
                 >
                   <div className="mt-0.5">
                     {isSupported ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <CheckCircle2 className="w-5 h-5 text-brand-success" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+                      <XCircle className="w-5 h-5 text-brand-critical" />
                     )}
                   </div>
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-bold font-mono text-slate-900 dark:text-white">{hKey}</h4>
-                      <Badge variant={isSupported ? "safe" : "regression"}>{status}</Badge>
+                      <h4 className="text-sm font-bold font-mono text-brand-text">{hKey}</h4>
+                      <Badge variant={isSupported ? "success" : "critical"}>{status}</Badge>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="text-xs text-brand-muted leading-relaxed">
                       {hVal.description}
                     </p>
                   </div>
@@ -476,47 +463,43 @@ export const ExperimentsPage: React.FC = () => {
         <Card title="Benchmark Case Explorer" subtitle="Inspect individual test instances, oracle observations, and predictions">
           <div className="space-y-4">
             {/* Filter controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-slate-400" />
-                <select
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+              <div className="w-64">
+                <Select
                   value={caseCategory}
                   onChange={(e) => setCaseCategory(e.target.value)}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-mono"
-                >
-                  <option value="ALL">ALL CATEGORIES ({cases.length})</option>
-                  <option value="REG_direct">REG_direct</option>
-                  <option value="REG_moved">REG_moved</option>
-                  <option value="REG_bulk">REG_bulk</option>
-                  <option value="REG_archived">REG_archived</option>
-                  <option value="INTENDED">INTENDED</option>
-                  <option value="NOCHANGE">NOCHANGE</option>
-                  <option value="UNCERTAIN">UNCERTAIN</option>
-                </select>
+                  options={[
+                    { label: `ALL CATEGORIES (${cases.length})`, value: "ALL" },
+                    { label: "REG_direct", value: "REG_direct" },
+                    { label: "REG_moved", value: "REG_moved" },
+                    { label: "REG_bulk", value: "REG_bulk" },
+                    { label: "REG_archived", value: "REG_archived" },
+                    { label: "INTENDED", value: "INTENDED" },
+                    { label: "NOCHANGE", value: "NOCHANGE" },
+                    { label: "UNCERTAIN", value: "UNCERTAIN" },
+                  ]}
+                />
               </div>
 
-              <div className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-slate-400" />
-                <input
-                  type="text"
+              <div className="w-72">
+                <SearchInput
                   placeholder="Search case ID or description..."
                   value={caseSearch}
-                  onChange={(e) => setCaseSearch(e.target.value)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 w-64"
+                  onChange={setCaseSearch}
                 />
               </div>
             </div>
 
             {/* Cases table */}
             {casesLoading ? (
-              <div className="py-12 text-center text-slate-400 text-xs">
-                <RotateCw className="w-6 h-6 animate-spin mx-auto text-sky-600 mb-2" />
+              <div className="py-12 text-center text-brand-muted text-xs">
+                <RotateCw className="w-6 h-6 animate-spin mx-auto text-brand-primary mb-2" />
                 Loading case outputs from per_case.json...
               </div>
             ) : filteredCases.length > 0 ? (
-              <div className="overflow-x-auto max-h-[500px] border border-slate-200 dark:border-slate-800 rounded-lg">
+              <div className="overflow-x-auto max-h-[500px] border border-brand-border rounded-xl">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-[10px] uppercase sticky top-0 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400">
+                  <thead className="bg-brand-bg border-b border-brand-border text-brand-muted font-mono text-[10px] uppercase sticky top-0">
                     <tr>
                       <th className="px-3 py-2">Case ID</th>
                       <th className="px-3 py-2">Category</th>
@@ -528,64 +511,60 @@ export const ExperimentsPage: React.FC = () => {
                       <th className="px-3 py-2">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
+                  <tbody className="divide-y divide-brand-border text-brand-text font-mono text-[11px]">
                     {filteredCases.map((c) => {
                       const fullPred = c.authlineage_full || {};
                       const isCorrect = fullPred.reg === c.gt_regression;
 
                       return (
-                        <tr key={c.case_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                          <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">
+                        <tr key={c.case_id} className="hover:bg-brand-bg/50 transition-colors">
+                          <td className="px-3 py-2 font-bold text-brand-text">
                             {c.case_id}
                           </td>
                           <td className="px-3 py-2">
                             <Badge
                               variant={
                                 c.category.startsWith("REG_")
-                                  ? "regression"
+                                  ? "critical"
                                   : c.category === "INTENDED"
-                                    ? "intended"
-                                    : c.category === "NOCHANGE"
-                                      ? "safe"
-                                      : "uncertain"
+                                  ? "primary"
+                                  : c.category === "NOCHANGE"
+                                  ? "success"
+                                  : "warning"
                               }
+                              size="sm"
                             >
                               {c.category}
                             </Badge>
                           </td>
                           <td className="px-3 py-2 text-center">
                             {c.gt_regression ? (
-                              <span className="text-rose-600 font-bold">REGRESSION</span>
+                              <Badge variant="critical" size="sm">REGRESSION</Badge>
                             ) : (
-                              <span className="text-emerald-600 font-bold">SAFE</span>
+                              <Badge variant="success" size="sm">SAFE</Badge>
                             )}
                           </td>
                           <td className="px-3 py-2 text-center">
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${isCorrect
-                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                                  : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                                }`}
-                            >
+                            <Badge variant={isCorrect ? "success" : "critical"} size="sm">
                               {fullPred.reg ? "REGRESSION" : "SAFE"}
-                            </span>
+                            </Badge>
                           </td>
                           <td className="px-3 py-2 font-sans text-xs">
                             {fullPred.triage || "—"}
                           </td>
                           <td className="px-3 py-2 text-center">
                             {fullPred.route ? (
-                              <span className="text-sky-600 truncate max-w-xs block" title={fullPred.route}>
+                              <span className="text-brand-primary truncate max-w-xs block" title={fullPred.route}>
                                 {fullPred.route}
                               </span>
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <span className="text-brand-muted">—</span>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-center text-slate-500">
+                          <td className="px-3 py-2 text-center text-brand-muted">
                             {fullPred.probe_count ?? 1}
                           </td>
-                          <td className="px-3 py-2 font-sans text-slate-500 max-w-xs truncate" title={c.description}>
+                          <td className="px-3 py-2 font-sans text-brand-muted max-w-xs truncate" title={c.description}>
                             {c.description}
                           </td>
                         </tr>
@@ -595,7 +574,7 @@ export const ExperimentsPage: React.FC = () => {
                 </table>
               </div>
             ) : (
-              <div className="py-8 text-center text-slate-400 text-xs">
+              <div className="py-8 text-center text-brand-muted text-xs">
                 No matching benchmark cases found.
               </div>
             )}

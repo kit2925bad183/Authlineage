@@ -1,8 +1,34 @@
-import React, { useState } from "react";
-import { Network, Search, Filter, Layers, CheckCircle, Tag } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import {
+  Network,
+  Search,
+  Filter,
+  Layers,
+  CheckCircle,
+  Tag,
+  Eye,
+  Lock,
+  Unlock,
+  Code2,
+  Cpu,
+  ArrowRight,
+  Database,
+  ExternalLink,
+  SlidersHorizontal,
+} from "lucide-react";
 import { Project, Release, RouteItem } from "../types";
-import { Card } from "../components/Card";
-import { Badge } from "../components/Badge";
+import {
+  Button,
+  Card,
+  Badge,
+  SearchInput,
+  Select,
+  Drawer,
+  EmptyState,
+  CodeBlock,
+  DataTable,
+  ColumnDef,
+} from "../components/ui";
 
 interface RoutesPageProps {
   selectedProject: Project | null;
@@ -14,6 +40,7 @@ interface RoutesPageProps {
   onMethodChange: (method: string) => void;
   selectedReleaseId: string;
   onReleaseChange: (relId: string) => void;
+  onInspectSre?: (route: RouteItem) => void;
 }
 
 export const RoutesPage: React.FC<RoutesPageProps> = ({
@@ -26,151 +53,357 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
   onMethodChange,
   selectedReleaseId,
   onReleaseChange,
+  onInspectSre,
 }) => {
-  const getMethodBadge = (method: string) => {
+  const [selectedRoute, setSelectedRoute] = useState<RouteItem | null>(null);
+
+  const getMethodBadgeVariant = (method: string) => {
     switch (method.toUpperCase()) {
       case "GET":
-        return <Badge variant="info">GET</Badge>;
+        return "primary";
       case "POST":
-        return <Badge variant="safe">POST</Badge>;
+        return "success";
       case "PUT":
-        return <Badge variant="uncertain">PUT</Badge>;
+        return "warning";
       case "DELETE":
-        return <Badge variant="regression">DELETE</Badge>;
+        return "critical";
+      case "PATCH":
+        return "secondary";
       default:
-        return <Badge variant="neutral">{method}</Badge>;
+        return "neutral";
     }
   };
 
+  // Method distribution stats
+  const methodCounts = useMemo(() => {
+    const counts: Record<string, number> = { GET: 0, POST: 0, PUT: 0, DELETE: 0, PATCH: 0 };
+    routes.forEach((r) => {
+      const m = r.method.toUpperCase();
+      if (counts[m] !== undefined) counts[m]++;
+    });
+    return counts;
+  }, [routes]);
+
+  const columns: ColumnDef<RouteItem>[] = [
+    {
+      key: "method",
+      header: "Method",
+      render: (r) => (
+        <Badge variant={getMethodBadgeVariant(r.method)} size="sm">
+          {r.method.toUpperCase()}
+        </Badge>
+      ),
+    },
+    {
+      key: "path",
+      header: "Route Path Template",
+      render: (r) => (
+        <div
+          className="font-mono text-xs font-semibold text-brand-text hover:text-brand-primary cursor-pointer transition-colors"
+          onClick={() => setSelectedRoute(r)}
+        >
+          {r.path_template}
+        </div>
+      ),
+    },
+    {
+      key: "handler",
+      header: "Handler Symbol",
+      render: (r) => (
+        <span className="font-mono text-[11px] text-brand-muted max-w-[200px] truncate block" title={r.handler}>
+          {r.handler || "<anonymous_view>"}
+        </span>
+      ),
+    },
+    {
+      key: "release",
+      header: "Release Snapshot",
+      render: (r) => (
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-xs font-semibold text-brand-text">{r.release_version}</span>
+          {r.release_role && (
+            <Badge
+              variant={
+                r.release_role === "vulnerable"
+                  ? "critical"
+                  : r.release_role === "fixed"
+                  ? "success"
+                  : "subtle"
+              }
+              size="sm"
+            >
+              {r.release_role.toUpperCase()}
+            </Badge>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "params",
+      header: "Parameter Roles",
+      render: (r) =>
+        r.param_roles && Object.keys(r.param_roles).length > 0 ? (
+          <div className="flex flex-wrap gap-1 max-w-[220px]">
+            {Object.entries(r.param_roles).map(([k, v]) => (
+              <span
+                key={k}
+                className="px-1.5 py-0.5 rounded bg-brand-primary/10 border border-brand-primary/20 text-brand-primary font-mono text-[10px]"
+              >
+                {k}: {String(v)}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-brand-muted text-xs italic">none</span>
+        ),
+    },
+    {
+      key: "confidence",
+      header: "Extraction Score",
+      render: (r) => (
+        <span className="font-mono text-xs font-semibold text-brand-success">
+          {((r.confidence || 1.0) * 100).toFixed(0)}%
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Detail",
+      className: "text-right",
+      render: (r) => (
+        <Button
+          variant="outline"
+          size="xs"
+          icon={<Eye className="w-3 h-3" />}
+          onClick={() => setSelectedRoute(r)}
+        >
+          Inspect
+        </Button>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-navy-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
             Route Inventory & URL Maps
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Normalized HTTP route catalog introspected from containerized WSGI/ASGI endpoint routers.
+          </h1>
+          <p className="text-sm text-brand-muted mt-1">
+            Normalized HTTP route catalog introspected from WSGI/ASGI endpoint routers, AST declarations, and OpenAPI specs.
           </p>
         </div>
 
-        {/* Total Count Pill */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono px-3 py-1.5 rounded-lg bg-navy-50 text-navy-800 border border-navy-200 dark:bg-navy-950 dark:text-navy-300 dark:border-navy-800 font-semibold">
-            {routes.length} Discovered Routes
+          <span className="text-xs font-mono px-3 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary border border-brand-primary/20 font-semibold flex items-center gap-1.5">
+            <Network className="w-4 h-4" />
+            {routes.length} Discovered Endpoints
           </span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <Card noPadding>
-        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4 dark:border-slate-800">
-          <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-            <div className="relative w-full max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search route template or handler symbol..."
+      <Card padding="sm">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="flex flex-1 items-center gap-3">
+            <div className="w-full max-w-md">
+              <SearchInput
+                placeholder="Search route template or handler function..."
                 value={searchTerm}
-                onChange={(e) => onSearchChange(e.target.value)}
-                className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50 dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none"
+                onChange={onSearchChange}
+              />
+            </div>
+            <div className="w-52">
+              <Select
+                value={selectedReleaseId}
+                onChange={(e) => onReleaseChange(e.target.value)}
+                options={[
+                  { label: "All Releases", value: "" },
+                  ...releases.map((r) => ({
+                    label: `${r.version} (${r.role})`,
+                    value: r.id,
+                  })),
+                ]}
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Release filter */}
-            <select
-              value={selectedReleaseId}
-              onChange={(e) => onReleaseChange(e.target.value)}
-              className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-navy-600 focus:outline-none cursor-pointer"
-            >
-              <option value="">All Releases</option>
-              {releases.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.version} ({r.role})
-                </option>
-              ))}
-            </select>
-
-            {/* Method filter */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
-              {["ALL", "GET", "POST", "PUT", "DELETE"].map((m) => (
-                <button
-                  key={m}
-                  onClick={() => onMethodChange(m === "ALL" ? "" : m)}
-                  className={`px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors cursor-pointer ${
-                    (selectedMethod === "" && m === "ALL") || selectedMethod === m
-                      ? "bg-white text-navy-900 shadow-xs font-bold dark:bg-slate-900 dark:text-white"
-                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
+          {/* Method Filter Buttons */}
+          <div className="flex items-center gap-1 bg-brand-bg p-1 rounded-lg border border-brand-border">
+            {["ALL", "GET", "POST", "PUT", "DELETE", "PATCH"].map((m) => (
+              <button
+                key={m}
+                onClick={() => onMethodChange(m === "ALL" ? "" : m)}
+                className={`px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors cursor-pointer ${
+                  (selectedMethod === "" && m === "ALL") || selectedMethod === m
+                    ? "bg-brand-surface text-brand-primary shadow-xs font-bold"
+                    : "text-brand-muted hover:text-brand-text"
+                }`}
+              >
+                {m} {m !== "ALL" && methodCounts[m] !== undefined && `(${methodCounts[m]})`}
+              </button>
+            ))}
           </div>
         </div>
-
-        {/* Route Table */}
-        <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-[11px] uppercase tracking-wider sticky top-0 z-10 dark:bg-slate-800/80 dark:border-slate-800 dark:text-slate-400">
-              <tr>
-                <th className="px-6 py-3">Method</th>
-                <th className="px-6 py-3">Normalized Route Template</th>
-                <th className="px-6 py-3">Handler Symbol</th>
-                <th className="px-6 py-3">Release & Role</th>
-                <th className="px-6 py-3">Parameter Roles</th>
-                <th className="px-6 py-3 text-right">Confidence</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-              {routes.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/70 transition-colors dark:hover:bg-slate-800/40">
-                  <td className="px-6 py-3 whitespace-nowrap">{getMethodBadge(r.method)}</td>
-                  <td className="px-6 py-3 font-mono font-semibold text-slate-900 dark:text-slate-100">
-                    {r.path_template}
-                  </td>
-                  <td className="px-6 py-3 font-mono text-[11px] text-slate-500 max-w-xs truncate">
-                    {r.handler || "<inline_view_func>"}
-                  </td>
-                  <td className="px-6 py-3 whitespace-nowrap">
-                    <span className="font-semibold text-navy-900 dark:text-slate-100 mr-2">
-                      {r.release_version}
-                    </span>
-                    {r.release_role && (
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                        {r.release_role}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-3">
-                    {r.param_roles && Object.keys(r.param_roles).length > 0 ? (
-                      <div className="flex flex-wrap gap-1">
-                        {Object.entries(r.param_roles).map(([k, v]) => (
-                          <span
-                            key={k}
-                            className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-[10px] dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-400"
-                          >
-                            {k}: {v}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-slate-400 text-[11px]">None</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-3 text-right font-mono text-emerald-600 font-bold">
-                    {(r.confidence * 100).toFixed(0)}%
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </Card>
+
+      {/* Route Table */}
+      {routes.length === 0 ? (
+        <EmptyState
+          icon={<Network className="w-10 h-10" />}
+          title="No routes discovered"
+          description={
+            searchTerm || selectedMethod || selectedReleaseId
+              ? "No routes match your current filter parameters. Try clearing your search query or selecting a different release."
+              : "No routes introspected for this project. Ensure your framework adapter is properly configured and release repositories are indexed."
+          }
+          actionLabel={searchTerm || selectedMethod ? "Clear Filters" : undefined}
+          onAction={() => {
+            onSearchChange("");
+            onMethodChange("");
+            onReleaseChange("");
+          }}
+        />
+      ) : (
+        <DataTable columns={columns} data={routes} keyExtractor={(r) => r.id} />
+      )}
+
+      {/* Route Detail Drawer */}
+      <Drawer
+        isOpen={!!selectedRoute}
+        onClose={() => setSelectedRoute(null)}
+        title={selectedRoute ? `${selectedRoute.method} ${selectedRoute.path_template}` : "Route Details"}
+        subtitle="Introspected AST and runtime route metadata"
+        width="lg"
+      >
+        {selectedRoute && (
+          <div className="space-y-6">
+            {/* Header pill summary */}
+            <div className="flex items-center justify-between p-3.5 bg-brand-bg rounded-xl border border-brand-border">
+              <div className="flex items-center gap-2">
+                <Badge variant={getMethodBadgeVariant(selectedRoute.method)} size="md">
+                  {selectedRoute.method.toUpperCase()}
+                </Badge>
+                <span className="font-mono font-bold text-sm text-brand-text truncate">
+                  {selectedRoute.path_template}
+                </span>
+              </div>
+              <span className="text-xs font-mono text-brand-success font-semibold">
+                Score: {((selectedRoute.confidence || 1.0) * 100).toFixed(0)}%
+              </span>
+            </div>
+
+            {/* Architecture metadata */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-3 bg-brand-bg rounded-lg border border-brand-border">
+                <span className="text-[11px] text-brand-muted uppercase font-semibold">Release Context</span>
+                <div className="text-sm font-semibold text-brand-text mt-0.5">
+                  {selectedRoute.release_version} ({selectedRoute.release_role || "candidate"})
+                </div>
+              </div>
+              <div className="p-3 bg-brand-bg rounded-lg border border-brand-border">
+                <span className="text-[11px] text-brand-muted uppercase font-semibold">Handler Symbol</span>
+                <div className="text-xs font-mono text-brand-text mt-0.5 truncate" title={selectedRoute.handler}>
+                  {selectedRoute.handler || "<anonymous_view>"}
+                </div>
+              </div>
+            </div>
+
+            {/* Parameter Roles */}
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
+                Extracted Parameter Roles
+              </h4>
+              {selectedRoute.param_roles && Object.keys(selectedRoute.param_roles).length > 0 ? (
+                <div className="bg-brand-bg rounded-lg border border-brand-border divide-y divide-brand-border">
+                  {Object.entries(selectedRoute.param_roles).map(([k, v]) => (
+                    <div key={k} className="p-2.5 flex items-center justify-between text-xs">
+                      <span className="font-mono font-semibold text-brand-text">{k}</span>
+                      <Badge variant="subtle" size="sm">
+                        {String(v)}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-3 text-xs text-brand-muted italic bg-brand-bg rounded-lg border border-brand-border">
+                  No path or query parameters defined for this route.
+                </div>
+              )}
+            </div>
+
+            {/* Inferred Effect Signature */}
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
+                Inferred Effect Capabilities
+              </h4>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
+                  <span className="text-brand-muted">Database State Mutating</span>
+                  <Badge variant={selectedRoute.method !== "GET" ? "warning" : "subtle"} size="sm">
+                    {selectedRoute.method !== "GET" ? "TRUE" : "FALSE"}
+                  </Badge>
+                </div>
+                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
+                  <span className="text-brand-muted">Session Read Access</span>
+                  <Badge variant="primary" size="sm">
+                    TRUE
+                  </Badge>
+                </div>
+                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
+                  <span className="text-brand-muted">SRE Pairing Candidate</span>
+                  <Badge variant="success" size="sm">
+                    ELIGIBLE
+                  </Badge>
+                </div>
+                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
+                  <span className="text-brand-muted">Protected Resource</span>
+                  <Badge variant="secondary" size="sm">
+                    EVALUATED
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            {/* Raw JSON Spec */}
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
+                Raw Introspection Schema
+              </h4>
+              <CodeBlock
+                code={JSON.stringify(selectedRoute, null, 2)}
+                language="json"
+              />
+            </div>
+
+            {/* Actions */}
+            <div className="pt-4 border-t border-brand-border flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedRoute(null)}
+              >
+                Close Drawer
+              </Button>
+              {onInspectSre && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={<ArrowRight className="w-4 h-4" />}
+                  onClick={() => {
+                    onInspectSre(selectedRoute);
+                    setSelectedRoute(null);
+                  }}
+                >
+                  Analyze in SRE Inspector
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 };
-

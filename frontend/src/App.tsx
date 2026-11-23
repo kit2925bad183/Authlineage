@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Analysis,
   BenchmarkRun,
@@ -11,6 +11,8 @@ import {
 import { api } from "./services/api";
 import { Sidebar, NavTab } from "./components/Sidebar";
 import { Navbar } from "./components/Navbar";
+import { ToastProvider, useToast } from "./components/ui/Toast";
+import { CommandPalette } from "./components/ui/CommandPalette";
 
 // Pages
 import { DashboardPage } from "./pages/DashboardPage";
@@ -29,7 +31,7 @@ import { EvidenceExplorerPage } from "./pages/EvidenceExplorerPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
-export const App: React.FC = () => {
+export const AppContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavTab>("dashboard");
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -49,9 +51,13 @@ export const App: React.FC = () => {
   const [routeReleaseId, setRouteReleaseId] = useState<string>("");
 
   const [loading, setLoading] = useState<boolean>(true);
+  const [apiHealthy, setApiHealthy] = useState<boolean>(true);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+
+  const { toast } = useToast();
 
   // Initial load
-  const loadInitialData = async () => {
+  const loadInitialData = useCallback(async () => {
     try {
       const [projList, dashSummary, findingsList, analysesList, benchList] = await Promise.all([
         api.getProjects(),
@@ -66,23 +72,26 @@ export const App: React.FC = () => {
       setFindings(findingsList);
       setAnalyses(analysesList);
       setBenchmarks(benchList);
+      setApiHealthy(true);
 
       if (projList.length > 0 && !selectedProject) {
         setSelectedProject(projList[0]);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to load initial data:", err);
+      setApiHealthy(false);
+      toast.error("API Connection Error", "Unable to connect to AuthLineage local engine.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedProject, toast]);
 
   useEffect(() => {
     loadInitialData();
-  }, []);
+  }, [loadInitialData]);
 
   // When selected project changes, load its releases and routes
-  const loadProjectAssets = async (projId: string) => {
+  const loadProjectAssets = useCallback(async (projId: string) => {
     try {
       const [relList, routeList] = await Promise.all([
         api.getReleases(projId),
@@ -98,28 +107,42 @@ export const App: React.FC = () => {
     } catch (err) {
       console.error("Failed to load project assets:", err);
     }
-  };
+  }, [routeReleaseId, routeMethod, routeSearch]);
 
   useEffect(() => {
     if (selectedProject) {
       loadProjectAssets(selectedProject.id);
     }
-  }, [selectedProject, routeSearch, routeMethod, routeReleaseId]);
+  }, [selectedProject, loadProjectAssets]);
 
   const handleRefresh = async () => {
     await loadInitialData();
     if (selectedProject) {
       await loadProjectAssets(selectedProject.id);
     }
+    toast.success("Data Refreshed", "Latest application models synchronized.");
   };
 
+  // Global Ctrl + K listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-950 overflow-hidden font-sans">
+    <div className="flex h-screen bg-brand-bg text-brand-text overflow-hidden font-sans">
       {/* Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
         onSelectTab={(tab) => setCurrentTab(tab)}
         findingsCount={findings.length}
+        apiHealthy={apiHealthy}
       />
 
       {/* Main Content Area */}
@@ -132,11 +155,12 @@ export const App: React.FC = () => {
             setRouteReleaseId("");
           }}
           onRunAnalysisClick={() => setCurrentTab("analysis")}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           currentTabName={currentTab}
         />
 
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">
-          <div className="max-w-7xl mx-auto pb-12">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="max-w-7xl mx-auto pb-12 animate-fade-in">
             {currentTab === "dashboard" && (
               <DashboardPage
                 summary={summary}
@@ -218,15 +242,28 @@ export const App: React.FC = () => {
             {currentTab === "experiments" && <ExperimentsPage />}
             {currentTab === "integrations" && <IntegrationsPage />}
             {currentTab === "evidence" && <EvidenceExplorerPage findings={findings} />}
-
             {currentTab === "reports" && <ReportsPage selectedProject={selectedProject} />}
-
             {currentTab === "settings" && <SettingsPage />}
           </div>
         </main>
       </div>
+
+      {/* Global Command Palette */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onNavigate={(tab) => setCurrentTab(tab)}
+      />
     </div>
   );
 };
-export default App;
 
+export const App: React.FC = () => {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
+  );
+};
+
+export default App;

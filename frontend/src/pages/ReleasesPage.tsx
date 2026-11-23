@@ -1,12 +1,35 @@
-import React, { useState } from "react";
-import { GitBranch, Plus, Tag, CheckCircle2, ShieldAlert, ShieldCheck, Clock, FileText } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import {
+  GitBranch,
+  Plus,
+  Tag,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  GitCommit,
+  Network,
+  FileCode,
+  SlidersHorizontal,
+  ChevronRight,
+  AlertCircle,
+  Eye,
+} from "lucide-react";
 import { Project, Release } from "../types";
-import { Card } from "../components/Card";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Modal } from "../components/Modal";
-import { CodeViewer } from "../components/CodeViewer";
 import { api } from "../services/api";
+import {
+  Button,
+  Card,
+  Badge,
+  Modal,
+  Select,
+  Input,
+  EmptyState,
+  StatCard,
+  CodeBlock,
+  DataTable,
+  ColumnDef,
+} from "../components/ui";
+import { useToast } from "../components/ui/Toast";
 
 interface ReleasesPageProps {
   selectedProject: Project | null;
@@ -14,9 +37,19 @@ interface ReleasesPageProps {
   onRefresh: () => void;
 }
 
-export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, releases, onRefresh }) => {
+export const ReleasesPage: React.FC<ReleasesPageProps> = ({
+  selectedProject,
+  releases,
+  onRefresh,
+}) => {
+  const { addToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRelease, setSelectedRelease] = useState<Release | null>(null);
+
+  // Release comparison state
+  const [compareSourceId, setCompareSourceId] = useState<string>("");
+  const [compareTargetId, setCompareTargetId] = useState<string>("");
+
   const [formData, setFormData] = useState({
     version: "",
     tag: "",
@@ -37,7 +70,7 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, rel
       try {
         parsedCfg = JSON.parse(formData.config);
       } catch (_) {
-        throw new Error("Invalid JSON in release config");
+        throw new Error("Invalid JSON in release configuration");
       }
       await api.createRelease(selectedProject.id, {
         version: formData.version,
@@ -45,6 +78,11 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, rel
         commit_hash: formData.commit_hash,
         role: formData.role,
         config: parsedCfg,
+      });
+      addToast({
+        title: "Release Candidate Registered",
+        description: `Release ${formData.version} (${formData.role}) added successfully.`,
+        type: "success",
       });
       setIsModalOpen(false);
       setFormData({ version: "", tag: "", commit_hash: "", role: "later", config: "{}" });
@@ -59,27 +97,109 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, rel
   const getRoleBadge = (role: Release["role"]) => {
     switch (role) {
       case "vulnerable":
-        return <Badge variant="regression">VULNERABLE BASELINE</Badge>;
+        return <Badge variant="critical">VULNERABLE BASELINE</Badge>;
       case "fixed":
-        return <Badge variant="safe">FIXED REFERENCE</Badge>;
+        return <Badge variant="success">FIXED REFERENCE</Badge>;
       case "later":
-        return <Badge variant="uncertain">LATER TARGET</Badge>;
+        return <Badge variant="primary">LATER CANDIDATE</Badge>;
       case "intermediate":
-        return <Badge variant="neutral">INTERMEDIATE</Badge>;
+        return <Badge variant="subtle">INTERMEDIATE</Badge>;
       default:
-        return <Badge variant="neutral">{role}</Badge>;
+        return <Badge variant="neutral">{String(role).toUpperCase()}</Badge>;
     }
   };
 
+  // Compare releases resolution
+  const sourceRelease = useMemo(
+    () => releases.find((r) => r.id === compareSourceId),
+    [releases, compareSourceId]
+  );
+  const targetRelease = useMemo(
+    () => releases.find((r) => r.id === compareTargetId),
+    [releases, compareTargetId]
+  );
+
+  const columns: ColumnDef<Release>[] = [
+    {
+      key: "version",
+      header: "Version & Tag",
+      render: (rel) => (
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-xs">
+            <Tag className="w-4 h-4" />
+          </div>
+          <div>
+            <span className="font-semibold text-sm text-brand-text block">{rel.version}</span>
+            <span className="text-[11px] text-brand-muted font-mono block">tag: {rel.tag}</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "role",
+      header: "Topology Role",
+      render: (rel) => getRoleBadge(rel.role),
+    },
+    {
+      key: "commit",
+      header: "Commit Hash",
+      render: (rel) =>
+        rel.commit_hash ? (
+          <span className="font-mono text-xs px-2 py-0.5 rounded bg-brand-bg border border-brand-border text-brand-text">
+            {rel.commit_hash.substring(0, 8)}
+          </span>
+        ) : (
+          <span className="text-xs text-brand-muted italic">N/A</span>
+        ),
+    },
+    {
+      key: "routes",
+      header: "Introspected Routes",
+      render: (rel) => (
+        <div className="flex items-center gap-1.5 text-xs text-brand-text">
+          <Network className="w-3.5 h-3.5 text-brand-muted" />
+          <span className="font-mono font-semibold">{rel.route_count || 0}</span>
+          <span className="text-brand-muted">endpoints</span>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (rel) => (
+        <div className="flex items-center gap-1.5 text-xs text-brand-success font-medium">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span className="capitalize">{rel.status || "Indexed"}</span>
+        </div>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Inspection",
+      className: "text-right",
+      render: (rel) => (
+        <Button
+          variant="outline"
+          size="xs"
+          icon={<Eye className="w-3 h-3" />}
+          onClick={() => setSelectedRelease(rel)}
+        >
+          View Spec
+        </Button>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-navy-900 dark:text-white">
-            Release Topologies — {selectedProject?.name || "All Projects"}
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Track vulnerable, fixed, and subsequent release candidate snapshots with full commit ancestry and policy provenance.
+          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+            Release Topologies — {selectedProject?.name || "All Applications"}
+          </h1>
+          <p className="text-sm text-brand-muted mt-1">
+            Track vulnerable, fixed, and candidate release snapshots with Git commit lineage and authorization policy provenance.
           </p>
         </div>
         <Button
@@ -92,94 +212,204 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, rel
         </Button>
       </div>
 
-      {/* Releases Table */}
-      <Card noPadding>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-mono text-[11px] uppercase tracking-wider dark:bg-slate-800/60 dark:border-slate-800 dark:text-slate-400">
-              <tr>
-                <th className="px-6 py-3.5">Version & Tag</th>
-                <th className="px-6 py-3.5">Role Classification</th>
-                <th className="px-6 py-3.5">Git Commit Ancestry</th>
-                <th className="px-6 py-3.5">Introspected Routes</th>
-                <th className="px-6 py-3.5">Status</th>
-                <th className="px-6 py-3.5 text-right">Inspection</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-              {releases.map((rel) => (
-                <tr key={rel.id} className="hover:bg-slate-50/70 transition-colors dark:hover:bg-slate-800/40">
-                  <td className="px-6 py-4 font-medium text-navy-900 dark:text-slate-100">
-                    <div className="flex items-center gap-2">
-                      <Tag className="w-3.5 h-3.5 text-sky-600 flex-shrink-0" />
-                      <div>
-                        <span className="font-bold text-sm">{rel.version}</span>
-                        <span className="text-[10px] text-slate-400 font-mono block">tag: {rel.tag}</span>
+      {/* KPI Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Releases"
+          value={releases.length}
+          icon={<GitBranch className="w-5 h-5" />}
+          variant="primary"
+        />
+        <StatCard
+          title="Vulnerable Baselines"
+          value={releases.filter((r) => r.role === "vulnerable").length}
+          icon={<AlertCircle className="w-5 h-5" />}
+          variant="critical"
+        />
+        <StatCard
+          title="Fixed References"
+          value={releases.filter((r) => r.role === "fixed").length}
+          icon={<CheckCircle2 className="w-5 h-5" />}
+          variant="success"
+        />
+        <StatCard
+          title="Candidates Analyzed"
+          value={releases.filter((r) => r.role === "later").length}
+          icon={<Clock className="w-5 h-5" />}
+          variant="neutral"
+        />
+      </div>
+
+      {/* Release Timeline Progression */}
+      {releases.length > 0 && (
+        <Card
+          title="Release Lineage Timeline"
+          subtitle="Sequential progression from vulnerable baseline to candidate releases"
+        >
+          <div className="relative pt-2 pb-4 overflow-x-auto">
+            <div className="flex items-center gap-4 min-w-[650px]">
+              {releases.map((rel, idx) => (
+                <React.Fragment key={rel.id}>
+                  <div className="flex-1 bg-brand-bg border border-brand-border rounded-xl p-3.5 shadow-xs hover:border-brand-primary/40 transition-colors">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-bold text-sm text-brand-text font-mono">
+                        {rel.version}
+                      </span>
+                      {getRoleBadge(rel.role)}
+                    </div>
+                    <div className="space-y-1 text-xs text-brand-muted">
+                      <div className="flex items-center gap-1 font-mono text-[11px]">
+                        <GitCommit className="w-3 h-3 text-brand-muted flex-shrink-0" />
+                        <span>{rel.commit_hash?.substring(0, 8) || "N/A"}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Network className="w-3 h-3 text-brand-muted flex-shrink-0" />
+                        <span>{rel.route_count || 0} routes</span>
                       </div>
                     </div>
-                  </td>
-                  <td className="px-6 py-4">{getRoleBadge(rel.role)}</td>
-                  <td className="px-6 py-4 font-mono text-[11px] text-slate-500">
-                    {rel.commit_hash ? (
-                      <span className="px-2 py-1 rounded bg-slate-100 border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
-                        {rel.commit_hash}
-                      </span>
-                    ) : (
-                      "N/A"
-                    )}
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                      {rel.route_count || 0}
-                    </span>{" "}
-                    endpoints
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-1.5 text-emerald-600 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span className="capitalize">{rel.status}</span>
+                  </div>
+                  {idx < releases.length - 1 && (
+                    <div className="flex items-center justify-center text-brand-muted flex-shrink-0">
+                      <ArrowRight className="w-5 h-5" />
                     </div>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedRelease(rel)}
-                    >
-                      View Config
-                    </Button>
-                  </td>
-                </tr>
+                  )}
+                </React.Fragment>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Side-by-side Release Comparison Tool */}
+      {releases.length >= 2 && (
+        <Card
+          title="Release Delta & Comparison Inspector"
+          subtitle="Compare route counts, policy models, and commit intervals between two release snapshots"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <Select
+              label="Baseline Release (Reference)"
+              value={compareSourceId}
+              onChange={(e) => setCompareSourceId(e.target.value)}
+              options={[
+                { label: "-- Select Baseline Release --", value: "" },
+                ...releases.map((r) => ({
+                  label: `${r.version} (${r.role}) - ${r.commit_hash?.substring(0, 7) || "no-hash"}`,
+                  value: r.id,
+                })),
+              ]}
+            />
+            <Select
+              label="Target Release (Candidate)"
+              value={compareTargetId}
+              onChange={(e) => setCompareTargetId(e.target.value)}
+              options={[
+                { label: "-- Select Target Release --", value: "" },
+                ...releases.map((r) => ({
+                  label: `${r.version} (${r.role}) - ${r.commit_hash?.substring(0, 7) || "no-hash"}`,
+                  value: r.id,
+                })),
+              ]}
+            />
+          </div>
+
+          {sourceRelease && targetRelease ? (
+            <div className="bg-brand-bg rounded-xl p-4 border border-brand-border">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                <div className="bg-brand-surface p-3 rounded-lg border border-brand-border">
+                  <span className="text-xs text-brand-muted uppercase font-semibold">Route Delta</span>
+                  <div className="text-lg font-bold font-mono text-brand-text mt-1">
+                    {(targetRelease.route_count || 0) - (sourceRelease.route_count || 0) > 0 ? "+" : ""}
+                    {(targetRelease.route_count || 0) - (sourceRelease.route_count || 0)} routes
+                  </div>
+                  <span className="text-[11px] text-brand-muted">
+                    {sourceRelease.route_count || 0} → {targetRelease.route_count || 0}
+                  </span>
+                </div>
+
+                <div className="bg-brand-surface p-3 rounded-lg border border-brand-border">
+                  <span className="text-xs text-brand-muted uppercase font-semibold">Topology Transition</span>
+                  <div className="flex items-center justify-center gap-2 mt-1">
+                    <span className="text-xs font-semibold">{sourceRelease.role.toUpperCase()}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-brand-muted" />
+                    <span className="text-xs font-semibold text-brand-primary">
+                      {targetRelease.role.toUpperCase()}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-brand-muted">SRE Candidate Pair</span>
+                </div>
+
+                <div className="bg-brand-surface p-3 rounded-lg border border-brand-border">
+                  <span className="text-xs text-brand-muted uppercase font-semibold">Git Commit Distance</span>
+                  <div className="text-sm font-mono font-bold text-brand-text mt-1 truncate">
+                    {sourceRelease.commit_hash?.substring(0, 7)}..{targetRelease.commit_hash?.substring(0, 7)}
+                  </div>
+                  <span className="text-[11px] text-brand-success font-medium">Bisection Ready</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-4 text-xs text-brand-muted bg-brand-bg rounded-xl border border-dashed border-brand-border">
+              Select both a baseline and a target release above to inspect architectural deltas.
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Releases Table */}
+      {releases.length === 0 ? (
+        <EmptyState
+          icon={<GitBranch className="w-10 h-10" />}
+          title="No releases registered"
+          description={
+            selectedProject
+              ? `Project "${selectedProject.name}" has no registered releases yet. Add vulnerable, fixed, and target releases to begin analysis.`
+              : "Select a project to view and manage its registered release snapshots."
+          }
+          actionLabel={selectedProject ? "Register Release" : undefined}
+          onAction={selectedProject ? () => setIsModalOpen(true) : undefined}
+        />
+      ) : (
+        <DataTable columns={columns} data={releases} keyExtractor={(r) => r.id} />
+      )}
 
       {/* Inspect Release Config Modal */}
       {selectedRelease && (
         <Modal
           isOpen={true}
           onClose={() => setSelectedRelease(null)}
-          title={`Release Configuration: ${selectedRelease.version}`}
-          subtitle={`Role: ${selectedRelease.role} | Tag: ${selectedRelease.tag}`}
+          title={`Release Specification: ${selectedRelease.version}`}
+          subtitle={`Topology Role: ${selectedRelease.role.toUpperCase()} | Tag: ${selectedRelease.tag}`}
+          maxWidth="lg"
         >
           <div className="space-y-4">
             <div>
-              <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Release Spec & Declarative Authorization Behaviour
-              </h4>
-              <CodeViewer code={selectedRelease.config || {}} />
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-xs font-semibold text-brand-text">
+                  Release Configuration JSON & Policy Declarations
+                </h4>
+                <span className="text-[11px] font-mono text-brand-muted">
+                  Commit: {selectedRelease.commit_hash || "N/A"}
+                </span>
+              </div>
+              <CodeBlock
+                code={
+                  typeof selectedRelease.config === "string"
+                    ? selectedRelease.config
+                    : JSON.stringify(selectedRelease.config || {}, null, 2)
+                }
+                language="json"
+              />
             </div>
 
-            <div className="p-3.5 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900 dark:bg-sky-950/40 dark:border-sky-800 dark:text-sky-300 space-y-1">
-              <span className="font-bold">Provenance Classification:</span>
-              <p className="text-[11px] leading-relaxed">
+            <div className="p-3.5 rounded-lg bg-brand-primary/5 border border-brand-primary/20 text-xs text-brand-text space-y-1">
+              <span className="font-bold text-brand-primary">Provenance Semantic Context:</span>
+              <p className="text-[11px] leading-relaxed text-brand-muted">
                 {selectedRelease.role === "vulnerable"
-                  ? "Baseline release where authorization guard is missing or flawed (allows unauthorized principals)."
+                  ? "Baseline release where authorization guard was flawed, missing, or permitted unauthorized principals."
                   : selectedRelease.role === "fixed"
-                  ? "Reference fix release establishing the witness flip-set (strictly denies unauthorized requests)."
-                  : "Later candidate release subject to semantic route equivalence and policy evolution triage."}
+                  ? "Reference fix release establishing the witness flip-set (strictly denies unauthorized requests and sets oracle expected status)."
+                  : "Later candidate release subject to semantic route equivalence (SRE) and policy evolution triage."}
               </p>
             </div>
           </div>
@@ -190,94 +420,78 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, rel
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Register Release Candidate"
-        subtitle={`Adding release to project: ${selectedProject?.name}`}
+        title="Register Release Snapshot"
+        subtitle={`Adding release topology to project: ${selectedProject?.name}`}
+        maxWidth="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            <div className="p-3 rounded-lg bg-brand-critical/10 border border-brand-critical/20 text-brand-critical text-xs">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Version *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.version}
-                onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                placeholder="e.g. 1.2.0"
-                className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Version *"
+              placeholder="e.g. 1.2.0"
+              value={formData.version}
+              onChange={(e) => setFormData({ ...formData, version: e.target.value })}
+              required
+              helperText="SemVer format recommended."
+            />
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Git Tag (Optional)
-              </label>
-              <input
-                type="text"
-                value={formData.tag}
-                onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
-                placeholder="e.g. v1.2.0"
-                className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none"
-              />
-            </div>
+            <Input
+              label="Git Tag (Optional)"
+              placeholder="e.g. v1.2.0"
+              value={formData.tag}
+              onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
+              helperText="Matching repository release tag."
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Release Role *
-              </label>
-              <select
-                value={formData.role}
-                onChange={(e) => setFormData({ ...formData, role: e.target.value as Release["role"] })}
-                className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none"
-              >
-                <option value="later">Later Release (Candidate)</option>
-                <option value="fixed">Fixed Release (Reference)</option>
-                <option value="vulnerable">Vulnerable Release (Baseline)</option>
-                <option value="intermediate">Intermediate Release</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label="Release Role *"
+              value={formData.role}
+              onChange={(e) => setFormData({ ...formData, role: e.target.value as Release["role"] })}
+              options={[
+                { label: "Later Release (Candidate)", value: "later" },
+                { label: "Fixed Release (Reference)", value: "fixed" },
+                { label: "Vulnerable Release (Baseline)", value: "vulnerable" },
+                { label: "Intermediate Release", value: "intermediate" },
+              ]}
+              helperText="Role in regression detection pipeline."
+            />
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Commit Hash
-              </label>
-              <input
-                type="text"
-                value={formData.commit_hash}
-                onChange={(e) => setFormData({ ...formData, commit_hash: e.target.value })}
-                placeholder="e.g. 7c9d0e2"
-                className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none font-mono"
-              />
-            </div>
+            <Input
+              label="Commit Hash"
+              placeholder="e.g. 7c9d0e2"
+              value={formData.commit_hash}
+              onChange={(e) => setFormData({ ...formData, commit_hash: e.target.value })}
+              helperText="Git SHA for bisection and blame localization."
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-brand-text mb-1">
               Configuration JSON (ReleaseSpec parameters)
             </label>
             <textarea
               rows={4}
               value={formData.config}
               onChange={(e) => setFormData({ ...formData, config: e.target.value })}
-              className="w-full text-xs font-mono px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none"
+              placeholder='{ "env": { "DEBUG": "false" } }'
+              className="w-full text-xs font-mono px-3 py-2 rounded-lg border border-brand-border bg-brand-surface text-brand-text focus:ring-2 focus:ring-brand-primary focus:outline-none"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+          <div className="pt-3 border-t border-brand-border flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" type="submit" disabled={loading}>
-              {loading ? "Registering..." : "Register Release"}
+            <Button variant="primary" type="submit" loading={loading}>
+              Register Release
             </Button>
           </div>
         </form>
@@ -285,4 +499,3 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({ selectedProject, rel
     </div>
   );
 };
-

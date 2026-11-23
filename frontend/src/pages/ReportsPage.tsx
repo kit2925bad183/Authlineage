@@ -1,15 +1,37 @@
 import React, { useState } from "react";
-import { FileText, Download, CheckCircle2, RotateCw, FileCode2, Sheet, FileOutput } from "lucide-react";
+import {
+  FileText,
+  Download,
+  CheckCircle2,
+  RotateCw,
+  FileCode2,
+  Sheet,
+  FileOutput,
+  Copy,
+  Printer,
+  Sparkles,
+} from "lucide-react";
 import { Project } from "../types";
-import { Card } from "../components/Card";
-import { Button } from "../components/Button";
 import { api } from "../services/api";
+import {
+  Button,
+  Card,
+  Badge,
+  Select,
+  StatCard,
+  Alert,
+  EmptyState,
+  CodeBlock,
+  CopyButton,
+} from "../components/ui";
+import { useToast } from "../components/ui/Toast";
 
 interface ReportsPageProps {
   selectedProject: Project | null;
 }
 
 export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => {
+  const { addToast } = useToast();
   const [reportType, setReportType] = useState<string>("project");
   const [format, setFormat] = useState<string>("markdown");
   const [loading, setLoading] = useState<boolean>(false);
@@ -29,8 +51,17 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
       } else {
         setGeneratedContent(JSON.stringify(res, null, 2));
       }
+      addToast({
+        title: "Report Generated Successfully",
+        description: `Compiled ${reportType} report in ${format.toUpperCase()} format.`,
+        type: "success",
+      });
     } catch (err: any) {
-      alert(err.message || "Failed to generate report.");
+      addToast({
+        title: "Report Generation Failed",
+        description: err.message || "Failed to generate report.",
+        type: "critical",
+      });
     } finally {
       setLoading(false);
     }
@@ -48,82 +79,74 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
     a.download = `authlineage_${reportType}_report.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
+    addToast({
+      title: "File Downloaded",
+      description: `Saved authlineage_${reportType}_report.${ext}`,
+      type: "info",
+    });
   };
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-navy-900 dark:text-white">Audit Report Generator</h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+          Audit Report Generator
+        </h1>
+        <p className="text-sm text-brand-muted mt-1">
           Generate comprehensive security compliance, regression verification, and research evaluation reports in multiple formats.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Configuration */}
-        <Card title="Report Options" subtitle="Configure scope and export format">
+        {/* Left: Configuration Form */}
+        <Card title="Report Options" subtitle="Configure scope, target project & format">
           <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Report Type
-              </label>
-              <select
-                value={reportType}
-                onChange={(e) => setReportType(e.target.value)}
-                className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-navy-600 focus:outline-none cursor-pointer"
-              >
-                <option value="project">Project Security Audit Report</option>
-                <option value="benchmark">Controlled Benchmark Evaluation Report</option>
-              </select>
-            </div>
+            <Select
+              label="Report Type"
+              value={reportType}
+              onChange={(e) => setReportType(e.target.value)}
+              options={[
+                { label: "Project Security Audit Report", value: "project" },
+                { label: "Controlled Benchmark Evaluation Report", value: "benchmark" },
+                { label: "Regulatory Compliance & BAC Summary", value: "compliance" },
+              ]}
+              helperText="Determines data sources, evidence tables, and executive summary."
+            />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Target Project
+              <label className="block text-xs font-semibold text-brand-text mb-1">
+                Target Application Project
               </label>
-              <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono dark:bg-slate-800 dark:border-slate-700">
-                {selectedProject?.name || "All Projects"}
+              <div className="p-2.5 rounded-lg bg-brand-bg border border-brand-border text-xs font-mono text-brand-text">
+                {selectedProject ? `${selectedProject.name} (${selectedProject.framework.toUpperCase()})` : "All Projects"}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-brand-text mb-1.5">
                 Export Format
               </label>
               <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFormat("markdown")}
-                  className={`p-2 rounded-lg border text-xs font-medium text-center transition-all cursor-pointer ${
-                    format === "markdown"
-                      ? "bg-navy-900 text-white border-navy-900"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                  }`}
-                >
-                  Markdown
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormat("json")}
-                  className={`p-2 rounded-lg border text-xs font-medium text-center transition-all cursor-pointer ${
-                    format === "json"
-                      ? "bg-navy-900 text-white border-navy-900"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                  }`}
-                >
-                  JSON
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormat("csv")}
-                  className={`p-2 rounded-lg border text-xs font-medium text-center transition-all cursor-pointer ${
-                    format === "csv"
-                      ? "bg-navy-900 text-white border-navy-900"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                  }`}
-                >
-                  CSV
-                </button>
+                {[
+                  { id: "markdown", label: "Markdown", icon: <FileText className="w-3.5 h-3.5" /> },
+                  { id: "json", label: "JSON", icon: <FileCode2 className="w-3.5 h-3.5" /> },
+                  { id: "csv", label: "CSV", icon: <Sheet className="w-3.5 h-3.5" /> },
+                ].map((fmt) => (
+                  <button
+                    key={fmt.id}
+                    type="button"
+                    onClick={() => setFormat(fmt.id)}
+                    className={`p-2.5 rounded-lg border text-xs font-medium text-center transition-all flex flex-col items-center justify-center gap-1 ${
+                      format === fmt.id
+                        ? "bg-brand-primary text-white border-brand-primary shadow-xs font-semibold"
+                        : "bg-brand-surface text-brand-muted border-brand-border hover:text-brand-text hover:bg-brand-bg"
+                    }`}
+                  >
+                    {fmt.icon}
+                    <span>{fmt.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -131,10 +154,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
               variant="primary"
               className="w-full mt-2"
               onClick={handleGenerate}
-              disabled={loading}
-              icon={loading ? <RotateCw className="w-4 h-4 animate-spin" /> : <FileOutput className="w-4 h-4" />}
+              loading={loading}
+              icon={<FileOutput className="w-4 h-4" />}
             >
-              {loading ? "Generating Report..." : "Generate Report"}
+              {loading ? "Compiling Audit Report..." : "Generate Report"}
             </Button>
           </div>
         </Card>
@@ -142,26 +165,44 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
         {/* Right: Generated Report Viewer */}
         <div className="lg:col-span-2">
           <Card
-            title="Generated Audit Report"
-            subtitle={generatedContent ? `Format: ${format.toUpperCase()} | Ready for export` : "No report generated yet"}
+            title="Generated Audit Report Document"
+            subtitle={
+              generatedContent
+                ? `Format: ${format.toUpperCase()} | Ready for export & cryptographic signing`
+                : "No report generated yet"
+            }
             action={
               generatedContent && (
-                <Button variant="outline" size="sm" icon={<Download className="w-3.5 h-3.5" />} onClick={handleDownload}>
-                  Download File
-                </Button>
+                <div className="flex items-center gap-2">
+                  <CopyButton text={generatedContent} label="Copy Text" />
+                  <Button
+                    variant="primary"
+                    size="xs"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    onClick={handleDownload}
+                  >
+                    Download File
+                  </Button>
+                </div>
               )
             }
           >
             {generatedContent ? (
-              <div className="p-4 rounded-lg bg-slate-900 text-slate-100 font-mono text-xs overflow-auto max-h-[500px] border border-slate-800 leading-relaxed">
-                <pre>{generatedContent}</pre>
+              <div className="space-y-4">
+                <CodeBlock
+                  code={generatedContent}
+                  language={format === "json" ? "json" : format === "csv" ? "csv" : "markdown"}
+                  maxHeight="520px"
+                />
               </div>
             ) : (
-              <div className="py-20 text-center text-slate-500">
-                <FileText className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-                <p className="text-sm font-medium">Click "Generate Report" to compile data.</p>
-                <p className="text-xs text-slate-400 mt-1">Preserves provenance, timestamps, and safety assertions.</p>
-              </div>
+              <EmptyState
+                icon={<FileText className="w-12 h-12" />}
+                title="No report compiled yet"
+                description="Click 'Generate Report' on the left to synthesize findings, SRE matrices, and triage proofs into an audit-grade deliverable."
+                actionLabel="Compile Report"
+                onAction={handleGenerate}
+              />
             )}
           </Card>
         </div>
@@ -169,4 +210,3 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
     </div>
   );
 };
-
