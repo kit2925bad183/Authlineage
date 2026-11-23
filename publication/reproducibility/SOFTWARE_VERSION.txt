@@ -1,0 +1,22 @@
+# AUTHLINEAGE SOFTWARE VERSION DECLARATIONS
+Package: authlineage
+Version: 1.0.0
+Git-Commit: 605f390 / b5f57ee
+Branch: master
+Python-Version: 3.14.6
+Pytest-Version: 8.3.4
+Django-Version: 5.1.3
+Flask-Version: 3.1.3
+SQLite-Version: 3.45.1
+FastAPI-Version: 0.115.6
+Uvicorn-Version: 0.34.0
+Pydantic-Version: 2.13.5
+Pandas-Version: 3.0.5
+NumPy-Version: 2.5.3
+SciPy-Version: 1.18.1
+Statsmodels-Version: 0.15.0
+Matplotlib-Version: 3.11.2
+Node-Version: v20.18.0
+Vite-Version: 6.4.6
+Docker-CLI-Version: 29.8.1
+Release-Date: 2026-11-23

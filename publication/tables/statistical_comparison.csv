@@ -1,0 +1,6 @@
+Hypothesis,Comparison,Statistical Metric,P-value / Evidence,Status
+H1: Full vs Ablations,AL-full (F1=1.000) vs AL-no-SRE (0.667) & AL-no-triage (0.800),F1 Dominance,Strictly superior across all clusters,SUPPORTED
+H2: SRE Recall Gain,AL-full (Recall=1.000) vs AL-no-SRE (Recall=0.500),+50% absolute recall on moved/bulk routes,60/60 moved/bulk detected vs 0/60,SUPPORTED
+H3: Triage FPR Reduction,AL-full (FPR=0.0%) vs AL-no-triage (FPR=100.0%) on intended,FPR on 30 intended changes,0/30 false alarms vs 30/30 false alarms,SUPPORTED
+H4: Statistical Significance,AL-full vs Strongest Baseline (differential_replay_all_routes),"Paired cluster sign-flip permutation (B=100,000)",p = 9.9999e-6 (30/30 clusters favor AL-full),SUPPORTED
+H5: Determinism & Reproducibility,Multiple executions from master seed 20261121,SHA-256 state & triage fingerprint equality,Bitwise byte-identical outputs across runs,SUPPORTED

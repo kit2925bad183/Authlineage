@@ -1,0 +1,5 @@
+Application,Framework Version,Target Mode,Tests Executed,Passed,Blocked,Failed,Key Access Control Verified
+Flask Multi-Tenant,Flask 3.1.3,Live HTTP Loopback Socket (SandboxHttpTarget),5,5,0,0,"BOLA canary leak, cross-tenant deletion, bulk export scoping, admin RBAC"
+Django Multi-Tenant,Django 5.1.3,Live WSGI Loopback Dispatcher,4,4,0,0,"BOLA article read, article deletion with DB restore, staff audit RBAC"
+MLflow,MLflow 2.x (In-Process),In-process WSGI dispatch + Offline Docker Recipe,3,2,1,0,Authentic auth.ini HTTP Basic permissions (READ vs MANAGE); container test blocked
+Wagtail,Wagtail 6.x (In-Process),In-process WSGI dispatch + Offline Docker Recipe,2,2,1,0,"Page permissions, collection view restrictions; container test blocked"

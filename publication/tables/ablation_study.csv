@@ -1,0 +1,6 @@
+Configuration,SRE Active,Effect Oracle Active,Policy Triage Active,Precision,Recall,F1-Score,FPR (Intended),FPR (Overall),Mapping Accuracy
+AuthLineage Full (AL-full),True,True,True,1.0,1.0,1.0,0.0,0.0,1.0
+Ablation: No SRE (AL-no-SRE),False,True,True,1.0,0.5,0.6667,0.0,0.0,0.5
+Ablation: No Triage (AL-no-triage),True,True,False,0.6667,1.0,0.8,1.0,0.6667,1.0
+Baseline: Diff Replay (B2-diff),False,False,False,0.6667,1.0,0.8,1.0,0.6667,0.0
+Baseline: PoC Replay (B1-PoC),False,False,False,0.5,0.5,0.5,1.0,0.6667,0.5

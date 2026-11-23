@@ -1,0 +1,28 @@
+{
+  "benchmark_name": "AL-Bench-210",
+  "version": "1.0.0",
+  "master_seed": 20261121,
+  "n_clusters": 30,
+  "cases_per_cluster": 7,
+  "total_cases": 210,
+  "categories": [
+    "REG_direct",
+    "REG_moved",
+    "REG_bulk",
+    "REG_archived",
+    "INTENDED",
+    "UNCERTAIN",
+    "NOCHANGE"
+  ],
+  "evaluated_methods": [
+    "AL-full",
+    "AL-no-SRE",
+    "AL-no-triage",
+    "B1-PoC",
+    "B2-diff",
+    "B3-static",
+    "B5-effectkind"
+  ],
+  "per_case_sha256": "02aa83a1b5aef1f6a8f0457ec56a930d5941399be5e27931a84597ae5e4e8407",
+  "summary_sha256": "dd2b4f2a0e7b93fa011aa186c349fc88452076a8ac3d4086ea40c2ddf9cb96bd"
+}

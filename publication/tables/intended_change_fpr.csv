@@ -1,0 +1,15 @@
+method,fpr_on_intended,lower_is_better
+authlineage_full,0.0000,TRUE
+authlineage_no_sre,0.0000,TRUE
+authlineage_no_triage,1.0000,TRUE
+poc_replay,1.0000,TRUE
+differential_replay_all_routes,1.0000,TRUE
+static_path_similarity,1.0000,TRUE
+effect_kind_only_mapping,1.0000,TRUE
+AL-full,0.0000,TRUE
+AL-no-SRE,0.0000,TRUE
+AL-no-triage,1.0000,TRUE
+B1-PoC,1.0000,TRUE
+B2-diff,1.0000,TRUE
+B3-static,1.0000,TRUE
+B5-effectkind,1.0000,TRUE
