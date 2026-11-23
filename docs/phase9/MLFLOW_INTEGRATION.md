@@ -26,3 +26,4 @@ Both containerized recipes and in-process standalone fixtures were constructed:
    - `MLFLOW-03-DOCKER-CONTAINER-TEST`: Explicitly categorized as **`BLOCKED_BY_ENVIRONMENT`**.
 
 Summary: 2 Passed, 1 Blocked by Environment, 0 Failed.
+

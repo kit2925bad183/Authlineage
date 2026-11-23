@@ -8,7 +8,7 @@
     "fixed_status": 200,
     "fixed_effect": "ALLOWED_EFFECT",
     "status": "PASSED",
-    "evidence_id": "2ce006da5ed1985decff72f4d8e5219d318948784f6f2da09c1a864c2563b50c"
+    "evidence_id": "af8d8d7e295404f28293c1dcd5dc7bf42a0691d6f7453f1de5c7d89b6981f761"
   },
   {
     "test_id": "DJANGO-02-BOLA-CANARY-READ",
@@ -19,7 +19,7 @@
     "fixed_status": 403,
     "fixed_effect": "AUTHZ_DENY",
     "status": "PASSED",
-    "evidence_id": "5a8c0a521e6435f61834e7de5f39b0a6b83f5ef54b01c53234c9ba016b5f948d"
+    "evidence_id": "21666e89b8ed20278fb5be5d806ebc30fb7647a5a2052dde50e6666310e3fc87"
   },
   {
     "test_id": "DJANGO-03-CROSS-TENANT-DELETE",
@@ -30,7 +30,7 @@
     "fixed_status": 403,
     "fixed_effect": "AUTHZ_DENY",
     "status": "PASSED",
-    "evidence_id": "f81f80e8fa89ffaa1b7929c78953ca79e809f041d3f1829cdb8d7be5455ee630"
+    "evidence_id": "ce4c67637e0e02c082e94a526b84d25f804c650972ea597b204627dda4f8d8f5"
   },
   {
     "test_id": "DJANGO-04-STAFF-AUDIT-BYPASS",
@@ -41,7 +41,7 @@
     "fixed_status": 403,
     "fixed_effect": "AUTHZ_DENY",
     "status": "PASSED",
-    "evidence_id": "09a475ade803b4c99801ccaacb0af06b88a77861075b60cde241b6f0d7763b90"
+    "evidence_id": "43723aab57bb15036e85a73900bc806c9cd997e86e97f5a8dba817c2c4114f28"
   },
   {
     "test_id": "DJANGO-05-AUTHORIZED-OWNER-READ",
@@ -52,6 +52,6 @@
     "fixed_status": 200,
     "fixed_effect": "ALLOWED_EFFECT",
     "status": "PASSED",
-    "evidence_id": "a0898cbd3abee2949a3cd22ff04a3ccba55353f677e63950dabbdd7e37876cd1"
+    "evidence_id": "aa7cf9c7187e6aa1a057aa769754b719119d6b433e96b0f8b2ebe8c4c25987dc"
   }
 ]

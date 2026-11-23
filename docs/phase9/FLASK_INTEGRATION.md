@@ -40,3 +40,4 @@ FLASK-06-AUTHORIZED-OWNER   /api/v1/documents/doc-a1       alice         ALLOWED
 ========================================================================================
 Results: 6/6 Passed (100% Pass Rate). All observations hashed and stored in ContentAddressedStore.
 ```
+

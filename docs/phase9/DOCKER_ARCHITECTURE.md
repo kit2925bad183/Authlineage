@@ -65,3 +65,4 @@ On environments where the Docker daemon is not active (such as the current Windo
 - Docker-dependent test cases are explicitly marked `BLOCKED_BY_ENVIRONMENT`.
 - Success is never simulated or fabricated.
 - In-process live socket WSGI servers provide real HTTP execution against authentic framework runtimes.
+

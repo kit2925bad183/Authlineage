@@ -50,3 +50,4 @@ The complete end-to-end integration workflow (`scripts/run_integrations.py`) con
 | **MLflow Suite** | MLflow Tracking Server | Flask / MLflow | 3 | 2 | 1 | 0 | **`PARTIALLY_SUPPORTED`** |
 | **Wagtail Suite** | Wagtail CMS | Django / Wagtail | 3 | 2 | 1 | 0 | **`PARTIALLY_SUPPORTED`** |
 | **Combined** | **All 4 Applications** | — | **17** | **15** | **2** | **0** | **Operational** |
+

@@ -39,3 +39,4 @@ To guarantee that destructive or mutative authorization probes do not contaminat
 2. **Deterministic Hashing**: SHA-256 digests are computed across all 64KB blocks of the SQLite database file.
 3. **Table Row Counts**: In addition to file-level hashing, SQL table row counts are queried from `sqlite_master` to ensure logical data structure alignment.
 4. **Fail-Closed Lockdown**: If a restoration fails or produces a hash mismatch, `self.is_unsafe = True` is permanently latched, raising `StateRestorationError` on any subsequent probe attempt to prevent invalid experimental claims.
+
