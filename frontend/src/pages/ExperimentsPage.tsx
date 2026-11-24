@@ -16,6 +16,7 @@ import {
   Layers,
   ShieldCheck,
   Table as TableIcon,
+  Sparkles,
 } from "lucide-react";
 import {
   BarChart,
@@ -37,6 +38,7 @@ import {
   Select,
 } from "../components/ui";
 import { api } from "../services/api";
+import { Icon3D } from "../components/icons3d/Icon3D";
 
 export const ExperimentsPage: React.FC = () => {
   const [data, setData] = useState<any>(null);
@@ -140,33 +142,48 @@ export const ExperimentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Research Evaluation & Benchmark Lab
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Empirical validation of Semantic Route Equivalence (SRE) and Policy Evolution Triage across 210 controlled benchmark cases.
-          </p>
-        </div>
+      {/* Header with 3D Iconography & Badges */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-secondary/10 via-brand-primary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="success">SEED: {summary.seed || 20261121}</Badge>
-          <Badge variant="primary">N={summary.n_cases || 210} CASES</Badge>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={loadData}
-            icon={<RotateCw className="w-3.5 h-3.5" />}
-          >
-            Reload
-          </Button>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-purple to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="analysis" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Research Evaluation & Benchmark Lab
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-purple text-brand-secondary border border-brand-secondary/20">
+                  Phases 8 & 10
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Empirical validation of Semantic Route Equivalence (SRE) and Policy Evolution Triage across 210 controlled benchmark cases.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <Badge variant="success">SEED: {summary.seed || 20261121}</Badge>
+            <Badge variant="primary">N={summary.n_cases || 210} CASES</Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadData}
+              icon={<RotateCw className="w-3.5 h-3.5" />}
+              className="shadow-soft-sm"
+            >
+              Reload
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex border-b border-brand-border gap-4 text-xs font-medium">
+      <div className="flex border-b border-brand-border gap-6 text-xs font-semibold">
         {[
           { id: "overview", label: "Executive Overview" },
           { id: "comparison", label: "7-Method Comparison Table" },
@@ -176,7 +193,7 @@ export const ExperimentsPage: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => handleTabChange(tab.id as any)}
-            className={`pb-2.5 transition-colors border-b-2 ${
+            className={`pb-3 transition-all border-b-2 cursor-pointer ${
               activeTab === tab.id
                 ? "border-brand-primary text-brand-primary font-bold"
                 : "border-transparent text-brand-muted hover:text-brand-text"
@@ -188,21 +205,29 @@ export const ExperimentsPage: React.FC = () => {
       </div>
 
       {/* Experimental Integrity Alert */}
-      <Alert
-        variant="info"
-        title="Controlled Multi-Tenant Benchmark (Ground Truth by Construction)"
-        description="All results derive from executed test targets under uniform probe budgets (max 50 probes). No baseline receives ground-truth labels. These metrics validate algorithmic correctness on controlled structures and do not measure empirical vulnerability prevalence in arbitrary repositories."
-      />
+      <div className="bg-brand-soft-blue/60 border border-brand-primary/20 rounded-2xl p-4 flex items-start gap-3 shadow-soft-sm">
+        <div className="p-1 rounded-lg bg-white shadow-xs text-brand-primary mt-0.5">
+          <Info className="w-4 h-4" />
+        </div>
+        <div>
+          <h2 className="text-xs font-bold text-brand-text">
+            Controlled Multi-Tenant Benchmark (Ground Truth by Construction)
+          </h2>
+          <p className="text-xs text-brand-muted mt-0.5 leading-relaxed">
+            All results derive from executed test targets under uniform probe budgets (max 50 probes). No baseline receives ground-truth labels. These metrics validate algorithmic correctness on controlled structures and do not measure empirical vulnerability prevalence in arbitrary repositories.
+          </p>
+        </div>
+      </div>
 
       {/* TAB 1: EXECUTIVE OVERVIEW */}
       {activeTab === "overview" && (
         <div className="space-y-6">
           {/* Headline Statistical Card */}
-          <div className="p-6 rounded-2xl bg-brand-text text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6 border border-brand-border">
-            <div className="space-y-1.5">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-text via-[#1E2E4A] to-brand-text text-white shadow-3d flex flex-col md:flex-row md:items-center justify-between gap-6 border border-brand-border/20">
+            <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs font-mono text-brand-primary">
                 <CheckCircle2 className="w-4 h-4 text-brand-success" />
-                <span className="text-white/90 font-semibold">PRIMARY HYPOTHESIS VALIDATION (Cluster Sign-Flip Test)</span>
+                <span className="text-white/90 font-bold uppercase tracking-wider text-[11px]">PRIMARY HYPOTHESIS VALIDATION (Cluster Sign-Flip Test)</span>
               </div>
               <h3 className="text-lg font-bold text-white">
                 Full Pipeline (AL-full) vs Strongest Baseline ({headline.strongest_baseline_selected || "differential_replay_all_routes"})
@@ -212,16 +237,16 @@ export const ExperimentsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-6 text-right font-mono">
+            <div className="flex items-center gap-6 text-right font-mono flex-shrink-0">
               <div className="border-r border-white/20 pr-6">
-                <span className="text-[10px] text-white/60 uppercase block">One-Sided p-value</span>
+                <span className="text-[10px] text-white/60 uppercase font-bold tracking-wider block">One-Sided p-value</span>
                 <span className="text-2xl font-black text-brand-success">
                   {headline.p_one_sided ? `p = ${headline.p_one_sided.toFixed(5)}` : "p < 0.0001"}
                 </span>
-                <span className="text-[10px] text-brand-success block">Statistically Significant</span>
+                <span className="text-[10px] text-brand-success block font-semibold">Statistically Significant</span>
               </div>
               <div>
-                <span className="text-[10px] text-white/60 uppercase block">Clusters / Nonzero</span>
+                <span className="text-[10px] text-white/60 uppercase font-bold tracking-wider block">Clusters / Nonzero</span>
                 <span className="text-2xl font-black text-white">
                   {headline.clusters || 30} / {headline.nonzero_discordant_clusters || 30}
                 </span>
@@ -230,141 +255,164 @@ export const ExperimentsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Key Metric Stat Cards */}
+          {/* Key Metric Stat Cards with 3D Icons */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <StatCard
-              title="AL-full Detection F1"
-              value="1.000"
-              variant="primary"
-              trend={{ direction: "up", label: "95% CI: [1.000, 1.000]" }}
-            />
-            <StatCard
-              title="SRE Recall Gain"
-              value="+50.0%"
-              variant="success"
-              trend={{ direction: "up", label: "1.000 vs 0.500 (AL-no-SRE)" }}
-            />
-            <StatCard
-              title="FPR on INTENDED"
-              value="0.0%"
-              variant="success"
-              trend={{ direction: "neutral", label: "Baselines: 100% false alarms" }}
-            />
-            <StatCard
-              title="Triage 4-Class Accuracy"
-              value="100.0%"
-              variant="primary"
-              trend={{ direction: "up", label: "Deterministic rules R1–R5" }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">AL-full Detection F1</div>
+                <div className="text-2xl font-black text-brand-primary mt-1">1.000</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">95% CI: [1.000, 1.000]</div>
+              </div>
+              <Icon3D name="sparkle" size={38} />
+            </div>
+
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">SRE Recall Gain</div>
+                <div className="text-2xl font-black text-brand-success mt-1">+50.0%</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">1.000 vs 0.500 (AL-no-SRE)</div>
+              </div>
+              <Icon3D name="routes" size={38} />
+            </div>
+
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">FPR on INTENDED</div>
+                <div className="text-2xl font-black text-brand-success mt-1">0.0%</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Baselines: 100% false alarms</div>
+              </div>
+              <Icon3D name="shield" size={38} />
+            </div>
+
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Triage 4-Class Accuracy</div>
+                <div className="text-2xl font-black text-brand-primary mt-1">100.0%</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Deterministic rules R1–R5</div>
+              </div>
+              <Icon3D name="triage" size={38} />
+            </div>
           </div>
 
           {/* Charts Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card title="Regression Detection Performance (F1, Precision, Recall)" subtitle="Higher is better (0-100%)">
+            <div className="card-soft-3d p-6">
+              <h2 className="text-base font-bold text-brand-text mb-1">Regression Detection Performance (F1, Precision, Recall)</h2>
+              <p className="text-xs text-brand-muted mb-4">Higher is better (0-100%)</p>
               <div className="h-72 w-full pt-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#69778D" }} interval={0} angle={-25} textAnchor="end" />
-                    <YAxis tick={{ fontSize: 10, fill: "#69778D" }} domain={[0, 100]} />
-                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#182338", borderColor: "#E5EAF2", color: "#fff" }} />
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#718096" }} interval={0} angle={-25} textAnchor="end" />
+                    <YAxis tick={{ fontSize: 10, fill: "#718096" }} domain={[0, 100]} />
+                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#17243B", borderRadius: "12px", border: "none", color: "#fff" }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="F1" fill="#315EF6" radius={[4, 4, 0, 0]} name="F1-Score (%)" />
-                    <Bar dataKey="Precision" fill="#159B72" radius={[4, 4, 0, 0]} name="Precision (%)" />
-                    <Bar dataKey="Recall" fill="#6557D9" radius={[4, 4, 0, 0]} name="Recall (%)" />
+                    <Bar dataKey="F1" fill="#315EF6" radius={[6, 6, 0, 0]} name="F1-Score (%)" />
+                    <Bar dataKey="Precision" fill="#20B49A" radius={[6, 6, 0, 0]} name="Precision (%)" />
+                    <Bar dataKey="Recall" fill="#6856D9" radius={[6, 6, 0, 0]} name="Recall (%)" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </Card>
+            </div>
 
-            <Card title="Safety on Legitimate Evolution (FPR on INTENDED)" subtitle="Lower is better (0% ideal vs 100% false alarms)">
+            <div className="card-soft-3d p-6">
+              <h2 className="text-base font-bold text-brand-text mb-1">Safety on Legitimate Evolution (FPR on INTENDED)</h2>
+              <p className="text-xs text-brand-muted mb-4">Lower is better (0% ideal vs 100% false alarms)</p>
               <div className="h-72 w-full pt-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#69778D" }} interval={0} angle={-25} textAnchor="end" />
-                    <YAxis tick={{ fontSize: 10, fill: "#69778D" }} domain={[0, 100]} />
-                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#182338", borderColor: "#E5EAF2", color: "#fff" }} />
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#718096" }} interval={0} angle={-25} textAnchor="end" />
+                    <YAxis tick={{ fontSize: 10, fill: "#718096" }} domain={[0, 100]} />
+                    <Tooltip contentStyle={{ fontSize: 11, backgroundColor: "#17243B", borderRadius: "12px", border: "none", color: "#fff" }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="FPR_Intended" fill="#DC4B55" radius={[4, 4, 0, 0]} name="False Alarms on Intended (%)" />
+                    <Bar dataKey="FPR_Intended" fill="#DC4B55" radius={[6, 6, 0, 0]} name="False Alarms on Intended (%)" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </Card>
+            </div>
           </div>
 
           {/* Export & Command Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card title="Export Research Artifacts" subtitle="Machine-readable experimental outputs">
+            <div className="card-soft-3d p-6">
+              <h2 className="text-base font-bold text-brand-text mb-1">Export Research Artifacts</h2>
+              <p className="text-xs text-brand-muted mb-3">Machine-readable experimental outputs</p>
               <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between p-3 rounded-lg bg-brand-bg border border-brand-border">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-brand-bg border border-brand-border">
                   <span className="font-mono text-brand-text font-semibold">metrics_by_method.csv</span>
                   <a
                     href="/api/v1/experiments/latest/metrics?format=csv"
                     download="metrics_by_method.csv"
-                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-semibold"
+                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-bold"
                   >
                     <Download className="w-3.5 h-3.5" /> CSV
                   </a>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-lg bg-brand-bg border border-brand-border">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-brand-bg border border-brand-border">
                   <span className="font-mono text-brand-text font-semibold">summary.json</span>
                   <a
                     href="/api/v1/experiments/latest"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-semibold"
+                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-bold"
                   >
                     <FileText className="w-3.5 h-3.5" /> JSON
                   </a>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-lg bg-brand-bg border border-brand-border">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-brand-bg border border-brand-border">
                   <span className="font-mono text-brand-text font-semibold">detection_performance.png</span>
                   <a
                     href="/api/v1/experiments/latest/figures/detection_performance.png"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-semibold"
+                    className="inline-flex items-center gap-1 text-brand-primary hover:text-brand-primary-dark font-bold"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Figure
                   </a>
                 </div>
               </div>
-            </Card>
+            </div>
 
-            <Card title="Deterministic Reproduction" subtitle="Execute from repository root">
+            <div className="card-soft-3d p-6">
+              <h2 className="text-base font-bold text-brand-text mb-1">Deterministic Reproduction</h2>
+              <p className="text-xs text-brand-muted mb-3">Execute from repository root</p>
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-lg bg-brand-text text-brand-bg font-mono text-[11px] flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-brand-text text-brand-bg font-mono text-[11px] flex items-center justify-between">
                   <code>python scripts/run_experiment.py 30</code>
                 </div>
-                <div className="p-3 rounded-lg bg-brand-text text-brand-bg font-mono text-[11px] flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-brand-text text-brand-bg font-mono text-[11px] flex items-center justify-between">
                   <code>python scripts/verify_reproducibility.py</code>
                 </div>
                 <p className="text-[11px] text-brand-muted pt-1">
                   Guarantees 100% byte-identical per_case.json outputs across independent machines and Python runtimes.
                 </p>
               </div>
-            </Card>
+            </div>
           </div>
         </div>
       )}
 
       {/* TAB 2: 7-METHOD COMPARISON TABLE */}
       {activeTab === "comparison" && (
-        <Card title="Full Benchmark Comparison Table" subtitle="Side-by-side performance across all 7 evaluated methods">
-          <div className="overflow-x-auto">
+        <div className="card-soft-3d p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-brand-text">Full Benchmark Comparison Table</h2>
+            <p className="text-xs text-brand-muted">Side-by-side performance across all 7 evaluated methods</p>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-brand-border bg-white">
             <table className="w-full text-left text-xs">
               <thead className="bg-brand-bg border-b border-brand-border text-brand-muted font-mono text-[11px] uppercase">
                 <tr>
-                  <th className="px-4 py-3">Method</th>
-                  <th className="px-4 py-3 text-right">Precision</th>
-                  <th className="px-4 py-3 text-right">Recall</th>
-                  <th className="px-4 py-3 text-right">Specificity</th>
-                  <th className="px-4 py-3 text-right">FPR</th>
-                  <th className="px-4 py-3 text-right">F1-Score</th>
-                  <th className="px-4 py-3 text-right">95% CI</th>
-                  <th className="px-4 py-3 text-right">Intended FPR</th>
-                  <th className="px-4 py-3 text-right">Route Mapping</th>
+                  <th className="px-4 py-3 font-bold">Method</th>
+                  <th className="px-4 py-3 text-right font-bold">Precision</th>
+                  <th className="px-4 py-3 text-right font-bold">Recall</th>
+                  <th className="px-4 py-3 text-right font-bold">Specificity</th>
+                  <th className="px-4 py-3 text-right font-bold">FPR</th>
+                  <th className="px-4 py-3 text-right font-bold">F1-Score</th>
+                  <th className="px-4 py-3 text-right font-bold">95% CI</th>
+                  <th className="px-4 py-3 text-right font-bold">Intended FPR</th>
+                  <th className="px-4 py-3 text-right font-bold">Route Mapping</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-border text-brand-text font-mono">
@@ -380,11 +428,11 @@ export const ExperimentsPage: React.FC = () => {
                       key={mName}
                       className={
                         isFull
-                          ? "bg-brand-primary/5 font-semibold"
+                          ? "bg-brand-soft-blue/50 font-semibold"
                           : "hover:bg-brand-bg/50 transition-colors"
                       }
                     >
-                      <td className="px-4 py-3 font-sans">
+                      <td className="px-4 py-3.5 font-sans">
                         <span className={isFull ? "text-brand-primary font-bold" : ""}>
                           {mName}
                         </span>
@@ -394,20 +442,20 @@ export const ExperimentsPage: React.FC = () => {
                           </Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">{(m.precision || 0).toFixed(3)}</td>
-                      <td className="px-4 py-3 text-right">{(m.recall || 0).toFixed(3)}</td>
-                      <td className="px-4 py-3 text-right">{(m.specificity || 0).toFixed(3)}</td>
-                      <td className="px-4 py-3 text-right">{(m.fpr || 0).toFixed(3)}</td>
-                      <td className="px-4 py-3 text-right font-bold text-brand-text">
+                      <td className="px-4 py-3.5 text-right font-mono">{(m.precision || 0).toFixed(3)}</td>
+                      <td className="px-4 py-3.5 text-right font-mono">{(m.recall || 0).toFixed(3)}</td>
+                      <td className="px-4 py-3.5 text-right font-mono">{(m.specificity || 0).toFixed(3)}</td>
+                      <td className="px-4 py-3.5 text-right font-mono text-brand-critical">{(m.fpr || 0).toFixed(3)}</td>
+                      <td className="px-4 py-3.5 text-right font-bold text-brand-text font-mono">
                         {(m.f1 || 0).toFixed(3)}
                       </td>
-                      <td className="px-4 py-3 text-right text-brand-muted">
+                      <td className="px-4 py-3.5 text-right text-brand-muted font-mono">
                         [{ci[0]?.toFixed(3)}, {ci[1]?.toFixed(3)}]
                       </td>
-                      <td className={`px-4 py-3 text-right font-bold ${fprInt === 0 ? "text-brand-success" : "text-brand-critical"}`}>
+                      <td className={`px-4 py-3.5 text-right font-bold font-mono ${fprInt === 0 ? "text-brand-success" : "text-brand-critical"}`}>
                         {(fprInt * 100).toFixed(0)}%
                       </td>
-                      <td className="px-4 py-3 text-right text-brand-muted">
+                      <td className="px-4 py-3.5 text-right text-brand-muted font-mono">
                         {(rmAcc * 100).toFixed(0)}%
                       </td>
                     </tr>
@@ -416,12 +464,16 @@ export const ExperimentsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
       )}
 
       {/* TAB 3: HYPOTHESES EVALUATION (H1–H5) */}
       {activeTab === "hypotheses" && (
-        <Card title="Formal Research Hypotheses & Acceptance Criteria" subtitle="Statistical and empirical outcomes across all pre-declared evaluation hypotheses">
+        <div className="card-soft-3d p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-brand-text">Formal Research Hypotheses & Acceptance Criteria</h2>
+            <p className="text-xs text-brand-muted">Statistical and empirical outcomes across all pre-declared evaluation hypotheses</p>
+          </div>
           <div className="space-y-4">
             {Object.entries(hypotheses).map(([hKey, hVal]: [string, any]) => {
               const status = hVal.status || "INCONCLUSIVE";
@@ -429,10 +481,10 @@ export const ExperimentsPage: React.FC = () => {
               return (
                 <div
                   key={hKey}
-                  className={`p-4 rounded-xl border flex items-start gap-4 ${
+                  className={`p-4 rounded-2xl border flex items-start gap-4 transition-all ${
                     isSupported
-                      ? "bg-brand-success/5 border-brand-success/30"
-                      : "bg-brand-critical/5 border-brand-critical/30"
+                      ? "bg-brand-soft-green/50 border-brand-success/30"
+                      : "bg-brand-soft-red/50 border-brand-critical/30"
                   }`}
                 >
                   <div className="mt-0.5">
@@ -455,12 +507,16 @@ export const ExperimentsPage: React.FC = () => {
               );
             })}
           </div>
-        </Card>
+        </div>
       )}
 
       {/* TAB 4: CASE EXPLORER */}
       {activeTab === "cases" && (
-        <Card title="Benchmark Case Explorer" subtitle="Inspect individual test instances, oracle observations, and predictions">
+        <div className="card-soft-3d p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-brand-text">Benchmark Case Explorer</h2>
+            <p className="text-xs text-brand-muted">Inspect individual test instances, oracle observations, and predictions</p>
+          </div>
           <div className="space-y-4">
             {/* Filter controls */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
@@ -501,14 +557,14 @@ export const ExperimentsPage: React.FC = () => {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-brand-bg border-b border-brand-border text-brand-muted font-mono text-[10px] uppercase sticky top-0">
                     <tr>
-                      <th className="px-3 py-2">Case ID</th>
-                      <th className="px-3 py-2">Category</th>
-                      <th className="px-3 py-2 text-center">Ground Truth</th>
-                      <th className="px-3 py-2 text-center">AL-full Pred</th>
-                      <th className="px-3 py-2">Triage Outcome</th>
-                      <th className="px-3 py-2 text-center">Mapped Route</th>
-                      <th className="px-3 py-2">Probes</th>
-                      <th className="px-3 py-2">Description</th>
+                      <th className="px-3.5 py-2.5 font-bold">Case ID</th>
+                      <th className="px-3.5 py-2.5 font-bold">Category</th>
+                      <th className="px-3.5 py-2.5 text-center font-bold">Ground Truth</th>
+                      <th className="px-3.5 py-2.5 text-center font-bold">AL-full Pred</th>
+                      <th className="px-3.5 py-2.5 font-bold">Triage Outcome</th>
+                      <th className="px-3.5 py-2.5 text-center font-bold">Mapped Route</th>
+                      <th className="px-3.5 py-2.5 font-bold">Probes</th>
+                      <th className="px-3.5 py-2.5 font-bold">Description</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-brand-border text-brand-text font-mono text-[11px]">
@@ -518,10 +574,10 @@ export const ExperimentsPage: React.FC = () => {
 
                       return (
                         <tr key={c.case_id} className="hover:bg-brand-bg/50 transition-colors">
-                          <td className="px-3 py-2 font-bold text-brand-text">
+                          <td className="px-3.5 py-2.5 font-bold text-brand-text">
                             {c.case_id}
                           </td>
-                          <td className="px-3 py-2">
+                          <td className="px-3.5 py-2.5">
                             <Badge
                               variant={
                                 c.category.startsWith("REG_")
@@ -537,22 +593,22 @@ export const ExperimentsPage: React.FC = () => {
                               {c.category}
                             </Badge>
                           </td>
-                          <td className="px-3 py-2 text-center">
+                          <td className="px-3.5 py-2.5 text-center">
                             {c.gt_regression ? (
                               <Badge variant="critical" size="sm">REGRESSION</Badge>
                             ) : (
                               <Badge variant="success" size="sm">SAFE</Badge>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-center">
+                          <td className="px-3.5 py-2.5 text-center">
                             <Badge variant={isCorrect ? "success" : "critical"} size="sm">
                               {fullPred.reg ? "REGRESSION" : "SAFE"}
                             </Badge>
                           </td>
-                          <td className="px-3 py-2 font-sans text-xs">
+                          <td className="px-3.5 py-2.5 font-sans text-xs">
                             {fullPred.triage || "—"}
                           </td>
-                          <td className="px-3 py-2 text-center">
+                          <td className="px-3.5 py-2.5 text-center">
                             {fullPred.route ? (
                               <span className="text-brand-primary truncate max-w-xs block" title={fullPred.route}>
                                 {fullPred.route}
@@ -561,10 +617,10 @@ export const ExperimentsPage: React.FC = () => {
                               <span className="text-brand-muted">—</span>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-center text-brand-muted">
+                          <td className="px-3.5 py-2.5 text-center text-brand-muted">
                             {fullPred.probe_count ?? 1}
                           </td>
-                          <td className="px-3 py-2 font-sans text-brand-muted max-w-xs truncate" title={c.description}>
+                          <td className="px-3.5 py-2.5 font-sans text-brand-muted max-w-xs truncate" title={c.description}>
                             {c.description}
                           </td>
                         </tr>
@@ -579,7 +635,7 @@ export const ExperimentsPage: React.FC = () => {
               </div>
             )}
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );

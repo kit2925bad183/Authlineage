@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Hash,
   ShieldAlert,
+  Sparkles,
 } from "lucide-react";
 import { Finding } from "../types";
 import { api } from "../services/api";
@@ -33,6 +34,7 @@ import {
   CopyButton,
 } from "../components/ui";
 import { useToast } from "../components/ui/Toast";
+import { Icon3D } from "../components/icons3d/Icon3D";
 
 interface EvidenceExplorerPageProps {
   findings: Finding[];
@@ -99,45 +101,69 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Evidence Explorer & Immutable Storage
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Audit-grade execution records, content-addressed SHA-256 storage, cryptographic verification, and provenance.
-          </p>
-        </div>
+      {/* Header with 3D Iconography & Finding Selector */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-secondary/10 via-brand-primary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-        {findings.length > 0 && (
-          <div className="w-72">
-            <Select
-              value={selectedFindingId}
-              onChange={(e) => setSelectedFindingId(e.target.value)}
-              options={findings.map((f) => ({
-                label: `${f.finding_uid} - ${f.title}`,
-                value: f.id,
-              }))}
-            />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-blue to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="evidence" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Evidence Explorer & Immutable Storage
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-blue text-brand-primary border border-brand-primary/20">
+                  SHA-256 CAS Vault
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Audit-grade execution records, content-addressed SHA-256 storage, cryptographic verification, and provenance logs.
+              </p>
+            </div>
           </div>
-        )}
+
+          {findings.length > 0 && (
+            <div className="w-80 flex-shrink-0">
+              <Select
+                value={selectedFindingId}
+                onChange={(e) => setSelectedFindingId(e.target.value)}
+                options={findings.map((f) => ({
+                  label: `${f.finding_uid} - ${f.title}`,
+                  value: f.id,
+                }))}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Secret Masking Security Notice */}
-      <Alert
-        variant="info"
-        title="Sensitive Credential Masking & Content-Addressed Integrity"
-        description="Authorization tokens, passwords, cookies, and canary secrets are sanitized via deterministic HMAC hashing before persistence. All records are indexed by SHA-256 content address to guarantee immutability."
-      />
+      <div className="bg-brand-soft-blue/60 border border-brand-primary/20 rounded-2xl p-4 flex items-start gap-3 shadow-soft-sm">
+        <div className="p-1 rounded-lg bg-white shadow-xs text-brand-primary mt-0.5">
+          <Lock className="w-4 h-4" />
+        </div>
+        <div>
+          <h2 className="text-xs font-bold text-brand-text">
+            Sensitive Credential Masking & Content-Addressed Integrity
+          </h2>
+          <p className="text-xs text-brand-muted mt-0.5 leading-relaxed">
+            Authorization tokens, passwords, cookies, and canary secrets are sanitized via deterministic HMAC hashing before persistence. All records are indexed by SHA-256 content address to guarantee absolute immutability.
+          </p>
+        </div>
+      </div>
 
       {/* Content-Addressed Store (CAS) Lookup Card */}
-      <Card
-        title="Content-Addressed Evidence Store (CAS) Verifier"
-        subtitle="Lookup, cryptographically verify, and export immutable evidence records by SHA-256 content address"
-      >
+      <div className="card-soft-3d p-6">
+        <div className="mb-4">
+          <h2 className="text-base font-bold text-brand-text">Content-Addressed Evidence Store (CAS) Verifier</h2>
+          <p className="text-xs text-brand-muted">Lookup, cryptographically verify, and export immutable evidence records by SHA-256 content address</p>
+        </div>
+
         <div className="space-y-4">
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <div className="relative flex-1">
               <Input
                 placeholder="Enter 64-character SHA-256 content hash..."
@@ -152,21 +178,24 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
               loading={casLoading}
               disabled={!searchHash.trim()}
               icon={<Search className="w-3.5 h-3.5" />}
+              className="shadow-glow flex-shrink-0"
             >
               Verify Hash
             </Button>
           </div>
 
           {casError && (
-            <Alert variant="critical" title="Lookup Error" description={casError} />
+            <div className="p-3 text-xs bg-brand-soft-red text-brand-critical rounded-xl border border-brand-critical/20 font-medium">
+              {casError}
+            </div>
           )}
 
           {verifyStatus !== null && (
             <div
-              className={`p-3.5 rounded-xl text-xs flex items-center justify-between border ${
+              className={`p-4 rounded-2xl text-xs flex items-center justify-between border ${
                 verifyStatus
-                  ? "bg-brand-success/5 border-brand-success/30 text-brand-text"
-                  : "bg-brand-critical/5 border-brand-critical/30 text-brand-text"
+                  ? "bg-brand-soft-green border-brand-success/30 text-brand-text shadow-soft-sm"
+                  : "bg-brand-soft-red border-brand-critical/30 text-brand-text shadow-soft-sm"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -175,7 +204,7 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
                 ) : (
                   <AlertCircle className="w-4 h-4 text-brand-critical" />
                 )}
-                <span className="font-semibold font-mono">
+                <span className="font-bold font-mono">
                   {verifyStatus
                     ? "CRYPTOGRAPHIC INTEGRITY VERIFIED (NO TAMPERING DETECTED)"
                     : "INTEGRITY VIOLATION DETECTED"}
@@ -191,7 +220,7 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
                       `evidence_${searchHash.slice(0, 12)}.json`
                     )
                   }
-                  icon={<Download className="w-3 h-3" />}
+                  icon={<Download className="w-3 h-3 text-brand-primary" />}
                 >
                   Export JSON
                 </Button>
@@ -200,8 +229,8 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
           )}
 
           {casRecord && (
-            <div className="p-3.5 bg-brand-bg rounded-xl border border-brand-border font-mono text-xs space-y-2">
-              <div className="flex justify-between border-b border-brand-border pb-1.5 text-brand-muted">
+            <div className="p-4 bg-brand-bg rounded-2xl border border-brand-border font-mono text-xs space-y-2">
+              <div className="flex justify-between border-b border-brand-border/60 pb-2 text-brand-muted">
                 <span>Record Type: <strong className="text-brand-text">{casRecord.record_type}</strong></span>
                 <span>Engine Version: <strong className="text-brand-text">{casRecord.provenance?.engine_version || "1.0.0"}</strong></span>
                 <span>Project: <strong className="text-brand-text">{casRecord.provenance?.project_id || "N/A"}</strong></span>
@@ -210,49 +239,61 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
             </div>
           )}
         </div>
-      </Card>
+      </div>
 
       {/* Selected Finding Evidence Partition */}
       {selectedFinding ? (
         <div className="space-y-6">
-          {/* Metadata KPI Cards */}
+          {/* Metadata KPI Cards with 3D Icons */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <StatCard
-              title="Finding UID"
-              value={selectedFinding.finding_uid}
-              variant="neutral"
-              trend={{ direction: "neutral", label: "Evidence Bundle ID" }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Finding UID</div>
+                <div className="text-base font-black text-brand-text mt-1 font-mono">{selectedFinding.finding_uid}</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Evidence Bundle ID</div>
+              </div>
+              <Icon3D name="evidence" size={38} />
+            </div>
 
-            <StatCard
-              title="Oracle Effect"
-              value={selectedFinding.effect_category}
-              variant="critical"
-              trend={{ direction: "neutral", label: "State mutation verified" }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Oracle Effect</div>
+                <div className="text-base font-black text-brand-critical mt-1 font-mono">{selectedFinding.effect_category}</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">State mutation verified</div>
+              </div>
+              <Icon3D name="shield" size={38} />
+            </div>
 
-            <StatCard
-              title="State Isolation"
-              value="SNAPSHOT CLEAN"
-              variant="success"
-              trend={{ direction: "up", label: "Zero test residue" }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">State Isolation</div>
+                <div className="text-base font-black text-brand-success mt-1">CLEAN</div>
+                <div className="text-xs text-brand-success font-medium mt-0.5">Zero test residue</div>
+              </div>
+              <Icon3D name="sparkle" size={38} />
+            </div>
 
-            <StatCard
-              title="Triage Outcome"
-              value={selectedFinding.triage_outcome}
-              variant={selectedFinding.triage_outcome === "REGRESSION" ? "critical" : "primary"}
-              trend={{ direction: "neutral", label: "Deterministic verdict" }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Triage Outcome</div>
+                <div className={`text-base font-black mt-1 ${selectedFinding.triage_outcome === "REGRESSION" ? "text-brand-critical" : "text-brand-primary"}`}>
+                  {selectedFinding.triage_outcome}
+                </div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Deterministic verdict</div>
+              </div>
+              <Icon3D name="triage" size={38} />
+            </div>
           </div>
 
           {/* Categorized Evidence View */}
-          <Card
-            title={`Evidence Pack — ${selectedFinding.finding_uid}`}
-            subtitle="Verified evidence partitioned into Anti-Intent, Tests, Documentation, and Commits"
-          >
+          <div className="card-soft-3d p-6">
+            <div className="mb-4">
+              <h2 className="text-base font-bold text-brand-text">Evidence Pack — {selectedFinding.finding_uid}</h2>
+              <p className="text-xs text-brand-muted">Verified evidence partitioned into Anti-Intent, Tests, Documentation, and Commits</p>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border border-brand-critical/30 bg-brand-critical/5 space-y-2">
+              <div className="p-4 rounded-2xl border border-brand-critical/30 bg-brand-soft-red/50 space-y-2">
                 <div className="flex items-center gap-2 text-brand-critical font-bold text-xs">
                   <FileCode className="w-4 h-4" />
                   <span>Anti-Intent Signals</span>
@@ -264,7 +305,7 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-brand-primary/30 bg-brand-primary/5 space-y-2">
+              <div className="p-4 rounded-2xl border border-brand-primary/30 bg-brand-soft-blue/50 space-y-2">
                 <div className="flex items-center gap-2 text-brand-primary font-bold text-xs">
                   <TestTube className="w-4 h-4" />
                   <span>Executable Test Intent</span>
@@ -274,7 +315,7 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-brand-success/30 bg-brand-success/5 space-y-2">
+              <div className="p-4 rounded-2xl border border-brand-success/30 bg-brand-soft-green/50 space-y-2">
                 <div className="flex items-center gap-2 text-brand-success font-bold text-xs">
                   <BookOpen className="w-4 h-4" />
                   <span>Documentation Sources</span>
@@ -285,7 +326,7 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-brand-warning/30 bg-brand-warning/5 space-y-2">
+              <div className="p-4 rounded-2xl border border-brand-warning/30 bg-brand-soft-amber/50 space-y-2">
                 <div className="flex items-center gap-2 text-brand-warning font-bold text-xs">
                   <GitCommit className="w-4 h-4" />
                   <span>Developer Commit Message</span>
@@ -295,7 +336,7 @@ export const EvidenceExplorerPage: React.FC<EvidenceExplorerPageProps> = ({ find
                 </div>
               </div>
             </div>
-          </Card>
+          </div>
         </div>
       ) : (
         <EmptyState

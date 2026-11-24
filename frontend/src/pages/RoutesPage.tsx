@@ -15,6 +15,7 @@ import {
   Database,
   ExternalLink,
   SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
 import { Project, Release, RouteItem } from "../types";
 import {
@@ -29,6 +30,7 @@ import {
   DataTable,
   ColumnDef,
 } from "../components/ui";
+import { Icon3D } from "../components/icons3d/Icon3D";
 
 interface RoutesPageProps {
   selectedProject: Project | null;
@@ -99,7 +101,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
       header: "Route Path Template",
       render: (r) => (
         <div
-          className="font-mono text-xs font-semibold text-brand-text hover:text-brand-primary cursor-pointer transition-colors"
+          className="font-mono text-xs font-bold text-brand-text hover:text-brand-primary cursor-pointer transition-colors"
           onClick={() => setSelectedRoute(r)}
         >
           {r.path_template}
@@ -147,7 +149,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
             {Object.entries(r.param_roles).map(([k, v]) => (
               <span
                 key={k}
-                className="px-1.5 py-0.5 rounded bg-brand-primary/10 border border-brand-primary/20 text-brand-primary font-mono text-[10px]"
+                className="px-1.5 py-0.5 rounded-md bg-brand-soft-blue border border-brand-primary/20 text-brand-primary font-mono text-[10px] font-semibold"
               >
                 {k}: {String(v)}
               </span>
@@ -161,7 +163,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
       key: "confidence",
       header: "Extraction Score",
       render: (r) => (
-        <span className="font-mono text-xs font-semibold text-brand-success">
+        <span className="font-mono text-xs font-bold text-brand-success bg-brand-soft-green px-2 py-0.5 rounded-md border border-brand-success/20">
           {((r.confidence || 1.0) * 100).toFixed(0)}%
         </span>
       ),
@@ -185,27 +187,41 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Route Inventory & URL Maps
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Normalized HTTP route catalog introspected from WSGI/ASGI endpoint routers, AST declarations, and OpenAPI specs.
-          </p>
-        </div>
+      {/* Header with 3D Iconography & Telemetry */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-primary/10 via-brand-secondary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono px-3 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary border border-brand-primary/20 font-semibold flex items-center gap-1.5">
-            <Network className="w-4 h-4" />
-            {routes.length} Discovered Endpoints
-          </span>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-blue to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="routes" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Route Inventory & URL Maps
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-blue text-brand-primary border border-brand-primary/20">
+                  {routes.length} Discovered Endpoints
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Normalized HTTP route catalog introspected from WSGI/ASGI endpoint routers, AST declarations, and OpenAPI specifications.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-brand-soft-green text-brand-success border border-brand-success/20 font-bold flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-brand-success" />
+              AST & Runtime Verified
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <Card padding="sm">
+      <div className="bg-white rounded-2xl p-4 shadow-soft-sm border border-brand-border">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="flex flex-1 items-center gap-3">
             <div className="w-full max-w-md">
@@ -215,7 +231,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
                 onChange={onSearchChange}
               />
             </div>
-            <div className="w-52">
+            <div className="w-56">
               <Select
                 value={selectedReleaseId}
                 onChange={(e) => onReleaseChange(e.target.value)}
@@ -231,14 +247,14 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
           </div>
 
           {/* Method Filter Buttons */}
-          <div className="flex items-center gap-1 bg-brand-bg p-1 rounded-lg border border-brand-border">
+          <div className="flex items-center gap-1 bg-brand-bg p-1 rounded-xl border border-brand-border">
             {["ALL", "GET", "POST", "PUT", "DELETE", "PATCH"].map((m) => (
               <button
                 key={m}
                 onClick={() => onMethodChange(m === "ALL" ? "" : m)}
-                className={`px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer ${
                   (selectedMethod === "" && m === "ALL") || selectedMethod === m
-                    ? "bg-brand-surface text-brand-primary shadow-xs font-bold"
+                    ? "bg-white text-brand-primary shadow-soft-sm font-bold"
                     : "text-brand-muted hover:text-brand-text"
                 }`}
               >
@@ -247,7 +263,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
             ))}
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Route Table */}
       {routes.length === 0 ? (
@@ -267,7 +283,9 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
           }}
         />
       ) : (
-        <DataTable columns={columns} data={routes} keyExtractor={(r) => r.id} />
+        <div className="bg-white rounded-2xl shadow-soft-sm border border-brand-border overflow-hidden">
+          <DataTable columns={columns} data={routes} keyExtractor={(r) => r.id} />
+        </div>
       )}
 
       {/* Route Detail Drawer */}
@@ -281,7 +299,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
         {selectedRoute && (
           <div className="space-y-6">
             {/* Header pill summary */}
-            <div className="flex items-center justify-between p-3.5 bg-brand-bg rounded-xl border border-brand-border">
+            <div className="flex items-center justify-between p-4 bg-brand-bg rounded-2xl border border-brand-border">
               <div className="flex items-center gap-2">
                 <Badge variant={getMethodBadgeVariant(selectedRoute.method)} size="md">
                   {selectedRoute.method.toUpperCase()}
@@ -290,22 +308,22 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
                   {selectedRoute.path_template}
                 </span>
               </div>
-              <span className="text-xs font-mono text-brand-success font-semibold">
+              <span className="text-xs font-mono text-brand-success font-bold bg-brand-soft-green px-2.5 py-1 rounded-lg border border-brand-success/20">
                 Score: {((selectedRoute.confidence || 1.0) * 100).toFixed(0)}%
               </span>
             </div>
 
             {/* Architecture metadata */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-3 bg-brand-bg rounded-lg border border-brand-border">
-                <span className="text-[11px] text-brand-muted uppercase font-semibold">Release Context</span>
-                <div className="text-sm font-semibold text-brand-text mt-0.5">
+              <div className="p-3.5 bg-brand-bg rounded-xl border border-brand-border">
+                <span className="text-[11px] text-brand-muted uppercase font-bold tracking-wider">Release Context</span>
+                <div className="text-sm font-bold text-brand-text mt-1">
                   {selectedRoute.release_version} ({selectedRoute.release_role || "candidate"})
                 </div>
               </div>
-              <div className="p-3 bg-brand-bg rounded-lg border border-brand-border">
-                <span className="text-[11px] text-brand-muted uppercase font-semibold">Handler Symbol</span>
-                <div className="text-xs font-mono text-brand-text mt-0.5 truncate" title={selectedRoute.handler}>
+              <div className="p-3.5 bg-brand-bg rounded-xl border border-brand-border">
+                <span className="text-[11px] text-brand-muted uppercase font-bold tracking-wider">Handler Symbol</span>
+                <div className="text-xs font-mono text-brand-text mt-1 truncate" title={selectedRoute.handler}>
                   {selectedRoute.handler || "<anonymous_view>"}
                 </div>
               </div>
@@ -317,10 +335,10 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
                 Extracted Parameter Roles
               </h4>
               {selectedRoute.param_roles && Object.keys(selectedRoute.param_roles).length > 0 ? (
-                <div className="bg-brand-bg rounded-lg border border-brand-border divide-y divide-brand-border">
+                <div className="bg-brand-bg rounded-xl border border-brand-border divide-y divide-brand-border overflow-hidden">
                   {Object.entries(selectedRoute.param_roles).map(([k, v]) => (
-                    <div key={k} className="p-2.5 flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold text-brand-text">{k}</span>
+                    <div key={k} className="p-3 flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-brand-text">{k}</span>
                       <Badge variant="subtle" size="sm">
                         {String(v)}
                       </Badge>
@@ -328,49 +346,60 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
                   ))}
                 </div>
               ) : (
-                <div className="p-3 text-xs text-brand-muted italic bg-brand-bg rounded-lg border border-brand-border">
+                <div className="p-3.5 text-xs text-brand-muted italic bg-brand-bg rounded-xl border border-brand-border">
                   No path or query parameters defined for this route.
                 </div>
               )}
             </div>
 
-            {/* Inferred Effect Signature */}
+            {/* Inferred Effect Capabilities */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
                 Inferred Effect Capabilities
               </h4>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
-                  <span className="text-brand-muted">Database State Mutating</span>
+                <div className="p-3 rounded-xl border border-brand-border bg-white flex items-center justify-between shadow-soft-sm">
+                  <span className="text-brand-muted font-medium">Database State Mutating</span>
                   <Badge variant={selectedRoute.method !== "GET" ? "warning" : "subtle"} size="sm">
                     {selectedRoute.method !== "GET" ? "TRUE" : "FALSE"}
                   </Badge>
                 </div>
-                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
-                  <span className="text-brand-muted">Session Read Access</span>
+                <div className="p-3 rounded-xl border border-brand-border bg-white flex items-center justify-between shadow-soft-sm">
+                  <span className="text-brand-muted font-medium">Session Read Access</span>
                   <Badge variant="primary" size="sm">
                     TRUE
                   </Badge>
                 </div>
-                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
-                  <span className="text-brand-muted">SRE Pairing Candidate</span>
-                  <Badge variant="success" size="sm">
-                    ELIGIBLE
+                <div className="p-3 rounded-xl border border-brand-border bg-white flex items-center justify-between shadow-soft-sm">
+                  <span className="text-brand-muted font-medium">Privileged Target</span>
+                  <Badge
+                    variant={
+                      selectedRoute.path_template.includes("admin") ||
+                      selectedRoute.path_template.includes("manage")
+                        ? "critical"
+                        : "subtle"
+                    }
+                    size="sm"
+                  >
+                    {selectedRoute.path_template.includes("admin") ||
+                    selectedRoute.path_template.includes("manage")
+                      ? "HIGH"
+                      : "STANDARD"}
                   </Badge>
                 </div>
-                <div className="p-2.5 rounded-lg border border-brand-border bg-brand-surface flex items-center justify-between">
-                  <span className="text-brand-muted">Protected Resource</span>
-                  <Badge variant="secondary" size="sm">
-                    EVALUATED
+                <div className="p-3 rounded-xl border border-brand-border bg-white flex items-center justify-between shadow-soft-sm">
+                  <span className="text-brand-muted font-medium">Idempotent Request</span>
+                  <Badge variant={selectedRoute.method === "GET" ? "success" : "neutral"} size="sm">
+                    {selectedRoute.method === "GET" ? "TRUE" : "FALSE"}
                   </Badge>
                 </div>
               </div>
             </div>
 
-            {/* Raw JSON Spec */}
+            {/* AST Introspection Details */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
-                Raw Introspection Schema
+                Raw AST Route Specification
               </h4>
               <CodeBlock
                 code={JSON.stringify(selectedRoute, null, 2)}
@@ -378,29 +407,22 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
               />
             </div>
 
-            {/* Actions */}
-            <div className="pt-4 border-t border-brand-border flex items-center justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedRoute(null)}
-              >
-                Close Drawer
-              </Button>
-              {onInspectSre && (
+            {/* Quick SRE Navigation */}
+            {onInspectSre && (
+              <div className="pt-2">
                 <Button
                   variant="primary"
-                  size="sm"
-                  icon={<ArrowRight className="w-4 h-4" />}
+                  className="w-full shadow-soft-sm"
                   onClick={() => {
                     onInspectSre(selectedRoute);
                     setSelectedRoute(null);
                   }}
+                  icon={<ArrowRight className="w-4 h-4" />}
                 >
-                  Analyze in SRE Inspector
+                  Inspect SRE Equivalence for this Route
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </Drawer>

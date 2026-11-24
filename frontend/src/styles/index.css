@@ -4,17 +4,25 @@
 
 @layer base {
   :root {
-    --brand-bg: #F6F8FC;
+    --brand-bg: #F3F6FA;
     --brand-surface: #FFFFFF;
-    --brand-border: #E5EAF2;
+    --brand-border: #E5EAF1;
+    --brand-navy: #17243B;
     --brand-primary: #315EF6;
+    --brand-indigo: #6856D9;
+    --brand-teal: #20B49A;
     --brand-text: #182338;
-    --brand-text-muted: #69778D;
+    --brand-text-muted: #718096;
   }
 
   body {
     @apply bg-brand-bg text-brand-text font-sans antialiased selection:bg-brand-primary-light selection:text-brand-primary;
     min-height: 100vh;
+    background-color: #F3F6FA;
+    background-image: 
+      radial-gradient(at 100% 0%, rgba(231, 238, 255, 0.6) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(238, 233, 255, 0.4) 0px, transparent 50%);
+    background-attachment: fixed;
   }
 
   /* Accessible focus indicators */
@@ -34,45 +42,69 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E2E8F0;
-  border-radius: 4px;
+  background: #CBD5E1;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #CBD5E1;
+  background: #94A3B8;
 }
 
-/* Smooth animations */
-@keyframes fadeIn {
+/* 3D card and badge effects */
+.card-soft-3d {
+  background: #FFFFFF;
+  border: 1px solid #E5EAF1;
+  box-shadow: 0 4px 14px -2px rgba(23, 36, 59, 0.05), 0 1px 3px 0 rgba(23, 36, 59, 0.03);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-soft-3d:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -4px rgba(23, 36, 59, 0.09), 0 3px 6px -1px rgba(23, 36, 59, 0.04);
+}
+
+.gradient-header-mesh {
+  background: linear-gradient(135deg, #17243B 0%, #203454 45%, #294673 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.gradient-header-mesh::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 70%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(49, 94, 246, 0.25) 0%, rgba(104, 86, 217, 0.15) 45%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Infographic Ring Glow */
+.ring-glow-teal {
+  filter: drop-shadow(0 4px 10px rgba(32, 180, 154, 0.35));
+}
+
+.ring-glow-blue {
+  filter: drop-shadow(0 4px 10px rgba(49, 94, 246, 0.35));
+}
+
+.ring-glow-red {
+  filter: drop-shadow(0 4px 10px rgba(239, 68, 68, 0.35));
+}
+
+/* Smooth entrance keyframes */
+@keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: scale(0.98) translateY(6px);
   }
-
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
   }
 }
 
-@keyframes pulseGlow {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.7;
-    transform: scale(1.15);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 2s infinite ease-in-out;
+.animate-enter {
+  animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

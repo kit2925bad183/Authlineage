@@ -24,13 +24,15 @@ import { Project } from "../../types";
 interface OnboardingWizardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onProjectCreated: (project: Project) => void;
+  onProjectCreated?: (project: Project) => void;
+  onComplete?: () => void;
 }
 
 export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
   isOpen,
   onClose,
   onProjectCreated,
+  onComplete,
 }) => {
   const { toast } = useToast();
   const [step, setStep] = useState<number>(1);
@@ -139,7 +141,7 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
         version: "v1.0.0",
       });
       toast.success("Application Onboarded", res.message);
-      onProjectCreated({
+      onProjectCreated?.({
         id: res.project_id,
         name: appName,
         slug: appSlug,
@@ -150,6 +152,7 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       });
+      onComplete?.();
       onClose();
     } catch (err: any) {
       toast.error("Onboarding Failed", err.message);

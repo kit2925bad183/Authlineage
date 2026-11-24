@@ -1,26 +1,14 @@
 import React, { useState } from "react";
 import {
-  LayoutDashboard,
-  FolderGit2,
-  GitBranch,
-  Network,
-  PlaySquare,
-  Compass,
-  Scale,
-  GitCommitHorizontal,
-  ShieldAlert,
-  FlaskConical,
-  LineChart,
-  FileSearch,
-  FileText,
-  Settings,
-  Server,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
+  ShieldCheck,
+  Building2,
+  Lock,
 } from "lucide-react";
 import { BrandLogo } from "./ui/BrandLogo";
 import { StatusIndicator } from "./ui/StatusIndicator";
+import { Icon3D, Icon3DName } from "./icons3d/Icon3D";
 
 export type NavTab =
   | "dashboard"
@@ -46,6 +34,19 @@ interface SidebarProps {
   apiHealthy?: boolean;
 }
 
+interface NavItemDef {
+  id: NavTab;
+  label: string;
+  icon3d: Icon3DName;
+  badge?: number;
+  highlight?: boolean;
+}
+
+interface NavSectionDef {
+  title: string;
+  items: NavItemDef[];
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   currentTab,
   onSelectTab,
@@ -54,45 +55,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  const navSections = [
+  const navSections: NavSectionDef[] = [
     {
       title: "OVERVIEW",
       items: [
-        { id: "dashboard" as NavTab, label: "Dashboard", icon: LayoutDashboard },
+        { id: "dashboard", label: "Dashboard", icon3d: "dashboard" },
       ],
     },
     {
-      title: "APPLICATION SECURITY",
+      title: "SECURITY ASSETS",
       items: [
-        { id: "projects" as NavTab, label: "Applications", icon: FolderGit2 },
-        { id: "releases" as NavTab, label: "Releases & Lineage", icon: GitBranch },
-        { id: "routes" as NavTab, label: "Route Explorer", icon: Network },
+        { id: "projects", label: "Applications", icon3d: "applications" },
+        { id: "releases", label: "Releases & Lineage", icon3d: "releases" },
+        { id: "routes", label: "Route Explorer", icon3d: "routes" },
       ],
     },
     {
-      title: "ANALYSIS",
+      title: "ANALYSIS ENGINE",
       items: [
-        { id: "analysis" as NavTab, label: "Run Analysis", icon: PlaySquare, highlight: true },
-        { id: "sre" as NavTab, label: "SRE Inspector", icon: Compass },
-        { id: "triage" as NavTab, label: "Policy Triage", icon: Scale },
-        { id: "timeline" as NavTab, label: "Regression Timeline", icon: GitCommitHorizontal },
-        { id: "findings" as NavTab, label: "Security Findings", icon: ShieldAlert, badge: findingsCount },
+        { id: "analysis", label: "Run Analysis", icon3d: "analysis", highlight: true },
+        { id: "sre", label: "SRE Inspector", icon3d: "routes" },
+        { id: "triage", label: "Policy Triage", icon3d: "triage" },
+        { id: "timeline", label: "Regression Timeline", icon3d: "timeline" },
+        { id: "findings", label: "Security Findings", icon3d: "findings", badge: findingsCount },
       ],
     },
     {
-      title: "RESEARCH & AUDIT",
+      title: "RESEARCH & BENCHMARK",
       items: [
-        { id: "benchmarks" as NavTab, label: "Benchmark Lab", icon: FlaskConical },
-        { id: "experiments" as NavTab, label: "Experimental Results", icon: LineChart },
-        { id: "integrations" as NavTab, label: "App Integrations", icon: Server },
-        { id: "evidence" as NavTab, label: "Evidence Explorer", icon: FileSearch },
+        { id: "benchmarks", label: "Benchmark Lab", icon3d: "experiments" },
+        { id: "experiments", label: "Experimental Results", icon3d: "experiments" },
+        { id: "integrations", label: "App Integrations", icon3d: "integrations" },
+        { id: "evidence", label: "Evidence Explorer", icon3d: "evidence" },
       ],
     },
     {
-      title: "SYSTEM",
+      title: "SYSTEM & AUDIT",
       items: [
-        { id: "reports" as NavTab, label: "Reports & Exports", icon: FileText },
-        { id: "settings" as NavTab, label: "Settings & Health", icon: Settings },
+        { id: "reports", label: "Reports & Exports", icon3d: "reports" },
+        { id: "settings", label: "Settings & Keys", icon3d: "settings" },
       ],
     },
   ];
@@ -100,7 +101,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={`bg-white border-r border-brand-border flex flex-col flex-shrink-0 transition-all duration-200 select-none min-h-screen relative z-20 ${
-        isCollapsed ? "w-18" : "w-64"
+        isCollapsed ? "w-18" : "w-68"
       }`}
     >
       {/* Brand Header */}
@@ -113,18 +114,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="w-6 h-6 rounded-md border border-brand-border bg-slate-50 flex items-center justify-center text-slate-400 hover:text-brand-text hover:bg-slate-100 transition-colors"
+          className="w-6 h-6 rounded-md border border-brand-border bg-slate-50 flex items-center justify-center text-slate-400 hover:text-brand-navy hover:bg-slate-100 transition-colors cursor-pointer"
         >
           {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
         </button>
       </div>
 
+      {/* Workspace Context Capsule */}
+      {!isCollapsed && (
+        <div className="px-3.5 pt-3.5 pb-1">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-brand-border/80 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-6 h-6 rounded-lg bg-brand-primary/10 text-brand-primary flex items-center justify-center shrink-0">
+                <Building2 className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <span className="font-bold text-brand-navy truncate block text-[11px] leading-tight">
+                  Security Ops
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono truncate block">
+                  Primary Workspace
+                </span>
+              </div>
+            </div>
+            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-brand-primary/10 text-brand-primary">
+              LIVE
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Navigation Sections */}
-      <div className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+      <div className="flex-1 px-3 py-3 space-y-4 overflow-y-auto">
         {navSections.map((section, idx) => (
           <div key={idx} className="space-y-1">
             {!isCollapsed && (
-              <h3 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <h3 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">
                 {section.title}
               </h3>
             )}
@@ -132,7 +157,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="space-y-0.5">
               {section.items.map((item) => {
                 const isActive = currentTab === item.id;
-                const Icon = item.icon;
 
                 return (
                   <button
@@ -140,34 +164,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     type="button"
                     onClick={() => onSelectTab(item.id)}
                     title={isCollapsed ? item.label : undefined}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-all group relative ${
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all group relative cursor-pointer ${
                       isActive
-                        ? "bg-brand-primary-light text-brand-primary font-semibold shadow-xs"
-                        : "text-brand-text-muted hover:text-brand-text hover:bg-slate-50"
-                    } ${item.highlight && !isActive ? "text-indigo-600 bg-indigo-50/40" : ""}`}
+                        ? "bg-gradient-to-r from-blue-50 to-indigo-50/40 text-brand-primary border border-brand-border shadow-xs"
+                        : "text-slate-600 hover:text-brand-navy hover:bg-slate-50 border border-transparent"
+                    } ${item.highlight && !isActive ? "text-indigo-600 bg-indigo-50/30" : ""}`}
                   >
-                    <Icon
-                      className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                        isActive
-                          ? "text-brand-primary"
-                          : item.highlight
-                          ? "text-indigo-600"
-                          : "text-slate-400 group-hover:text-slate-600"
-                      }`}
-                    />
+                    {/* Active Left Indicator Pill */}
+                    {isActive && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-brand-primary rounded-r" />
+                    )}
+
+                    {/* 3D Icon Presentation */}
+                    <div className="shrink-0 flex items-center justify-center">
+                      <Icon3D name={item.icon3d} size="sm" />
+                    </div>
 
                     {!isCollapsed && (
                       <span className="truncate flex-1 text-left">{item.label}</span>
                     )}
 
+                    {/* Badge Counter */}
                     {!isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-100 text-red-700 border border-red-200">
+                      <span className="text-[10px] font-bold font-mono px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
                         {item.badge}
                       </span>
                     )}
 
                     {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
                     )}
                   </button>
                 );
@@ -177,19 +202,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </div>
 
-      {/* Engine Status Footer */}
-      <div className="p-3 border-t border-brand-border bg-slate-50/70">
+      {/* Engine Status & Security Footer */}
+      <div className="p-3 border-t border-brand-border bg-slate-50/80">
         {isCollapsed ? (
-          <div className="flex justify-center" title={apiHealthy ? "Engine: Connected" : "Engine: Offline"}>
+          <div className="flex justify-center" title={apiHealthy ? "Sandbox: Enforced (No-Egress)" : "Engine: Offline"}>
             <StatusIndicator status={apiHealthy ? "healthy" : "critical"} size="sm" />
           </div>
         ) : (
-          <div className="flex items-center justify-between text-[11px] px-1">
-            <div className="flex items-center gap-2">
-              <StatusIndicator status={apiHealthy ? "healthy" : "critical"} size="sm" />
-              <span className="font-medium text-brand-text">Local Engine</span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-[11px] px-1">
+              <div className="flex items-center gap-2">
+                <StatusIndicator status={apiHealthy ? "healthy" : "critical"} size="sm" />
+                <span className="font-semibold text-brand-navy">Core Engine</span>
+              </div>
+              <span className="text-[10px] font-mono text-slate-400">127.0.0.1:5000</span>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">v1.0.0</span>
+
+            <div className="flex items-center justify-between px-1 text-[10px] text-slate-500 font-mono pt-1 border-t border-slate-200/60">
+              <span className="flex items-center gap-1">
+                <Lock className="w-2.5 h-2.5 text-emerald-600" /> Egress Blocked
+              </span>
+              <span className="font-bold text-slate-700">v1.0.0-PROD</span>
+            </div>
           </div>
         )}
       </div>

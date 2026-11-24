@@ -15,6 +15,10 @@ import {
   CheckCircle2,
   Clock,
   ShieldCheck,
+  MessageSquare,
+  History,
+  Send,
+  Sparkles,
 } from "lucide-react";
 import { Finding } from "../types";
 import { api } from "../services/api";
@@ -30,10 +34,10 @@ import {
   EmptyState,
   CodeBlock,
   CopyButton,
-  StatCard,
   DataTable,
   ColumnDef,
 } from "../components/ui";
+import { Icon3D } from "../components/icons3d/Icon3D";
 
 interface FindingsPageProps {
   findings: Finding[];
@@ -55,7 +59,7 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
   const [severityFilter, setSeverityFilter] = useState("all");
   const [classificationFilter, setClassificationFilter] = useState("all");
 
-  // Phase 12 Interactive state
+  // Interactive state
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
@@ -258,7 +262,7 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
         <Button
           variant="outline"
           size="xs"
-          icon={<Eye className="w-3 h-3" />}
+          icon={<Eye className="w-3 h-3 text-brand-primary" />}
           onClick={() => onSelectFinding(f)}
         >
           Inspect
@@ -269,55 +273,73 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Security Regression Findings
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Confirmed broken access control regressions, canary leaks, and unauthorized state mutation alerts.
-          </p>
-        </div>
+      {/* Header with 3D Iconography & Telemetry */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-critical/10 via-brand-secondary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono px-3 py-1.5 rounded-lg bg-brand-critical/10 text-brand-critical border border-brand-critical/20 font-semibold flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4" />
-            {findings.length} Total Findings
-          </span>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-red to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="findings" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Security Regression Findings
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-red text-brand-critical border border-brand-critical/20">
+                  {findings.length} Total Findings
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Confirmed broken access control regressions, canary leaks, and unauthorized state mutation alerts across software releases.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* KPI Stats */}
+      {/* KPI Stats with 3D Icons */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Critical Severities"
-          value={criticalCount}
-          icon={<Flame className="w-5 h-5" />}
-          variant="critical"
-        />
-        <StatCard
-          title="High Severities"
-          value={highCount}
-          icon={<AlertTriangle className="w-5 h-5" />}
-          variant="warning"
-        />
-        <StatCard
-          title="Confirmed Regressions"
-          value={regressionCount}
-          icon={<ShieldAlert className="w-5 h-5" />}
-          variant="critical"
-        />
-        <StatCard
-          title="Intended Evolutions"
-          value={intendedCount}
-          icon={<ShieldCheck className="w-5 h-5" />}
-          variant="success"
-        />
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Critical Severities</div>
+            <div className="text-2xl font-black text-brand-critical mt-1">{criticalCount}</div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">High-Impact Leaks</div>
+          </div>
+          <Icon3D name="shield" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">High Severities</div>
+            <div className="text-2xl font-black text-brand-critical mt-1">{highCount}</div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">Elevated Risks</div>
+          </div>
+          <Icon3D name="findings" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Confirmed Regressions</div>
+            <div className="text-2xl font-black text-brand-critical mt-1">{regressionCount}</div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">Policy Broken</div>
+          </div>
+          <Icon3D name="triage" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Intended Evolutions</div>
+            <div className="text-2xl font-black text-brand-success mt-1">{intendedCount}</div>
+            <div className="text-xs text-brand-success font-medium mt-0.5">Documented Updates</div>
+          </div>
+          <Icon3D name="sparkle" size={38} />
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <Card padding="sm">
+      <div className="bg-white rounded-2xl p-4 shadow-soft-sm border border-brand-border">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="flex flex-1 items-center gap-3">
             <div className="w-full max-w-md">
@@ -328,7 +350,7 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
               />
             </div>
 
-            <div className="w-40">
+            <div className="w-44">
               <Select
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value)}
@@ -342,7 +364,7 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
               />
             </div>
 
-            <div className="w-44">
+            <div className="w-48">
               <Select
                 value={classificationFilter}
                 onChange={(e) => setClassificationFilter(e.target.value)}
@@ -357,21 +379,21 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
             </div>
           </div>
 
-          <div className="text-xs text-brand-muted font-medium">
-            Showing {filteredFindings.length} of {findings.length} findings
-          </div>
+          <span className="text-xs text-brand-muted font-medium">
+            Showing <strong className="text-brand-text">{filteredFindings.length}</strong> of {findings.length}
+          </span>
         </div>
-      </Card>
+      </div>
 
       {/* Findings Table */}
       {filteredFindings.length === 0 ? (
         <EmptyState
-          icon={<ShieldCheck className="w-10 h-10" />}
-          title={findings.length === 0 ? "No regression findings detected" : "No matching findings"}
+          icon={<ShieldAlert className="w-10 h-10" />}
+          title="No security findings match filters"
           description={
-            findings.length === 0
-              ? "All analyzed releases maintain required authorization invariants. No broken-access-control regressions detected."
-              : "No findings match your current search and severity filters. Try clearing your filters."
+            searchTerm || severityFilter !== "all" || classificationFilter !== "all"
+              ? "No findings match your current filter query. Try resetting your search or severity selection."
+              : "Zero authorization regressions detected! All releases currently adhere strictly to their baseline security invariants."
           }
           actionLabel={searchTerm || severityFilter !== "all" ? "Reset Filters" : undefined}
           onAction={() => {
@@ -381,7 +403,9 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
           }}
         />
       ) : (
-        <DataTable columns={columns} data={filteredFindings} keyExtractor={(f) => f.id} />
+        <div className="bg-white rounded-2xl shadow-soft-sm border border-brand-border overflow-hidden">
+          <DataTable columns={columns} data={filteredFindings} keyExtractor={(f) => f.id} />
+        </div>
       )}
 
       {/* Finding Detail Drawer */}
@@ -389,239 +413,159 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
         isOpen={!!selectedFinding}
         onClose={() => onSelectFinding(null)}
         title={selectedFinding ? `${selectedFinding.finding_uid}: ${selectedFinding.title}` : "Finding Detail"}
-        subtitle="Forensic evidence, reproduction curl, and remediation steps"
-        width="xl"
+        subtitle="Forensic evidence trace & authorization regression triage"
+        width="lg"
       >
         {selectedFinding && (
           <div className="space-y-6">
-            {/* Overview Pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 rounded-xl bg-brand-bg border border-brand-border">
-                <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold">Severity</span>
-                <Badge variant={getSeverityBadgeVariant(selectedFinding.severity)} size="sm">
+            {/* Header Status & Severity */}
+            <div className="flex items-center justify-between p-4 bg-brand-bg rounded-2xl border border-brand-border">
+              <div className="flex items-center gap-2">
+                <Badge variant={getSeverityBadgeVariant(selectedFinding.severity)} size="md">
                   {selectedFinding.severity}
                 </Badge>
-              </div>
-
-              <div className="p-3 rounded-xl bg-brand-bg border border-brand-border">
-                <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold">Triage Outcome</span>
-                <Badge variant={getTriageBadgeVariant(selectedFinding.triage_outcome)} size="sm">
+                <Badge variant={getTriageBadgeVariant(selectedFinding.triage_outcome)} size="md">
                   {selectedFinding.triage_outcome}
                 </Badge>
               </div>
-
-              <div className="p-3 rounded-xl bg-brand-bg border border-brand-border">
-                <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold">Effect Category</span>
-                <span className="text-xs font-mono font-bold text-brand-text block mt-0.5">
-                  {selectedFinding.effect_category || selectedFinding.category}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-brand-bg border border-brand-border">
-                <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold">Detected</span>
-                <span className="text-xs font-mono font-medium text-brand-text block mt-0.5">
-                  {new Date(selectedFinding.created_at).toLocaleDateString()}
-                </span>
-              </div>
+              <span className="text-xs font-mono text-brand-muted">
+                {new Date(selectedFinding.created_at).toLocaleString()}
+              </span>
             </div>
 
-            {/* Risk Prioritization & Workflow Action Bar */}
-            <div className="p-4 rounded-xl bg-slate-50 border border-brand-border space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                {/* Prioritization Score Gauge */}
-                <div>
-                  <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold">
-                    Risk Prioritization Score
-                  </span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-xl font-bold font-mono text-brand-text">
-                      {selectedFinding.priority_score ?? 85.0}
-                    </span>
-                    <span className="text-xs text-slate-400 font-mono">/ 100.0</span>
-                    <Badge variant={selectedFinding.priority_score && selectedFinding.priority_score >= 80 ? "critical" : "primary"} size="sm">
-                      {selectedFinding.priority_breakdown?.tier || (selectedFinding.severity === "CRITICAL" ? "CRITICAL" : "HIGH")}
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Workflow Status Selector */}
-                <div>
-                  <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold mb-1">
-                    Workflow Triage Status
-                  </span>
-                  <select
-                    value={selectedFinding.workflow_status || "OPEN"}
+            {/* Workflow Status Controls */}
+            <div className="card-soft-3d p-4 bg-white">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
+                  Workflow Status: <strong className="text-brand-primary font-mono">{selectedFinding.workflow_status || "open"}</strong>
+                </span>
+                <span className="text-[11px] text-brand-muted">Change Status:</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {["open", "under_review", "confirmed_bug", "fixed", "dismissed_intended"].map((status) => (
+                  <button
+                    key={status}
+                    type="button"
                     disabled={updatingStatus}
-                    onChange={(e) => handleStatusChange(e.target.value)}
-                    className="text-xs font-semibold bg-white border border-brand-border rounded-md px-3 py-1.5 text-brand-text hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer shadow-xs"
+                    onClick={() => handleStatusChange(status)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-all ${
+                      (selectedFinding.workflow_status || "open") === status
+                        ? "bg-brand-primary text-white border-brand-primary shadow-soft-sm"
+                        : "bg-brand-bg text-brand-muted border-brand-border hover:text-brand-text hover:bg-white"
+                    }`}
                   >
-                    <option value="OPEN">OPEN (Unreviewed)</option>
-                    <option value="TRIAGED">TRIAGED (Confirmed Invariant)</option>
-                    <option value="IN_PROGRESS">IN_PROGRESS (Remediation)</option>
-                    <option value="RESOLVED">RESOLVED (Verified Fixed)</option>
-                    <option value="FALSE_POSITIVE">FALSE_POSITIVE (Intentional)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Priority Breakdown Pills */}
-              {selectedFinding.priority_breakdown && (
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 text-[10px] font-mono text-slate-600">
-                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
-                    Severity: +{selectedFinding.priority_breakdown.severity_weight}
-                  </span>
-                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
-                    Triage: +{selectedFinding.priority_breakdown.triage_outcome_weight}
-                  </span>
-                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
-                    Effect: +{selectedFinding.priority_breakdown.effect_impact_weight}
-                  </span>
-                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
-                    Confidence: +{selectedFinding.priority_breakdown.witness_confidence_weight}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Route Evolution */}
-            <div className="p-3.5 bg-brand-bg rounded-xl border border-brand-border space-y-2">
-              <h4 className="text-xs font-bold text-brand-text uppercase tracking-wider font-mono">
-                Route Evolution Context
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-                <div className="p-2.5 bg-brand-surface rounded-lg border border-brand-border">
-                  <span className="text-brand-muted text-[10px] uppercase block font-semibold">Original Endpoint</span>
-                  <span className="text-brand-text font-bold mt-0.5 block truncate">
-                    {selectedFinding.original_route}
-                  </span>
-                </div>
-                <div className="p-2.5 bg-brand-surface rounded-lg border border-brand-border">
-                  <span className="text-brand-muted text-[10px] uppercase block font-semibold">Regressed Endpoint</span>
-                  <span className="text-brand-critical font-bold mt-0.5 block truncate">
-                    {selectedFinding.regressed_route || "Same as original route"}
-                  </span>
-                </div>
+                    {status}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Reproduction Instructions */}
+            {/* Route Transition Visual */}
+            <div className="p-4 bg-brand-bg rounded-2xl border border-brand-border space-y-3">
+              <div className="text-xs font-bold uppercase tracking-wider text-brand-muted">
+                Endpoint Transition Map
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono bg-white p-3 rounded-xl border border-brand-border">
+                <span className="text-brand-text">{selectedFinding.original_route}</span>
+                <ArrowRight className="w-4 h-4 text-brand-critical stroke-[2.5]" />
+                <span className="text-brand-critical font-bold">{selectedFinding.regressed_route || selectedFinding.original_route}</span>
+              </div>
+            </div>
+
+            {/* Attack Evidence & Canary Leak Trace */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-bold text-brand-text uppercase tracking-wider font-mono">
-                  Reproduction Script (Deterministic)
-                </h4>
-                <CopyButton text={selectedFinding.reproduction_steps || ""} label="Copy Commands" />
-              </div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
+                Attack Witness & Observable Canary Leak Trace
+              </h4>
               <CodeBlock
-                code={selectedFinding.reproduction_steps || "# No reproduction script available."}
-                language="bash"
+                code={
+                  typeof selectedFinding.evidence === "object"
+                    ? JSON.stringify(selectedFinding.evidence, null, 2)
+                    : selectedFinding.evidence || "No raw evidence payload attached."
+                }
+                language="json"
               />
             </div>
 
-            {/* Remediation Guidance */}
-            <div className="p-4 rounded-xl bg-brand-success/10 border border-brand-success/30">
-              <h4 className="text-xs font-bold text-brand-success uppercase tracking-wider font-mono mb-1">
-                Remediation Guidance
-              </h4>
-              <p className="text-xs text-brand-text leading-relaxed">
-                {selectedFinding.remediation || "Re-apply authorization check to the candidate endpoint."}
-              </p>
-            </div>
-
-            {/* Investigation Comments & Audit Trail */}
-            <div className="p-4 bg-slate-50 border border-brand-border rounded-xl space-y-3">
-              <h4 className="text-xs font-bold text-brand-text uppercase tracking-wider font-mono">
-                Investigation Notes & Comments ({comments.length})
+            {/* Investigation Notes & Comment Thread */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-brand-primary" />
+                Security Team Investigation Notes ({comments.length})
               </h4>
 
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {comments.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">No investigation comments recorded yet.</p>
+                  <div className="p-3 text-xs text-brand-muted italic bg-brand-bg rounded-xl border border-brand-border">
+                    No investigation notes recorded yet.
+                  </div>
                 ) : (
-                  comments.map((c) => (
-                    <div key={c.id} className="p-2.5 bg-white border border-brand-border rounded-lg text-xs space-y-1">
-                      <div className="flex items-center justify-between text-[10px] text-slate-400">
-                        <span className="font-semibold text-slate-700">{c.author}</span>
+                  comments.map((c, i) => (
+                    <div key={c.id || i} className="p-3 bg-white rounded-xl border border-brand-border shadow-xs text-xs">
+                      <div className="flex items-center justify-between text-[11px] text-brand-muted mb-1">
+                        <span className="font-semibold text-brand-text">{c.author || "SecOps Analyst"}</span>
                         <span>{new Date(c.created_at).toLocaleString()}</span>
                       </div>
-                      <p className="text-slate-800 text-[11px]">{c.comment_text}</p>
+                      <p className="text-brand-text">{c.comment || c.content}</p>
                     </div>
                   ))
                 )}
               </div>
 
-              <form onSubmit={handleAddComment} className="flex gap-2 pt-1">
+              <form onSubmit={handleAddComment} className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Add note or investigation finding..."
+                  placeholder="Add an investigation note..."
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  className="flex-1 text-xs border border-brand-border rounded-md px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                  className="flex-1 text-xs rounded-xl border border-brand-border bg-white px-3 py-2 text-brand-text focus:outline-hidden focus:ring-2 focus:ring-brand-primary"
                 />
-                <Button size="sm" variant="primary" type="submit" loading={submittingComment}>
-                  Add Note
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="primary"
+                  loading={submittingComment}
+                  icon={<Send className="w-3.5 h-3.5" />}
+                >
+                  Post
                 </Button>
               </form>
-
-              {auditTrail.length > 0 && (
-                <div className="pt-2 border-t border-slate-200/60">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 font-semibold block mb-1">
-                    State Transition Audit Trail:
-                  </span>
-                  <div className="space-y-1 text-[10px] font-mono text-slate-500">
-                    {auditTrail.slice(0, 4).map((a) => (
-                      <div key={a.id} className="flex justify-between">
-                        <span>{a.actor}: {a.action} ({a.previous_state} → {a.new_state})</span>
-                        <span>{new Date(a.created_at).toLocaleTimeString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
-            {/* Structured Evidence & SRE Specs */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <h4 className="text-xs font-semibold text-brand-text mb-1.5">
-                  Evidence Pack (Canary Disclosure):
-                </h4>
-                <CodeBlock
-                  code={JSON.stringify(selectedFinding.evidence || {}, null, 2)}
-                  language="json"
-                />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-brand-text mb-1.5">
-                  Witness & SRE Mapping Metadata:
-                </h4>
-                <CodeBlock
-                  code={JSON.stringify(
-                    { witness: selectedFinding.witness, sre: selectedFinding.sre },
-                    null,
-                    2
-                  )}
-                  language="json"
-                />
+            {/* Audit Trail Timeline */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted flex items-center gap-1.5">
+                <History className="w-3.5 h-3.5 text-brand-secondary" />
+                Audit Trail Timeline
+              </h4>
+              <div className="bg-brand-bg rounded-xl p-3 border border-brand-border text-xs space-y-2 max-h-40 overflow-y-auto">
+                {auditTrail.length === 0 ? (
+                  <div className="text-brand-muted italic text-[11px]">No audit events logged.</div>
+                ) : (
+                  auditTrail.map((a, i) => (
+                    <div key={a.id || i} className="flex items-center justify-between text-[11px] border-b border-brand-border/40 pb-1.5 last:border-b-0">
+                      <span className="font-mono text-brand-text font-medium">{a.action || a.event}</span>
+                      <span className="text-brand-muted">{new Date(a.created_at).toLocaleString()}</span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-4 border-t border-brand-border flex items-center justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => onSelectFinding(null)}>
-                Close
+            {/* Navigate to Content-Addressed Evidence */}
+            {onNavigateToEvidence && (
+              <Button
+                variant="outline"
+                className="w-full text-xs shadow-soft-sm"
+                icon={<ExternalLink className="w-3.5 h-3.5 text-brand-primary" />}
+                onClick={() => {
+                  onNavigateToEvidence(selectedFinding.id);
+                  onSelectFinding(null);
+                }}
+              >
+                Inspect Content-Addressed Evidence Record in Vault
               </Button>
-              {onNavigateToEvidence && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  icon={<ExternalLink className="w-4 h-4" />}
-                  onClick={() => onNavigateToEvidence(selectedFinding.id)}
-                >
-                  View in Evidence Store
-                </Button>
-              )}
-            </div>
+            )}
           </div>
         )}
       </Drawer>

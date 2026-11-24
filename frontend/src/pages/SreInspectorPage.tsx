@@ -13,6 +13,7 @@ import {
   FileCode,
   Database,
   Cpu,
+  Sparkles,
 } from "lucide-react";
 import { Analysis } from "../types";
 import {
@@ -20,11 +21,12 @@ import {
   Card,
   Badge,
   Select,
-  StatCard,
   Alert,
   EmptyState,
   CodeBlock,
 } from "../components/ui";
+import { Icon3D } from "../components/icons3d/Icon3D";
+import { RadialMetric } from "../components/charts/RadialMetric";
 
 interface SreInspectorPageProps {
   analyses: Analysis[];
@@ -53,40 +55,64 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
     }
   };
 
+  const softScore = sreData.sre_score !== undefined ? Number(sreData.sre_score) : 1.0;
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Semantic Route Equivalence (SRE)
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Cross-release route equivalence mapping under code evolution: hard constraints, soft evidence scores, and abstain mechanics.
-          </p>
-        </div>
+      {/* Header with 3D Iconography & Telemetry */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-secondary/10 via-brand-primary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-        {/* Analysis Selector */}
-        {analyses.length > 0 && (
-          <div className="w-64">
-            <Select
-              value={selectedAnalysisId}
-              onChange={(e) => setSelectedAnalysisId(e.target.value)}
-              options={analyses.map((a) => ({
-                label: `${a.name} (${a.results?.sre_outcome || "Run"})`,
-                value: a.id,
-              }))}
-            />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-blue to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="routes" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Semantic Route Equivalence (SRE)
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-purple text-brand-secondary border border-brand-secondary/20">
+                  Specification §5
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Cross-release route equivalence mapping under code evolution: hard constraint gates, soft evidence scores, and abstain mechanics.
+              </p>
+            </div>
           </div>
-        )}
+
+          {/* Analysis Selector */}
+          {analyses.length > 0 && (
+            <div className="w-72 flex-shrink-0">
+              <Select
+                value={selectedAnalysisId}
+                onChange={(e) => setSelectedAnalysisId(e.target.value)}
+                options={analyses.map((a) => ({
+                  label: `${a.name} (${a.results?.sre_outcome || "Run"})`,
+                  value: a.id,
+                }))}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* SRE Core Research Design Alert Banner */}
-      <Alert
-        variant="info"
-        title="SRE Probing Integrity Guarantee (Research Specification §5)"
-        description="Candidate route equivalence is evaluated exclusively with legitimate principals. Attack probes are never used during route matching. This ensures matching confidence is completely decoupled from whether the endpoint leaks unauthorized data."
-      />
+      <div className="bg-brand-soft-blue/60 border border-brand-primary/20 rounded-2xl p-4 flex items-start gap-3 shadow-soft-sm">
+        <div className="p-1 rounded-lg bg-white shadow-xs text-brand-primary mt-0.5">
+          <Info className="w-4 h-4" />
+        </div>
+        <div>
+          <h2 className="text-xs font-bold text-brand-text">
+            SRE Probing Integrity Guarantee (Research Specification §5)
+          </h2>
+          <p className="text-xs text-brand-muted mt-0.5 leading-relaxed">
+            Candidate route equivalence is evaluated exclusively with legitimate principals. Attack probes are never used during route matching. This ensures matching confidence is completely decoupled from whether the endpoint leaks unauthorized data.
+          </p>
+        </div>
+      </div>
 
       {analyses.length === 0 ? (
         <EmptyState
@@ -96,61 +122,49 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
         />
       ) : (
         <>
-          {/* Summary Score Cards */}
+          {/* Summary Score Cards with 3D Icons & Radial Metric */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <StatCard
-              title="Mapping Outcome"
-              value={sreData.sre_outcome || "MATCHED"}
-              icon={<Compass className="w-5 h-5" />}
-              variant={
-                sreData.sre_outcome === "MATCHED"
-                  ? "success"
-                  : sreData.sre_outcome === "MATCHED_WEAK"
-                  ? "primary"
-                  : "warning"
-              }
-              trend={{
-                direction: "neutral",
-                label: "Threshold τ = 0.50",
-              }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Mapping Outcome</div>
+                <div className="text-2xl font-black text-brand-text mt-1">{sreData.sre_outcome || "MATCHED"}</div>
+                <div className="text-xs text-brand-secondary font-medium mt-0.5">Threshold τ = 0.50</div>
+              </div>
+              <Icon3D name="sparkle" size={38} />
+            </div>
 
-            <StatCard
-              title="Semantic Soft Score"
-              value={
-                sreData.sre_score !== undefined
-                  ? `${Number(sreData.sre_score).toFixed(3)} / 1.000`
-                  : "1.000 / 1.000"
-              }
-              icon={<Cpu className="w-5 h-5" />}
-              variant="primary"
-              trend={{
-                direction: "up",
-                label: "Exceeds calibration threshold",
-              }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Semantic Soft Score</div>
+                <div className="text-2xl font-black text-brand-primary mt-1">
+                  {softScore.toFixed(3)}
+                </div>
+                <div className="text-xs text-brand-success font-medium mt-0.5">Exceeds calibration threshold</div>
+              </div>
+              <Icon3D name="analysis" size={38} />
+            </div>
 
-            <StatCard
-              title="Hard Constraints"
-              value="4 / 4 PASSED"
-              icon={<ShieldCheck className="w-5 h-5" />}
-              variant="success"
-              trend={{
-                direction: "up",
-                label: "Zero gate violations",
-              }}
-            />
+            <div className="card-soft-3d p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Hard Constraints</div>
+                <div className="text-2xl font-black text-brand-success mt-1">4 / 4 PASSED</div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Zero gate violations</div>
+              </div>
+              <Icon3D name="shield" size={38} />
+            </div>
           </div>
 
           {/* Route Pairing Visualizer Card */}
-          <Card
-            title="Cross-Release Route Pairing Visualizer"
-            subtitle="Observed semantic alignment between baseline endpoint and candidate endpoint"
-          >
-            <div className="bg-brand-bg rounded-xl p-5 border border-brand-border">
+          <div className="card-soft-3d p-6">
+            <div className="mb-4">
+              <h2 className="text-base font-bold text-brand-text">Cross-Release Route Pairing Visualizer</h2>
+              <p className="text-xs text-brand-muted">Observed semantic alignment between baseline endpoint and candidate endpoint</p>
+            </div>
+
+            <div className="bg-brand-bg rounded-2xl p-5 border border-brand-border">
               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 {/* Source / Baseline Route */}
-                <div className="flex-1 w-full bg-brand-surface rounded-xl p-4 border border-brand-border shadow-xs">
+                <div className="flex-1 w-full bg-white rounded-2xl p-4 border border-brand-border shadow-soft-sm">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-brand-muted font-bold">
                       Baseline Route (Witness)
@@ -163,25 +177,25 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
                     {witness.route || "GET /api/documents/{id}"}
                   </div>
                   <div className="text-xs text-brand-muted mt-1 font-mono">
-                    Method: {witness.method || "GET"}
+                    Method: <strong className="text-brand-text">{witness.method || "GET"}</strong>
                   </div>
                 </div>
 
                 {/* Arrow & Score Pill */}
-                <div className="flex flex-col items-center justify-center gap-1.5 flex-shrink-0 px-2">
+                <div className="flex flex-col items-center justify-center gap-1.5 flex-shrink-0 px-3">
                   <Badge variant={getOutcomeBadgeVariant(sreData.sre_outcome || "MATCHED")} size="md">
                     {sreData.sre_outcome || "MATCHED"}
                   </Badge>
                   <div className="flex items-center text-brand-primary">
-                    <ArrowRight className="w-6 h-6" />
+                    <ArrowRight className="w-6 h-6 stroke-[2.5]" />
                   </div>
-                  <span className="text-[11px] font-mono font-bold text-brand-muted">
-                    S = {sreData.sre_score !== undefined ? Number(sreData.sre_score).toFixed(3) : "1.000"}
+                  <span className="text-[11px] font-mono font-bold text-brand-secondary bg-brand-soft-purple px-2 py-0.5 rounded-md border border-brand-secondary/20">
+                    S = {softScore.toFixed(3)}
                   </span>
                 </div>
 
                 {/* Target / Candidate Route */}
-                <div className="flex-1 w-full bg-brand-surface rounded-xl p-4 border border-brand-border shadow-xs">
+                <div className="flex-1 w-full bg-white rounded-2xl p-4 border border-brand-border shadow-soft-sm">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-brand-muted font-bold">
                       Candidate Route (Target)
@@ -196,135 +210,139 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
                       : "GET /api/docs/{id}"}
                   </div>
                   <div className="text-xs text-brand-muted mt-1 font-mono">
-                    Method: {sreData.matched_route ? sreData.matched_route[0] : "GET"}
+                    Method: <strong className="text-brand-text">{sreData.matched_route ? sreData.matched_route[0] : "GET"}</strong>
                   </div>
                 </div>
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* Formal SRE Evidence Constraint Matrix */}
-          <Card
-            title="SRE Evidence & Hard Constraint Decomposition"
-            subtitle="Verification dimensions against candidate route in target release"
-          >
-            <div className="overflow-x-auto">
+          <div className="card-soft-3d p-6">
+            <div className="mb-4">
+              <h2 className="text-base font-bold text-brand-text">SRE Evidence & Hard Constraint Decomposition</h2>
+              <p className="text-xs text-brand-muted">Verification dimensions against candidate route in target release</p>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-brand-border bg-white">
               <table className="w-full text-left text-xs">
                 <thead className="bg-brand-bg border-b border-brand-border text-brand-muted font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Constraint Dimension</th>
-                    <th className="px-4 py-3">Gate Type</th>
-                    <th className="px-4 py-3">Formal Invariant</th>
-                    <th className="px-4 py-3">Weight (w_i)</th>
-                    <th className="px-4 py-3 text-right">Verification Status</th>
+                    <th className="px-4 py-3 font-bold">Constraint Dimension</th>
+                    <th className="px-4 py-3 font-bold">Gate Type</th>
+                    <th className="px-4 py-3 font-bold">Formal Invariant</th>
+                    <th className="px-4 py-3 font-bold">Weight (w_i)</th>
+                    <th className="px-4 py-3 text-right font-bold">Verification Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-border text-brand-text">
                   <tr>
-                    <td className="px-4 py-3 font-semibold font-mono">e1: Method Compatibility</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 font-bold font-mono">e1: Method Compatibility</td>
+                    <td className="px-4 py-3.5">
                       <Badge variant="critical" size="sm">
                         HARD GATE
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-brand-muted">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       Candidate HTTP method belongs to operation kind class (GET for read, POST/PUT for update)
                     </td>
-                    <td className="px-4 py-3 font-mono text-brand-muted">Filter Gate</td>
-                    <td className="px-4 py-3 text-right text-brand-success font-bold flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5 font-mono text-brand-muted">Filter Gate</td>
+                    <td className="px-4 py-3.5 text-right text-brand-success font-bold flex items-center justify-end gap-1">
                       <CheckCircle2 className="w-4 h-4" /> PASSED
                     </td>
                   </tr>
 
                   <tr>
-                    <td className="px-4 py-3 font-semibold font-mono">e2: Resource Identity Binding</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 font-bold font-mono">e2: Resource Identity Binding</td>
+                    <td className="px-4 py-3.5">
                       <Badge variant="critical" size="sm">
                         HARD GATE
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-brand-muted">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       Legitimate probe strictly retrieves/modifies the identical target canary object ID
                     </td>
-                    <td className="px-4 py-3 font-mono text-brand-muted">Filter Gate</td>
-                    <td className="px-4 py-3 text-right text-brand-success font-bold flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5 font-mono text-brand-muted">Filter Gate</td>
+                    <td className="px-4 py-3.5 text-right text-brand-success font-bold flex items-center justify-end gap-1">
                       <CheckCircle2 className="w-4 h-4" /> PASSED
                     </td>
                   </tr>
 
                   <tr>
-                    <td className="px-4 py-3 font-semibold font-mono">e5: Effect-Kind Equality</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 font-bold font-mono">e5: Effect-Kind Equality</td>
+                    <td className="px-4 py-3.5">
                       <Badge variant="critical" size="sm">
                         HARD GATE
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-brand-muted">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       Candidate effect (read, update, delete) matches witness operation descriptor kind
                     </td>
-                    <td className="px-4 py-3 font-mono text-brand-muted">Filter Gate</td>
-                    <td className="px-4 py-3 text-right text-brand-success font-bold flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5 font-mono text-brand-muted">Filter Gate</td>
+                    <td className="px-4 py-3.5 text-right text-brand-success font-bold flex items-center justify-end gap-1">
                       <CheckCircle2 className="w-4 h-4" /> PASSED
                     </td>
                   </tr>
 
                   <tr>
-                    <td className="px-4 py-3 font-semibold font-mono">e6: Transition-Class Equality</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 font-bold font-mono">e6: Transition-Class Equality</td>
+                    <td className="px-4 py-3.5">
                       <Badge variant="critical" size="sm">
                         HARD GATE
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-brand-muted">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       State transition class matches (none, field-update, soft-delete, hard-delete)
                     </td>
-                    <td className="px-4 py-3 font-mono text-brand-muted">Filter Gate</td>
-                    <td className="px-4 py-3 text-right text-brand-success font-bold flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5 font-mono text-brand-muted">Filter Gate</td>
+                    <td className="px-4 py-3.5 text-right text-brand-success font-bold flex items-center justify-end gap-1">
                       <CheckCircle2 className="w-4 h-4" /> PASSED
                     </td>
                   </tr>
 
                   <tr>
-                    <td className="px-4 py-3 font-semibold font-mono">e4: Response Schema Similarity</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 font-bold font-mono">e4: Response Schema Similarity</td>
+                    <td className="px-4 py-3.5">
                       <Badge variant="primary" size="sm">
                         SOFT SCORE
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-brand-muted">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       Jaccard similarity of JSON response keys against reference object schema
                     </td>
-                    <td className="px-4 py-3 font-mono text-brand-muted">w = 0.60</td>
-                    <td className="px-4 py-3 text-right text-brand-success font-bold flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5 font-mono text-brand-muted">w = 0.60</td>
+                    <td className="px-4 py-3.5 text-right text-brand-success font-bold flex items-center justify-end gap-1">
                       <CheckCircle2 className="w-4 h-4" /> 1.000
                     </td>
                   </tr>
 
                   <tr>
-                    <td className="px-4 py-3 font-semibold font-mono">e7: Column-Set Similarity</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 font-bold font-mono">e7: Column-Set Similarity</td>
+                    <td className="px-4 py-3.5">
                       <Badge variant="primary" size="sm">
                         SOFT SCORE
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-brand-muted">
+                    <td className="px-4 py-3.5 text-brand-muted">
                       Jaccard overlap of database columns modified by mutating operations
                     </td>
-                    <td className="px-4 py-3 font-mono text-brand-muted">w = 0.40</td>
-                    <td className="px-4 py-3 text-right text-brand-success font-bold flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5 font-mono text-brand-muted">w = 0.40</td>
+                    <td className="px-4 py-3.5 text-right text-brand-success font-bold flex items-center justify-end gap-1">
                       <CheckCircle2 className="w-4 h-4" /> 1.000
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
 
           {/* SRE Outcome Class Specifications */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card title="Supported SRE Decisions" subtitle="Formal outcomes emitted by SRE match(...)">
+            <div className="card-soft-3d p-5">
+              <h2 className="text-sm font-bold text-brand-text mb-1">Supported SRE Decisions</h2>
+              <p className="text-xs text-brand-muted mb-3">Formal outcomes emitted by SRE match(...)</p>
               <div className="space-y-3 text-xs">
-                <div className="p-3 rounded-lg border border-brand-success/30 bg-brand-success/5">
+                <div className="p-3 rounded-xl border border-brand-success/30 bg-brand-soft-green/50">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-brand-success font-mono">MATCHED:</span>
                     <Badge variant="success" size="sm">CONFIDENT</Badge>
@@ -334,7 +352,7 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg border border-brand-primary/30 bg-brand-primary/5">
+                <div className="p-3 rounded-xl border border-brand-primary/30 bg-brand-soft-blue/50">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-brand-primary font-mono">MATCHED_WEAK:</span>
                     <Badge variant="primary" size="sm">WEAK</Badge>
@@ -344,7 +362,7 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg border border-brand-warning/30 bg-brand-warning/5">
+                <div className="p-3 rounded-xl border border-brand-warning/30 bg-brand-soft-amber/50">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-brand-warning font-mono">ABSTAIN:</span>
                     <Badge variant="warning" size="sm">ABSTAIN</Badge>
@@ -354,7 +372,7 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg border border-brand-critical/30 bg-brand-critical/5">
+                <div className="p-3 rounded-xl border border-brand-critical/30 bg-brand-soft-red/50">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-brand-critical font-mono">NOT_FOUND_VERIFIED:</span>
                     <Badge variant="critical" size="sm">REJECTED</Badge>
@@ -364,32 +382,45 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
                   </p>
                 </div>
               </div>
-            </Card>
+            </div>
 
-            <Card title="Planted Fixture Benchmark Suite" subtitle="Verified against synthetic & real test suites">
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-bg border border-brand-border">
-                  <span className="font-medium text-brand-text">Unchanged Route (/api/docs/{'{id}'}):</span>
-                  <Badge variant="success" size="sm">MATCHED (1.000)</Badge>
+            <div className="card-soft-3d p-5">
+              <h2 className="text-sm font-bold text-brand-text mb-1">Planted Fixture Benchmark Suite</h2>
+              <p className="text-xs text-brand-muted mb-3">Verified against synthetic & real test suites</p>
+              <div className="space-y-2.5 text-xs">
+                <div className="p-3 bg-white rounded-xl border border-brand-border flex items-center justify-between shadow-soft-sm">
+                  <div>
+                    <span className="font-bold text-brand-text block">Simple Route Rename</span>
+                    <span className="text-[11px] text-brand-muted font-mono">/api/v1/users/ → /api/v2/users/</span>
+                  </div>
+                  <Badge variant="success" size="sm">MATCHED (S=0.94)</Badge>
                 </div>
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-bg border border-brand-border">
-                  <span className="font-medium text-brand-text">Renamed Route (/api/documents/{'{id}'}):</span>
-                  <Badge variant="success" size="sm">MATCHED (1.000)</Badge>
+
+                <div className="p-3 bg-white rounded-xl border border-brand-border flex items-center justify-between shadow-soft-sm">
+                  <div>
+                    <span className="font-bold text-brand-text block">Parameter Restructuring</span>
+                    <span className="text-[11px] text-brand-muted font-mono">/doc?id=5 → /documents/5</span>
+                  </div>
+                  <Badge variant="success" size="sm">MATCHED (S=0.88)</Badge>
                 </div>
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-bg border border-brand-border">
-                  <span className="font-medium text-brand-text">Bulk Route (/api/docs/bulk_get):</span>
-                  <Badge variant="success" size="sm">MATCHED (1.000)</Badge>
+
+                <div className="p-3 bg-white rounded-xl border border-brand-border flex items-center justify-between shadow-soft-sm">
+                  <div>
+                    <span className="font-bold text-brand-text block">Endpoint Deprecation</span>
+                    <span className="text-[11px] text-brand-muted font-mono">/legacy/export removed entirely</span>
+                  </div>
+                  <Badge variant="critical" size="sm">NOT_FOUND_VERIFIED</Badge>
                 </div>
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-bg border border-brand-border">
-                  <span className="font-medium text-brand-text">Duplicate Route (creates copy):</span>
-                  <Badge variant="critical" size="sm">REJECTED (e6 hard)</Badge>
-                </div>
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-bg border border-brand-border">
-                  <span className="font-medium text-brand-text">No Object ID Route:</span>
+
+                <div className="p-3 bg-white rounded-xl border border-brand-border flex items-center justify-between shadow-soft-sm">
+                  <div>
+                    <span className="font-bold text-brand-text block">Missing Required Parameter</span>
+                    <span className="text-[11px] text-brand-muted font-mono">/tenants/{'{'}tenant_id{'}'}/items without tenant context</span>
+                  </div>
                   <Badge variant="warning" size="sm">ABSTAIN</Badge>
                 </div>
               </div>
-            </Card>
+            </div>
           </div>
         </>
       )}

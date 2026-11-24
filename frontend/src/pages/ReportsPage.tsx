@@ -25,6 +25,7 @@ import {
   CopyButton,
 } from "../components/ui";
 import { useToast } from "../components/ui/Toast";
+import { Icon3D } from "../components/icons3d/Icon3D";
 
 interface ReportsPageProps {
   selectedProject: Project | null;
@@ -88,19 +89,38 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-          Audit Report Generator
-        </h1>
-        <p className="text-sm text-brand-muted mt-1">
-          Generate comprehensive security compliance, regression verification, and research evaluation reports in multiple formats.
-        </p>
+      {/* Header with 3D Iconography */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-secondary/10 via-brand-primary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-blue to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="reports" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Audit Report Generator
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-purple text-brand-secondary border border-brand-secondary/20">
+                  Compliance & Export
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Generate comprehensive security compliance, regression verification, and research evaluation reports in multiple formats.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Configuration Form */}
-        <Card title="Report Options" subtitle="Configure scope, target project & format">
+        <div className="card-soft-3d p-6">
+          <h2 className="text-base font-bold text-brand-text mb-1">Report Options</h2>
+          <p className="text-xs text-brand-muted mb-4">Configure scope, target project & format</p>
+
           <div className="space-y-4">
             <Select
               label="Report Type"
@@ -115,32 +135,32 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
             />
 
             <div>
-              <label className="block text-xs font-semibold text-brand-text mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
                 Target Application Project
               </label>
-              <div className="p-2.5 rounded-lg bg-brand-bg border border-brand-border text-xs font-mono text-brand-text">
+              <div className="p-3 rounded-xl bg-brand-bg border border-brand-border text-xs font-mono text-brand-text font-semibold">
                 {selectedProject ? `${selectedProject.name} (${selectedProject.framework.toUpperCase()})` : "All Projects"}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-brand-text mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-2">
                 Export Format
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: "markdown", label: "Markdown", icon: <FileText className="w-3.5 h-3.5" /> },
-                  { id: "json", label: "JSON", icon: <FileCode2 className="w-3.5 h-3.5" /> },
-                  { id: "csv", label: "CSV", icon: <Sheet className="w-3.5 h-3.5" /> },
+                  { id: "markdown", label: "Markdown", icon: <FileText className="w-4 h-4" /> },
+                  { id: "json", label: "JSON", icon: <FileCode2 className="w-4 h-4" /> },
+                  { id: "csv", label: "CSV", icon: <Sheet className="w-4 h-4" /> },
                 ].map((fmt) => (
                   <button
                     key={fmt.id}
                     type="button"
                     onClick={() => setFormat(fmt.id)}
-                    className={`p-2.5 rounded-lg border text-xs font-medium text-center transition-all flex flex-col items-center justify-center gap-1 ${
+                    className={`p-3 rounded-xl border text-xs font-semibold text-center transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
                       format === fmt.id
-                        ? "bg-brand-primary text-white border-brand-primary shadow-xs font-semibold"
-                        : "bg-brand-surface text-brand-muted border-brand-border hover:text-brand-text hover:bg-brand-bg"
+                        ? "bg-brand-primary text-white border-brand-primary shadow-soft-sm font-bold"
+                        : "bg-white text-brand-muted border-brand-border hover:text-brand-text hover:bg-brand-bg"
                     }`}
                   >
                     {fmt.icon}
@@ -152,7 +172,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
 
             <Button
               variant="primary"
-              className="w-full mt-2"
+              className="w-full mt-3 shadow-glow"
               onClick={handleGenerate}
               loading={loading}
               icon={<FileOutput className="w-4 h-4" />}
@@ -160,19 +180,21 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
               {loading ? "Compiling Audit Report..." : "Generate Report"}
             </Button>
           </div>
-        </Card>
+        </div>
 
         {/* Right: Generated Report Viewer */}
         <div className="lg:col-span-2">
-          <Card
-            title="Generated Audit Report Document"
-            subtitle={
-              generatedContent
-                ? `Format: ${format.toUpperCase()} | Ready for export & cryptographic signing`
-                : "No report generated yet"
-            }
-            action={
-              generatedContent && (
+          <div className="card-soft-3d p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-base font-bold text-brand-text">Generated Audit Report Document</h2>
+                <p className="text-xs text-brand-muted">
+                  {generatedContent
+                    ? `Format: ${format.toUpperCase()} | Ready for export & cryptographic signing`
+                    : "No report generated yet"}
+                </p>
+              </div>
+              {generatedContent && (
                 <div className="flex items-center gap-2">
                   <CopyButton text={generatedContent} label="Copy Text" />
                   <Button
@@ -180,13 +202,14 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
                     size="xs"
                     icon={<Download className="w-3.5 h-3.5" />}
                     onClick={handleDownload}
+                    className="shadow-soft-sm"
                   >
                     Download File
                   </Button>
                 </div>
-              )
-            }
-          >
+              )}
+            </div>
+
             {generatedContent ? (
               <div className="space-y-4">
                 <CodeBlock
@@ -204,7 +227,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ selectedProject }) => 
                 onAction={handleGenerate}
               />
             )}
-          </Card>
+          </div>
         </div>
       </div>
     </div>

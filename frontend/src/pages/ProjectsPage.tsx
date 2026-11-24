@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Search,
   Globe,
+  Layers,
+  Sparkles,
 } from "lucide-react";
 import { Project } from "../types";
 import { api } from "../services/api";
@@ -32,6 +34,8 @@ import {
   ColumnDef,
 } from "../components/ui";
 import { useToast } from "../components/ui/Toast";
+import { Icon3D } from "../components/icons3d/Icon3D";
+import { CircularProgress } from "../components/charts/CircularProgress";
 
 interface ProjectsPageProps {
   projects: Project[];
@@ -88,6 +92,17 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
     () => projects.reduce((acc, p) => acc + (p.findings_count || 0), 0),
     [projects]
   );
+
+  // Framework counts
+  const frameworkCounts = useMemo(() => {
+    const counts: Record<string, number> = { flask: 0, django: 0, fastapi: 0, express: 0 };
+    projects.forEach((p) => {
+      const fw = (p.framework || "").toLowerCase();
+      if (counts[fw] !== undefined) counts[fw]++;
+      else counts[fw] = 1;
+    });
+    return counts;
+  }, [projects]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,11 +168,14 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       header: "Application Name",
       render: (p) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-xs">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 border border-brand-primary/20 flex items-center justify-center font-bold text-xs text-brand-primary shadow-xs">
             {p.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <div className="font-semibold text-brand-text text-sm hover:text-brand-primary cursor-pointer" onClick={() => onSelectProject(p)}>
+            <div
+              className="font-semibold text-brand-text text-sm hover:text-brand-primary cursor-pointer transition-colors"
+              onClick={() => onSelectProject(p)}
+            >
               {p.name}
             </div>
             <div className="text-xs text-brand-muted font-mono">{p.slug || "no-slug"}</div>
@@ -193,9 +211,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       header: "Findings",
       render: (p) => (
         <span
-          className={`font-mono text-sm font-semibold ${
-            (p.findings_count || 0) > 0 ? "text-brand-critical" : "text-brand-success"
-          }`}
+          className={`font-mono text-sm font-semibold ${(p.findings_count || 0) > 0 ? "text-brand-critical" : "text-brand-success"
+            }`}
         >
           {p.findings_count || 0}
         </span>
@@ -230,64 +247,96 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Monitored Application Repositories
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Manage target web application architectures, framework adapters, and release topologies for authorization analysis.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <Button
-            variant="outline"
-            icon={<Globe className="w-4 h-4" />}
-            onClick={() => setIsOnboardingOpen(true)}
-          >
-            Onboard App (Wizard)
-          </Button>
-          <Button
-            variant="primary"
-            icon={<Plus className="w-4 h-4" />}
-            onClick={() => setIsModalOpen(true)}
-          >
-            Register Application
-          </Button>
+      {/* Page Header with 3D Iconography & Telemetry */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-primary/10 via-brand-secondary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-blue to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="applications" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Monitored Application Repositories
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-blue text-brand-primary border border-brand-primary/20">
+                  {projects.length} Registered
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Manage target web application architectures, framework adapters, and release topologies for automated authorization regression verification.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-shrink-0">
+            <Button
+              variant="outline"
+              icon={<Globe className="w-4 h-4 text-brand-secondary" />}
+              onClick={() => setIsOnboardingOpen(true)}
+              className="shadow-soft-sm border-brand-border hover:border-brand-secondary"
+            >
+              Onboard App (Wizard)
+            </Button>
+            <Button
+              variant="primary"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setIsModalOpen(true)}
+              className="shadow-glow"
+            >
+              Register Application
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* KPI Stat Cards */}
+      {/* KPI Stat Cards with 3D Icons & Progress Indicators */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Monitored Projects"
-          value={projects.length}
-          icon={<FolderGit2 className="w-5 h-5" />}
-          variant="primary"
-        />
-        <StatCard
-          title="Tracked Releases"
-          value={totalReleases}
-          icon={<GitBranch className="w-5 h-5" />}
-          variant="neutral"
-        />
-        <StatCard
-          title="Registered Routes"
-          value={totalRoutes}
-          icon={<Network className="w-5 h-5" />}
-          variant="success"
-        />
-        <StatCard
-          title="Detected Regressions"
-          value={totalFindings}
-          icon={<ShieldAlert className="w-5 h-5" />}
-          variant={totalFindings > 0 ? "critical" : "neutral"}
-        />
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Monitored Apps</div>
+            <div className="text-2xl font-black text-brand-text mt-1">{projects.length}</div>
+            <div className="text-xs text-brand-secondary font-medium mt-0.5">Active Target Repos</div>
+          </div>
+          <Icon3D name="applications" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Tracked Releases</div>
+            <div className="text-2xl font-black text-brand-text mt-1">{totalReleases}</div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">Version Lineages</div>
+          </div>
+          <Icon3D name="releases" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Registered Routes</div>
+            <div className="text-2xl font-black text-brand-text mt-1">{totalRoutes}</div>
+            <div className="text-xs text-brand-success font-medium mt-0.5">Under Policy Guard</div>
+          </div>
+          <Icon3D name="routes" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">BAC Regressions</div>
+            <div className={`text-2xl font-black mt-1 ${totalFindings > 0 ? "text-brand-critical" : "text-brand-success"}`}>
+              {totalFindings}
+            </div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">
+              {totalFindings > 0 ? "Flagged Violations" : "Zero Regressions"}
+            </div>
+          </div>
+          <Icon3D name="shield" size={38} />
+        </div>
       </div>
 
       {/* Filter and Control Bar */}
-      <Card padding="sm">
+      <div className="bg-white rounded-2xl p-4 shadow-soft-sm border border-brand-border">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="flex flex-1 items-center gap-3">
             <div className="w-full max-w-sm">
@@ -297,16 +346,16 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 onChange={setSearchQuery}
               />
             </div>
-            <div className="w-44">
+            <div className="w-48">
               <Select
                 value={frameworkFilter}
                 onChange={(e) => setFrameworkFilter(e.target.value)}
                 options={[
                   { label: "All Frameworks", value: "all" },
-                  { label: "Flask", value: "flask" },
-                  { label: "Django", value: "django" },
-                  { label: "FastAPI", value: "fastapi" },
-                  { label: "Express", value: "express" },
+                  { label: "Flask Adapters", value: "flask" },
+                  { label: "Django Adapters", value: "django" },
+                  { label: "FastAPI Adapters", value: "fastapi" },
+                  { label: "Express / Node", value: "express" },
                 ]}
               />
             </div>
@@ -314,18 +363,17 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
           <div className="flex items-center gap-2">
             <span className="text-xs text-brand-muted font-medium">
-              Showing {filteredProjects.length} of {projects.length}
+              Showing <strong className="text-brand-text">{filteredProjects.length}</strong> of {projects.length}
             </span>
             <div className="border-l border-brand-border h-4 mx-1" />
-            <div className="flex items-center bg-brand-bg rounded-lg p-0.5 border border-brand-border">
+            <div className="flex items-center bg-brand-bg rounded-xl p-1 border border-brand-border">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
-                  viewMode === "grid"
-                    ? "bg-brand-surface text-brand-primary shadow-xs font-semibold"
+                className={`p-1.5 rounded-lg text-xs transition-all ${viewMode === "grid"
+                    ? "bg-white text-brand-primary shadow-soft-sm font-semibold"
                     : "text-brand-muted hover:text-brand-text"
-                }`}
+                  }`}
                 aria-label="Grid view"
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -333,11 +381,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
-                  viewMode === "table"
-                    ? "bg-brand-surface text-brand-primary shadow-xs font-semibold"
+                className={`p-1.5 rounded-lg text-xs transition-all ${viewMode === "table"
+                    ? "bg-white text-brand-primary shadow-soft-sm font-semibold"
                     : "text-brand-muted hover:text-brand-text"
-                }`}
+                  }`}
                 aria-label="Table view"
               >
                 <List className="w-4 h-4" />
@@ -345,7 +392,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Projects Content: Grid or Table */}
       {filteredProjects.length === 0 ? (
@@ -363,30 +410,29 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredProjects.map((proj) => (
-            <Card
+            <div
               key={proj.id}
-              hoverable
-              className="flex flex-col justify-between"
+              className="card-soft-3d p-5 flex flex-col justify-between transition-all duration-300 hover:scale-[1.01]"
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-sm shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-primary/10 via-brand-secondary/5 to-white border border-brand-primary/20 flex items-center justify-center font-black text-brand-primary text-base shadow-soft-sm">
                       {proj.name.substring(0, 2).toUpperCase()}
                     </div>
                     <div>
                       <h3
                         onClick={() => onSelectProject(proj)}
-                        className="text-base font-semibold text-brand-text hover:text-brand-primary cursor-pointer transition-colors"
+                        className="text-base font-bold text-brand-text hover:text-brand-primary cursor-pointer transition-colors"
                       >
                         {proj.name}
                       </h3>
-                      <div className="flex items-center gap-2 mt-0.5">
+                      <div className="flex items-center gap-2 mt-1">
                         <Badge variant={frameworkBadgeVariant(proj.framework)} size="sm">
                           {proj.framework.toUpperCase()}
                         </Badge>
                         {proj.slug && (
-                          <span className="text-[11px] font-mono text-brand-muted">
+                          <span className="text-[11px] font-mono text-brand-muted truncate max-w-[120px]">
                             {proj.slug}
                           </span>
                         )}
@@ -396,32 +442,32 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
                   <button
                     onClick={() => setDeleteConfirm({ id: proj.id, name: proj.name })}
-                    className="p-1 rounded text-brand-muted hover:text-brand-critical transition-colors"
+                    className="p-1.5 rounded-lg text-brand-muted hover:text-brand-critical hover:bg-brand-soft-red/50 transition-colors"
                     title="Delete project"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                <p className="text-xs text-brand-muted mt-3 line-clamp-2 leading-relaxed">
-                  {proj.description || "No project description provided."}
+                <p className="text-xs text-brand-muted mt-3.5 line-clamp-2 leading-relaxed">
+                  {proj.description || "Production web application endpoint mapping under AuthLineage continuous verification."}
                 </p>
 
                 {proj.repo_url && (
-                  <div className="mt-3 flex items-center gap-1.5 text-xs text-brand-muted font-mono truncate">
-                    <ExternalLink className="w-3.5 h-3.5 text-brand-muted flex-shrink-0" />
+                  <div className="mt-3 flex items-center gap-1.5 text-xs text-brand-muted font-mono truncate bg-brand-bg px-2.5 py-1.5 rounded-lg border border-brand-border/60">
+                    <ExternalLink className="w-3.5 h-3.5 text-brand-secondary flex-shrink-0" />
                     <span className="truncate">{proj.repo_url}</span>
                   </div>
                 )}
               </div>
 
-              <div className="mt-5 pt-4 border-t border-brand-border">
-                <div className="grid grid-cols-3 text-center text-xs mb-4">
+              <div className="mt-5 pt-4 border-t border-brand-border/60">
+                <div className="grid grid-cols-3 text-center gap-2 py-2 mb-4 bg-brand-bg/60 rounded-xl border border-brand-border/40">
                   <div>
                     <span className="block font-mono font-bold text-brand-text text-sm">
                       {proj.release_count || 0}
                     </span>
-                    <span className="text-[10px] text-brand-muted uppercase tracking-wider">
+                    <span className="text-[10px] text-brand-muted uppercase tracking-wider font-semibold">
                       Releases
                     </span>
                   </div>
@@ -429,138 +475,161 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                     <span className="block font-mono font-bold text-brand-text text-sm">
                       {proj.route_count || 0}
                     </span>
-                    <span className="text-[10px] text-brand-muted uppercase tracking-wider">
+                    <span className="text-[10px] text-brand-muted uppercase tracking-wider font-semibold">
                       Routes
                     </span>
                   </div>
                   <div>
                     <span
-                      className={`block font-mono font-bold text-sm ${
-                        (proj.findings_count || 0) > 0 ? "text-brand-critical" : "text-brand-success"
-                      }`}
+                      className={`block font-mono font-bold text-sm ${(proj.findings_count || 0) > 0 ? "text-brand-critical" : "text-brand-success"
+                        }`}
                     >
                       {proj.findings_count || 0}
                     </span>
-                    <span className="text-[10px] text-brand-muted uppercase tracking-wider">
+                    <span className="text-[10px] text-brand-muted uppercase tracking-wider font-semibold">
                       Findings
                     </span>
                   </div>
                 </div>
 
                 <Button
-                  variant="outline"
+                  variant="primary"
                   size="sm"
-                  className="w-full text-xs"
+                  className="w-full text-xs shadow-soft-sm"
                   onClick={() => onSelectProject(proj)}
                   icon={<ArrowRight className="w-3.5 h-3.5" />}
                 >
                   Inspect Architecture
                 </Button>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       ) : (
         <DataTable columns={columns} data={filteredProjects} keyExtractor={(p) => p.id} />
       )}
 
-      {/* Modal for Creating Project */}
+      {/* Register Project Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Register Application Target"
-        subtitle="Configure a repository and framework adapter for automated authorization regression analysis"
-        maxWidth="lg"
+        size="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-brand-critical/10 border border-brand-critical/20 text-brand-critical text-xs">
+            <div className="p-3 text-xs bg-brand-soft-red text-brand-critical rounded-xl border border-brand-critical/20 font-medium">
               {error}
             </div>
           )}
 
-          <Input
-            label="Project Name *"
-            placeholder="e.g. Identity & Access Service"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            required
-            helperText="Human-readable identifier for this application repository."
-          />
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Application Name *
+            </label>
+            <Input
+              placeholder="e.g. Acme Core API"
+              value={formData.name}
+              onChange={(e) => {
+                const name = e.target.value;
+                setFormData({
+                  ...formData,
+                  name,
+                  slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                });
+              }}
+              required
+            />
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Slug Identifier
+            </label>
+            <Input
+              placeholder="e.g. acme-core-api"
+              value={formData.slug}
+              onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Backend Framework Architecture
+            </label>
             <Select
-              label="Framework Adapter *"
               value={formData.framework}
               onChange={(e) => setFormData({ ...formData, framework: e.target.value })}
               options={[
-                { label: "Flask (Werkzeug URL Map)", value: "flask" },
-                { label: "Django (URLconf Resolver)", value: "django" },
-                { label: "FastAPI (OpenAPI / Starlette)", value: "fastapi" },
-                { label: "Express (Node.js Route Stack)", value: "express" },
+                { label: "Flask (Python)", value: "flask" },
+                { label: "Django (Python)", value: "django" },
+                { label: "FastAPI (Python ASGI)", value: "fastapi" },
+                { label: "Express.js (Node)", value: "express" },
               ]}
-              helperText="Determines AST route extraction and handler introspection."
-            />
-
-            <Input
-              label="Project Slug (Optional)"
-              placeholder="e.g. id-service"
-              value={formData.slug}
-              onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-              helperText="Unique URL-safe identifier for CLI and API queries."
             />
           </div>
 
-          <Input
-            label="Repository URL or Local Path"
-            placeholder="e.g. https://github.com/org/repo or local://fixtures/app"
-            value={formData.repo_url}
-            onChange={(e) => setFormData({ ...formData, repo_url: e.target.value })}
-            helperText="Source repository location for release checkout and commit bisection."
-          />
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Git Repository URL (Optional)
+            </label>
+            <Input
+              placeholder="https://github.com/org/repo.git"
+              value={formData.repo_url}
+              onChange={(e) => setFormData({ ...formData, repo_url: e.target.value })}
+            />
+          </div>
 
           <div>
-            <label className="block text-xs font-semibold text-brand-text mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
               Description
             </label>
             <textarea
+              className="w-full text-xs rounded-xl border border-brand-border bg-white p-3 text-brand-text focus:outline-hidden focus:ring-2 focus:ring-brand-primary"
               rows={3}
+              placeholder="Describe the application scope, authorization model, and target services..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Authorization scope, user role definitions, sensitive data boundaries..."
-              className="w-full text-xs px-3 py-2 rounded-lg border border-brand-border bg-brand-surface text-brand-text focus:ring-2 focus:ring-brand-primary focus:outline-none transition-colors"
             />
           </div>
 
-          <div className="pt-3 border-t border-brand-border flex justify-end gap-2">
-            <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-brand-border">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsModalOpen(false)}
+            >
               Cancel
             </Button>
-            <Button variant="primary" type="submit" loading={submitting}>
-              Register Project
+            <Button
+              type="submit"
+              variant="primary"
+              loading={submitting}
+            >
+              Register Target
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Application Onboarding Wizard Modal */}
+      {/* Onboarding Wizard Modal */}
       <OnboardingWizardModal
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
-        onProjectCreated={(newProject) => {
+        onComplete={() => {
+          setIsOnboardingOpen(false);
           onRefresh();
-          onSelectProject(newProject);
         }}
       />
 
-      {/* Confirmation Dialog for Project Deletion */}
+      {/* Delete Confirmation Dialog */}
       <ConfirmDialog
         isOpen={!!deleteConfirm}
         onClose={() => setDeleteConfirm(null)}
         onConfirm={handleDelete}
-        title="Delete Monitored Project"
-        description={`Are you sure you want to delete "${deleteConfirm?.name}"? All associated release manifests, discovered routes, and historical triage findings will be permanently removed.`}
-        confirmLabel="Delete Project"
+        title="Delete Monitored Application"
+        message={`Are you sure you want to delete "${deleteConfirm?.name}"? All associated releases, extracted routes, SRE pairs, and verification findings will be permanently removed.`}
+        confirmLabel="Delete Application"
         variant="critical"
       />
     </div>

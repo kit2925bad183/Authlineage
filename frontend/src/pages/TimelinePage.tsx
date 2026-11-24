@@ -13,6 +13,7 @@ import {
   FileText,
   Search,
   RotateCw,
+  Sparkles,
 } from "lucide-react";
 import { Project, Release } from "../types";
 import { api } from "../services/api";
@@ -27,6 +28,7 @@ import {
   CodeBlock,
 } from "../components/ui";
 import { useToast } from "../components/ui/Toast";
+import { Icon3D } from "../components/icons3d/Icon3D";
 
 interface TimelinePageProps {
   selectedProject: Project | null;
@@ -141,38 +143,57 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Regression Timeline & Bisection Localization
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Chronological authorization policy evolution, transition points, and bisection localization bounds.
-          </p>
-        </div>
+      {/* Header with 3D Iconography & Action */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-secondary/10 via-brand-primary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-        <Button
-          variant="primary"
-          icon={running ? <RotateCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-          onClick={runBisection}
-          loading={running}
-        >
-          Run Bisection Localization
-        </Button>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-purple to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="timeline" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Regression Timeline & Bisection Localization
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-purple text-brand-secondary border border-brand-secondary/20">
+                  Specification §7
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Chronological authorization policy evolution, transition points, and binary search bisection localization bounds.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variant="primary"
+            icon={running ? <RotateCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+            onClick={runBisection}
+            loading={running}
+            className="shadow-glow flex-shrink-0"
+          >
+            Run Bisection Localization
+          </Button>
+        </div>
       </div>
 
       {errorMsg && (
-        <Alert variant="critical" title="Bisection Error" description={errorMsg} />
+        <div className="p-4 text-xs bg-brand-soft-red text-brand-critical rounded-2xl border border-brand-critical/20 font-medium">
+          {errorMsg}
+        </div>
       )}
 
       {/* Active Localization Verdict Card */}
       {activeResult && (
-        <Card
-          title="Active Localization Verdict"
-          subtitle={`Algorithm: Bisection ${activeResult.algorithm_version || "1.0.0"}`}
-          action={
-            runs.length > 1 ? (
+        <div className="card-soft-3d p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-brand-text">Active Localization Verdict</h2>
+              <p className="text-xs text-brand-muted">Algorithm: Bisection {activeResult.algorithm_version || "1.0.0"}</p>
+            </div>
+            {runs.length > 1 && (
               <div className="w-64">
                 <Select
                   value={selectedRunId}
@@ -187,185 +208,147 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
                   }))}
                 />
               </div>
-            ) : undefined
-          }
-        >
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard
-                title="Bisection Outcome"
-                value={activeResult.outcome}
-                variant={
-                  activeResult.outcome === "LOCALIZED"
-                    ? "critical"
-                    : activeResult.outcome === "AMBIGUOUS_RANGE"
-                      ? "warning"
-                      : "success"
-                }
-                trend={{
-                  direction: "neutral",
-                  label: "Verdict Status",
-                }}
-              />
-
-              <StatCard
-                title="First Affected Release"
-                value={activeResult.first_affected_release || "None (Ambiguous)"}
-                variant={activeResult.first_affected_release ? "critical" : "neutral"}
-                trend={{
-                  direction: "neutral",
-                  label: "Regression Point",
-                }}
-              />
-
-              <StatCard
-                title="Last Unaffected Release"
-                value={activeResult.previous_unaffected_release || "None"}
-                variant="success"
-                trend={{
-                  direction: "neutral",
-                  label: "Known Safe Baseline",
-                }}
-              />
-
-              <StatCard
-                title="Search Scope"
-                value={`${activeResult.releases_evaluated?.length || 0} eval / ${activeResult.releases_skipped?.length || 0
-                  } skip`}
-                variant="primary"
-                trend={{
-                  direction: "neutral",
-                  label: `Bounds: [${activeResult.lower_bound || "0"}, ${activeResult.upper_bound || "n"}]`,
-                }}
-              />
-            </div>
-
-            {/* Reasoning Trace Log */}
-            {activeResult.reasoning_trace && activeResult.reasoning_trace.length > 0 && (
-              <div>
-                <h4 className="text-xs font-semibold text-brand-text mb-2">
-                  Bisection Reasoning Trace & Invariant Reductions:
-                </h4>
-                <div className="bg-brand-text text-brand-bg rounded-xl p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto">
-                  {activeResult.reasoning_trace.map((t: string, i: number) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <span className="text-brand-muted">{i + 1}.</span>
-                      <span className="text-brand-bg leading-relaxed">{t}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             )}
           </div>
-        </Card>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="card-soft-3d p-4 flex items-center justify-between bg-white">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Bisection Outcome</div>
+                <div className={`text-2xl font-black mt-1 ${activeResult.outcome === "LOCALIZED" ? "text-brand-critical" : activeResult.outcome === "AMBIGUOUS_RANGE" ? "text-brand-warning" : "text-brand-success"}`}>
+                  {activeResult.outcome}
+                </div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Verdict Status</div>
+              </div>
+              <Icon3D name="shield" size={38} />
+            </div>
+
+            <div className="card-soft-3d p-4 flex items-center justify-between bg-white">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">First Affected Release</div>
+                <div className="text-xl font-black text-brand-critical mt-1 font-mono">
+                  {activeResult.first_affected_release || "None"}
+                </div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Regression Introduction Point</div>
+              </div>
+              <Icon3D name="findings" size={38} />
+            </div>
+
+            <div className="card-soft-3d p-4 flex items-center justify-between bg-white">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Last Safe Release</div>
+                <div className="text-xl font-black text-brand-success mt-1 font-mono">
+                  {activeResult.previous_unaffected_release || "None"}
+                </div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">Known Safe Baseline</div>
+              </div>
+              <Icon3D name="sparkle" size={38} />
+            </div>
+
+            <div className="card-soft-3d p-4 flex items-center justify-between bg-white">
+              <div>
+                <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Search Scope</div>
+                <div className="text-xl font-black text-brand-primary mt-1 font-mono">
+                  {activeResult.releases_evaluated?.length || 0} eval
+                </div>
+                <div className="text-xs text-brand-muted font-medium mt-0.5">
+                  Bounds: [{activeResult.lower_bound || "0"}, {activeResult.upper_bound || "n"}]
+                </div>
+              </div>
+              <Icon3D name="timeline" size={38} />
+            </div>
+          </div>
+
+          {/* Explanation Banner */}
+          {activeResult.explanation && (
+            <div className="p-4 bg-brand-bg rounded-2xl border border-brand-border text-xs text-brand-text">
+              <span className="font-bold text-brand-primary block mb-1">Formal Proof / Localization Rationale:</span>
+              <p className="font-mono text-[11px] leading-relaxed text-brand-muted">
+                {activeResult.explanation}
+              </p>
+            </div>
+          )}
+        </div>
       )}
 
-      {/* Timeline Card */}
-      <Card
-        title={`Release Chronology & Provenance — ${selectedProject?.name || "Target App"}`}
-        subtitle="Sequential commit lineage tracking authorization invariant transitions"
-      >
+      {/* Chronological Release Bisection Visualization */}
+      <div className="card-soft-3d p-6">
+        <div className="mb-4">
+          <h2 className="text-base font-bold text-brand-text">Chronological Bisection Path</h2>
+          <p className="text-xs text-brand-muted">Visual trace of evaluated releases, safe boundaries, and isolated regression commits</p>
+        </div>
+
         {releases.length === 0 ? (
           <EmptyState
             icon={<GitBranch className="w-10 h-10" />}
-            title="No releases in project"
-            description="Register vulnerable, fixed, and subsequent releases to view the authorization timeline."
+            title="No releases available"
+            description="Register releases in the application repository to run automated regression localization."
           />
         ) : (
-          <div className="relative border-l-2 border-brand-border ml-4 pl-6 space-y-8 py-2">
-            {releases.map((rel) => {
-              const isVuln = rel.role === "vulnerable";
-              const isFixed = rel.role === "fixed";
-              const isFirstAffected = activeResult?.first_affected_release === rel.id;
-              const isPrevSafe = activeResult?.previous_unaffected_release === rel.id;
+          <div className="relative pt-4 pb-6 overflow-x-auto">
+            <div className="flex items-center gap-4 min-w-[700px]">
+              {releases.map((rel, idx) => {
+                const isFirstAffected = activeResult?.first_affected_release === rel.id || activeResult?.first_affected_release === rel.version;
+                const isLastSafe = activeResult?.previous_unaffected_release === rel.id || activeResult?.previous_unaffected_release === rel.version;
+                const isEvaluated = activeResult?.releases_evaluated?.includes(rel.id);
 
-              return (
-                <div key={rel.id} className="relative group">
-                  {/* Node icon on line */}
-                  <div
-                    className={`absolute -left-[33px] top-1 w-5 h-5 rounded-full border-2 bg-brand-surface flex items-center justify-center ${isFirstAffected
-                        ? "border-brand-critical bg-brand-critical/20 ring-4 ring-brand-critical/20"
-                        : isVuln
-                          ? "border-brand-critical"
-                          : isFixed
-                            ? "border-brand-success"
-                            : "border-brand-primary"
-                      }`}
-                  >
+                return (
+                  <React.Fragment key={rel.id}>
                     <div
-                      className={`w-2 h-2 rounded-full ${isFirstAffected
-                          ? "bg-brand-critical"
-                          : isVuln
-                            ? "bg-brand-critical"
-                            : isFixed
-                              ? "bg-brand-success"
-                              : "bg-brand-primary"
-                        }`}
-                    />
-                  </div>
-
-                  <div
-                    className={`border rounded-xl p-4 space-y-2 transition-all ${isFirstAffected
-                        ? "bg-brand-critical/5 border-brand-critical/40 shadow-xs"
-                        : "bg-brand-bg/60 border-brand-border"
+                      className={`flex-1 p-4 rounded-2xl border transition-all duration-200 ${
+                        isFirstAffected
+                          ? "bg-brand-soft-red border-brand-critical/60 shadow-md ring-2 ring-brand-critical/30"
+                          : isLastSafe
+                          ? "bg-brand-soft-green border-brand-success/60 shadow-md ring-2 ring-brand-success/30"
+                          : isEvaluated
+                          ? "bg-white border-brand-primary/40 shadow-soft-sm"
+                          : "bg-white border-brand-border"
                       }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-brand-text">
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-mono font-bold text-sm text-brand-text">
                           {rel.version}
                         </span>
-                        <span className="text-xs text-brand-muted font-mono">({rel.tag})</span>
-                        <Badge
-                          variant={isVuln ? "critical" : isFixed ? "success" : "subtle"}
-                          size="sm"
-                        >
-                          {rel.role.toUpperCase()}
-                        </Badge>
-                        {isFirstAffected && (
-                          <Badge variant="critical" size="sm">
-                            REGRESSION PINPOINT (LOCALIZED)
-                          </Badge>
-                        )}
-                        {isPrevSafe && (
-                          <Badge variant="success" size="sm">
-                            LAST VERIFIED SAFE
-                          </Badge>
+                        {isFirstAffected ? (
+                          <Badge variant="critical" size="sm">REGRESSION</Badge>
+                        ) : isLastSafe ? (
+                          <Badge variant="success" size="sm">SAFE</Badge>
+                        ) : (
+                          <Badge variant="neutral" size="sm">{rel.role.toUpperCase()}</Badge>
                         )}
                       </div>
 
-                      <span className="text-[11px] font-mono text-brand-muted">
-                        Commit: {rel.commit_hash?.substring(0, 8) || "N/A"}
-                      </span>
+                      <div className="space-y-1 text-xs text-brand-muted">
+                        <div className="flex items-center gap-1 font-mono text-[11px]">
+                          <GitCommit className="w-3.5 h-3.5 text-brand-muted flex-shrink-0" />
+                          <span className="truncate">{rel.commit_hash?.substring(0, 8) || "N/A"}</span>
+                        </div>
+                        <div className="text-[11px] pt-1">
+                          {isFirstAffected && (
+                            <span className="text-brand-critical font-bold">First Flawed Commit</span>
+                          )}
+                          {isLastSafe && (
+                            <span className="text-brand-success font-bold">Last Verified Invariant</span>
+                          )}
+                          {!isFirstAffected && !isLastSafe && (
+                            <span>{isEvaluated ? "Evaluated in Step" : "Skipped via bounds"}</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    <p className="text-xs text-brand-muted leading-relaxed">
-                      {isVuln
-                        ? "Baseline flawed access control: unauthenticated or unauthorized principal permitted to perform sensitive operation."
-                        : isFixed
-                          ? "Authorization fix introduced: establishes reference policy and isolates witness flip-set."
-                          : rel.version.includes("direct")
-                            ? "Vulnerability re-introduced: access guard removed from route."
-                            : rel.version.includes("moved")
-                              ? "Regression via route migration: route moved to new URL template without access check."
-                              : rel.version.includes("bulk")
-                                ? "Regression via bulk endpoint: /api/docs/bulk_get bypasses authorization check."
-                                : rel.version.includes("intended")
-                                  ? "Intended policy expansion: legitimate tenant access enabled with tests and release notes."
-                                  : "Candidate release under monitoring."}
-                    </p>
-
-                    <div className="pt-2 border-t border-brand-border flex items-center justify-between text-[11px] text-brand-muted font-mono">
-                      <span>Introspected Endpoints: {rel.route_count || 0}</span>
-                      <span>Build Status: {rel.status}</span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                    {idx < releases.length - 1 && (
+                      <div className="flex items-center justify-center text-brand-secondary flex-shrink-0">
+                        <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+                      </div>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 };

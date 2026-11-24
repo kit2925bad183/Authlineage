@@ -13,6 +13,7 @@ import {
   ChevronRight,
   AlertCircle,
   Eye,
+  Sparkles,
 } from "lucide-react";
 import { Project, Release } from "../types";
 import { api } from "../services/api";
@@ -24,12 +25,13 @@ import {
   Select,
   Input,
   EmptyState,
-  StatCard,
   CodeBlock,
   DataTable,
   ColumnDef,
 } from "../components/ui";
 import { useToast } from "../components/ui/Toast";
+import { Icon3D } from "../components/icons3d/Icon3D";
+import { ComparisonBar } from "../components/charts/ComparisonBar";
 
 interface ReleasesPageProps {
   selectedProject: Project | null;
@@ -145,7 +147,7 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
       header: "Commit Hash",
       render: (rel) =>
         rel.commit_hash ? (
-          <span className="font-mono text-xs px-2 py-0.5 rounded bg-brand-bg border border-brand-border text-brand-text">
+          <span className="font-mono text-xs px-2 py-0.5 rounded-lg bg-brand-bg border border-brand-border text-brand-text">
             {rel.commit_hash.substring(0, 8)}
           </span>
         ) : (
@@ -192,101 +194,143 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-text">
-            Release Topologies — {selectedProject?.name || "All Applications"}
-          </h1>
-          <p className="text-sm text-brand-muted mt-1">
-            Track vulnerable, fixed, and candidate release snapshots with Git commit lineage and authorization policy provenance.
-          </p>
+      {/* Header with 3D Icon & Context */}
+      <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-3d border border-brand-border">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-gradient-to-bl from-brand-secondary/10 via-brand-primary/5 to-transparent rounded-full blur-2xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-brand-soft-purple to-white shadow-soft-sm border border-brand-border">
+              <Icon3D name="releases" size={44} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-text">
+                  Release Topologies — {selectedProject?.name || "All Applications"}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-soft-purple text-brand-secondary border border-brand-secondary/20">
+                  {releases.length} Versions
+                </span>
+              </div>
+              <p className="text-sm text-brand-muted mt-1 max-w-2xl">
+                Track vulnerable, fixed, and candidate release snapshots with Git commit lineage and authorization policy provenance.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variant="primary"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={() => setIsModalOpen(true)}
+            disabled={!selectedProject}
+            className="shadow-glow flex-shrink-0"
+          >
+            Register Release
+          </Button>
         </div>
-        <Button
-          variant="primary"
-          icon={<Plus className="w-4 h-4" />}
-          onClick={() => setIsModalOpen(true)}
-          disabled={!selectedProject}
-        >
-          Register Release
-        </Button>
       </div>
 
-      {/* KPI Stats */}
+      {/* KPI Stats with 3D Icons */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Releases"
-          value={releases.length}
-          icon={<GitBranch className="w-5 h-5" />}
-          variant="primary"
-        />
-        <StatCard
-          title="Vulnerable Baselines"
-          value={releases.filter((r) => r.role === "vulnerable").length}
-          icon={<AlertCircle className="w-5 h-5" />}
-          variant="critical"
-        />
-        <StatCard
-          title="Fixed References"
-          value={releases.filter((r) => r.role === "fixed").length}
-          icon={<CheckCircle2 className="w-5 h-5" />}
-          variant="success"
-        />
-        <StatCard
-          title="Candidates Analyzed"
-          value={releases.filter((r) => r.role === "later").length}
-          icon={<Clock className="w-5 h-5" />}
-          variant="neutral"
-        />
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Total Releases</div>
+            <div className="text-2xl font-black text-brand-text mt-1">{releases.length}</div>
+            <div className="text-xs text-brand-primary font-medium mt-0.5">Topological Snapshots</div>
+          </div>
+          <Icon3D name="releases" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Vulnerable Baselines</div>
+            <div className="text-2xl font-black text-brand-critical mt-1">
+              {releases.filter((r) => r.role === "vulnerable").length}
+            </div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">Flawed Reference Points</div>
+          </div>
+          <Icon3D name="shield" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Fixed References</div>
+            <div className="text-2xl font-black text-brand-success mt-1">
+              {releases.filter((r) => r.role === "fixed").length}
+            </div>
+            <div className="text-xs text-brand-muted font-medium mt-0.5">Authoritative Fixes</div>
+          </div>
+          <Icon3D name="sparkle" size={38} />
+        </div>
+
+        <div className="card-soft-3d p-4 flex items-center justify-between">
+          <div>
+            <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Candidates Analyzed</div>
+            <div className="text-2xl font-black text-brand-text mt-1">
+              {releases.filter((r) => r.role === "later").length}
+            </div>
+            <div className="text-xs text-brand-secondary font-medium mt-0.5">Under SRE Evaluation</div>
+          </div>
+          <Icon3D name="timeline" size={38} />
+        </div>
       </div>
 
       {/* Release Timeline Progression */}
       {releases.length > 0 && (
-        <Card
-          title="Release Lineage Timeline"
-          subtitle="Sequential progression from vulnerable baseline to candidate releases"
-        >
+        <div className="card-soft-3d p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-base font-bold text-brand-text">Release Lineage Timeline</h2>
+              <p className="text-xs text-brand-muted">Sequential progression from vulnerable baseline to candidate releases</p>
+            </div>
+            <span className="text-xs font-mono font-medium text-brand-muted bg-brand-bg px-2.5 py-1 rounded-lg border border-brand-border">
+              {releases.length} nodes in graph
+            </span>
+          </div>
+
           <div className="relative pt-2 pb-4 overflow-x-auto">
             <div className="flex items-center gap-4 min-w-[650px]">
               {releases.map((rel, idx) => (
                 <React.Fragment key={rel.id}>
-                  <div className="flex-1 bg-brand-bg border border-brand-border rounded-xl p-3.5 shadow-xs hover:border-brand-primary/40 transition-colors">
-                    <div className="flex items-center justify-between mb-2">
+                  <div className="flex-1 bg-white border border-brand-border rounded-2xl p-4 shadow-soft-sm hover:border-brand-primary/40 hover:shadow-card-hover transition-all duration-200">
+                    <div className="flex items-center justify-between mb-2.5">
                       <span className="font-bold text-sm text-brand-text font-mono">
                         {rel.version}
                       </span>
                       {getRoleBadge(rel.role)}
                     </div>
-                    <div className="space-y-1 text-xs text-brand-muted">
-                      <div className="flex items-center gap-1 font-mono text-[11px]">
-                        <GitCommit className="w-3 h-3 text-brand-muted flex-shrink-0" />
-                        <span>{rel.commit_hash?.substring(0, 8) || "N/A"}</span>
+                    <div className="space-y-1.5 text-xs text-brand-muted">
+                      <div className="flex items-center gap-1.5 font-mono text-[11px] bg-brand-bg px-2 py-1 rounded-md">
+                        <GitCommit className="w-3.5 h-3.5 text-brand-muted flex-shrink-0" />
+                        <span className="truncate">{rel.commit_hash?.substring(0, 8) || "N/A"}</span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Network className="w-3 h-3 text-brand-muted flex-shrink-0" />
-                        <span>{rel.route_count || 0} routes</span>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-[11px] text-brand-muted">Introspected routes:</span>
+                        <span className="font-mono font-bold text-brand-text">{rel.route_count || 0}</span>
                       </div>
                     </div>
                   </div>
                   {idx < releases.length - 1 && (
-                    <div className="flex items-center justify-center text-brand-muted flex-shrink-0">
-                      <ArrowRight className="w-5 h-5" />
+                    <div className="flex items-center justify-center text-brand-secondary flex-shrink-0">
+                      <ArrowRight className="w-5 h-5 stroke-[2.5]" />
                     </div>
                   )}
                 </React.Fragment>
               ))}
             </div>
           </div>
-        </Card>
+        </div>
       )}
 
-      {/* Side-by-side Release Comparison Tool */}
+      {/* Side-by-side Release Comparison Tool with ComparisonBar */}
       {releases.length >= 2 && (
-        <Card
-          title="Release Delta & Comparison Inspector"
-          subtitle="Compare route counts, policy models, and commit intervals between two release snapshots"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div className="card-soft-3d p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-brand-text">Release Delta & Comparison Inspector</h2>
+            <p className="text-xs text-brand-muted">Compare route counts, policy models, and commit intervals between two release snapshots</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
             <Select
               label="Baseline Release (Reference)"
               value={compareSourceId}
@@ -314,46 +358,58 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
           </div>
 
           {sourceRelease && targetRelease ? (
-            <div className="bg-brand-bg rounded-xl p-4 border border-brand-border">
+            <div className="bg-brand-bg rounded-2xl p-5 border border-brand-border space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                <div className="bg-brand-surface p-3 rounded-lg border border-brand-border">
-                  <span className="text-xs text-brand-muted uppercase font-semibold">Route Delta</span>
-                  <div className="text-lg font-bold font-mono text-brand-text mt-1">
+                <div className="bg-white p-4 rounded-xl border border-brand-border shadow-soft-sm">
+                  <span className="text-[11px] text-brand-muted uppercase font-bold tracking-wider">Route Delta</span>
+                  <div className="text-xl font-black font-mono text-brand-text mt-1">
                     {(targetRelease.route_count || 0) - (sourceRelease.route_count || 0) > 0 ? "+" : ""}
                     {(targetRelease.route_count || 0) - (sourceRelease.route_count || 0)} routes
                   </div>
-                  <span className="text-[11px] text-brand-muted">
+                  <span className="text-xs text-brand-muted mt-0.5 block">
                     {sourceRelease.route_count || 0} → {targetRelease.route_count || 0}
                   </span>
                 </div>
 
-                <div className="bg-brand-surface p-3 rounded-lg border border-brand-border">
-                  <span className="text-xs text-brand-muted uppercase font-semibold">Topology Transition</span>
-                  <div className="flex items-center justify-center gap-2 mt-1">
-                    <span className="text-xs font-semibold">{sourceRelease.role.toUpperCase()}</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-brand-muted" />
-                    <span className="text-xs font-semibold text-brand-primary">
+                <div className="bg-white p-4 rounded-xl border border-brand-border shadow-soft-sm">
+                  <span className="text-[11px] text-brand-muted uppercase font-bold tracking-wider">Topology Transition</span>
+                  <div className="flex items-center justify-center gap-2 mt-2">
+                    <span className="text-xs font-bold text-brand-text">{sourceRelease.role.toUpperCase()}</span>
+                    <ChevronRight className="w-4 h-4 text-brand-secondary" />
+                    <span className="text-xs font-bold text-brand-primary">
                       {targetRelease.role.toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-[11px] text-brand-muted">SRE Candidate Pair</span>
+                  <span className="text-xs text-brand-muted mt-1 block">SRE Candidate Pair</span>
                 </div>
 
-                <div className="bg-brand-surface p-3 rounded-lg border border-brand-border">
-                  <span className="text-xs text-brand-muted uppercase font-semibold">Git Commit Distance</span>
-                  <div className="text-sm font-mono font-bold text-brand-text mt-1 truncate">
+                <div className="bg-white p-4 rounded-xl border border-brand-border shadow-soft-sm">
+                  <span className="text-[11px] text-brand-muted uppercase font-bold tracking-wider">Git Commit Distance</span>
+                  <div className="text-sm font-mono font-bold text-brand-text mt-2 truncate">
                     {sourceRelease.commit_hash?.substring(0, 7)}..{targetRelease.commit_hash?.substring(0, 7)}
                   </div>
-                  <span className="text-[11px] text-brand-success font-medium">Bisection Ready</span>
+                  <span className="text-xs text-brand-success font-semibold mt-1 block">Bisection Ready</span>
                 </div>
+              </div>
+
+              {/* Visual Invariant Comparison Bar */}
+              <div className="bg-white p-4 rounded-xl border border-brand-border shadow-soft-sm">
+                <ComparisonBar
+                  label="Introspected Endpoints Delta"
+                  baseline={sourceRelease.route_count || 0}
+                  candidate={targetRelease.route_count || 0}
+                  max={Math.max((sourceRelease.route_count || 1), (targetRelease.route_count || 1)) * 1.3}
+                  baselineLabel={`v${sourceRelease.version} (${sourceRelease.role})`}
+                  candidateLabel={`v${targetRelease.version} (${targetRelease.role})`}
+                />
               </div>
             </div>
           ) : (
-            <div className="text-center py-4 text-xs text-brand-muted bg-brand-bg rounded-xl border border-dashed border-brand-border">
-              Select both a baseline and a target release above to inspect architectural deltas.
+            <div className="text-center py-6 text-xs text-brand-muted bg-brand-bg rounded-2xl border border-dashed border-brand-border">
+              Select both a baseline and a candidate release above to inspect architectural deltas and commit distance.
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {/* Releases Table */}
@@ -370,7 +426,9 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
           onAction={selectedProject ? () => setIsModalOpen(true) : undefined}
         />
       ) : (
-        <DataTable columns={columns} data={releases} keyExtractor={(r) => r.id} />
+        <div className="bg-white rounded-2xl shadow-soft-sm border border-brand-border overflow-hidden">
+          <DataTable columns={columns} data={releases} keyExtractor={(r) => r.id} />
+        </div>
       )}
 
       {/* Inspect Release Config Modal */}
@@ -402,14 +460,14 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
               />
             </div>
 
-            <div className="p-3.5 rounded-lg bg-brand-primary/5 border border-brand-primary/20 text-xs text-brand-text space-y-1">
+            <div className="p-3.5 rounded-xl bg-brand-soft-blue border border-brand-primary/20 text-xs text-brand-text space-y-1">
               <span className="font-bold text-brand-primary">Provenance Semantic Context:</span>
               <p className="text-[11px] leading-relaxed text-brand-muted">
                 {selectedRelease.role === "vulnerable"
                   ? "Baseline release where authorization guard was flawed, missing, or permitted unauthorized principals."
                   : selectedRelease.role === "fixed"
-                  ? "Reference fix release establishing the witness flip-set (strictly denies unauthorized requests and sets oracle expected status)."
-                  : "Later candidate release subject to semantic route equivalence (SRE) and policy evolution triage."}
+                  ? "Authoritative reference release demonstrating intended authorization guard after vulnerability remediation."
+                  : "Release candidate undergoing automated Semantic Route Equivalence mapping and Policy Evolution Triage."}
               </p>
             </div>
           </div>
@@ -420,78 +478,93 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Register Release Snapshot"
-        subtitle={`Adding release topology to project: ${selectedProject?.name}`}
-        maxWidth="lg"
+        title="Register Release Candidate"
+        subtitle={`Application: ${selectedProject?.name || "Selected App"}`}
+        size="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-brand-critical/10 border border-brand-critical/20 text-brand-critical text-xs">
+            <div className="p-3 text-xs bg-brand-soft-red text-brand-critical rounded-xl border border-brand-critical/20 font-medium">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Release Version *
+            </label>
             <Input
-              label="Version *"
               placeholder="e.g. 1.2.0"
               value={formData.version}
               onChange={(e) => setFormData({ ...formData, version: e.target.value })}
               required
-              helperText="SemVer format recommended."
-            />
-
-            <Input
-              label="Git Tag (Optional)"
-              placeholder="e.g. v1.2.0"
-              value={formData.tag}
-              onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
-              helperText="Matching repository release tag."
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Select
-              label="Release Role *"
-              value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value as Release["role"] })}
-              options={[
-                { label: "Later Release (Candidate)", value: "later" },
-                { label: "Fixed Release (Reference)", value: "fixed" },
-                { label: "Vulnerable Release (Baseline)", value: "vulnerable" },
-                { label: "Intermediate Release", value: "intermediate" },
-              ]}
-              helperText="Role in regression detection pipeline."
-            />
-
-            <Input
-              label="Commit Hash"
-              placeholder="e.g. 7c9d0e2"
-              value={formData.commit_hash}
-              onChange={(e) => setFormData({ ...formData, commit_hash: e.target.value })}
-              helperText="Git SHA for bisection and blame localization."
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-brand-text mb-1">
-              Configuration JSON (ReleaseSpec parameters)
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Git Tag
             </label>
-            <textarea
-              rows={4}
-              value={formData.config}
-              onChange={(e) => setFormData({ ...formData, config: e.target.value })}
-              placeholder='{ "env": { "DEBUG": "false" } }'
-              className="w-full text-xs font-mono px-3 py-2 rounded-lg border border-brand-border bg-brand-surface text-brand-text focus:ring-2 focus:ring-brand-primary focus:outline-none"
+            <Input
+              placeholder="e.g. v1.2.0"
+              value={formData.tag}
+              onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
             />
           </div>
 
-          <div className="pt-3 border-t border-brand-border flex justify-end gap-2">
-            <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Commit Hash
+            </label>
+            <Input
+              placeholder="e.g. 7f8a9c2d..."
+              value={formData.commit_hash}
+              onChange={(e) => setFormData({ ...formData, commit_hash: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Topology Role
+            </label>
+            <Select
+              value={formData.role}
+              onChange={(e) => setFormData({ ...formData, role: e.target.value as Release["role"] })}
+              options={[
+                { label: "Later Candidate (Analysis Target)", value: "later" },
+                { label: "Vulnerable Baseline (Flawed Release)", value: "vulnerable" },
+                { label: "Fixed Reference (Remediated Release)", value: "fixed" },
+                { label: "Intermediate (Bisection Candidate)", value: "intermediate" },
+              ]}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-brand-text mb-1">
+              Release Configuration JSON
+            </label>
+            <textarea
+              className="w-full text-xs font-mono rounded-xl border border-brand-border bg-white p-3 text-brand-text focus:outline-hidden focus:ring-2 focus:ring-brand-primary"
+              rows={4}
+              value={formData.config}
+              onChange={(e) => setFormData({ ...formData, config: e.target.value })}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-brand-border">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsModalOpen(false)}
+            >
               Cancel
             </Button>
-            <Button variant="primary" type="submit" loading={loading}>
-              Register Release
+            <Button
+              type="submit"
+              variant="primary"
+              loading={loading}
+            >
+              Register Candidate
             </Button>
           </div>
         </form>
