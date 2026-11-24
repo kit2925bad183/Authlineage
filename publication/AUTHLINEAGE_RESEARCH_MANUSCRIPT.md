@@ -223,3 +223,4 @@ Authorization regressions pose severe security risks in evolving web application
 - [McKeeman1998] W. M. McKeeman. Differential Testing for Software. *Digital Technical Journal*, 10(1):100–107, 1998.
 - [BarrOracle2015] E. T. Barr, et al. The Oracle Problem in Software Testing: A Survey. *IEEE TSE*, 41(5):507–525, 2015.
 - [ZellerDebugging] A. Zeller. *Why Programs Fail: A Guide to Systematic Debugging*. Morgan Kaufmann, 2nd ed., 2009.
+

@@ -238,3 +238,4 @@ plt.tight_layout()
 plt.savefig('publication/figures/pipeline_architecture.png', dpi=300)
 plt.close()
 print("Generated pipeline_architecture.png")
+

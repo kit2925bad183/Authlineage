@@ -20,3 +20,4 @@
    - The Effect Oracle inspects HTTP response payloads, headers, canaries, and physical SQLite database tables. Side effects dispatched out-of-band to asynchronous task queues (e.g. Celery workers, RabbitMQ) or third-party webhooks are not natively captured without dedicated event bus interceptors.
 3. **Intent Inference Artifact Dependence**:
    - Policy Evolution Triage infers intent from software artifacts (commit messages, PR descriptions, changelogs, test suites). If an organization relaxes access controls without updating documentation or committing test cases, the system conservatively categorizes the change as `UNCERTAIN` rather than guessing intent.
+

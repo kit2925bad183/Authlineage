@@ -43,3 +43,4 @@ The AuthLineage research manuscript and submission package are **scientifically 
 - [ ] Review final DOCX / PDF outputs for venue-specific formatting adjustments (e.g. IEEE 2-column format vs ACM single-column format).
 
 *Note: In accordance with research instructions, this package has NOT been submitted to any external venue and awaits project owner review.*
+

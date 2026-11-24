@@ -38,3 +38,4 @@
    - Zero unsubstantiated superlatives ("first of its kind", "unmatched miracle", etc.).
 3. **Reproducibility Cross-Verification**:
    - All experimental artifacts confirmed to match SHA-256 hashes in `publication/reproducibility/RESULTS_SHA256SUMS.txt`.
+

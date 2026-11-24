@@ -96,3 +96,4 @@ The audit verified five core research invariants enforced in code:
 2. **Scientific Rigor**: Experimental results in `experiments/results/controlled/` are mathematically consistent, fully traceable to individual test case executions, and verified by SHA-256 checksums in `reproducibility_manifest.json`.
 3. **Environmental Honesty**: Docker daemon offline status is accurately categorized as `BLOCKED_BY_ENVIRONMENT`. In-process WSGI and HTTP loopback sockets provide empirical validation without falsifying container execution.
 4. **Publication Readiness**: The codebase is stable, thoroughly tested (386/386 passing), and ready for academic dissemination.
+

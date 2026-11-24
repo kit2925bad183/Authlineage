@@ -44,3 +44,4 @@ dist/assets/index-DrHUltc4.js   847.38 kB │ gzip: 230.90 kB
    - Tabular and card loaders (`LoadingSkeleton`) reserve exact pixel dimensions while awaiting backend JSON, eliminating Cumulative Layout Shift (CLS).
 4. **SVG Direct Rendering**:
    - Brand logo and icons render as direct inline SVGs with fixed bounding boxes (`w-4 h-4`, `w-5 h-5`), preventing layout reflow.
+

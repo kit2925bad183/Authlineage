@@ -42,3 +42,4 @@ AuthLineage implements a mobile-first responsive grid system adhering to modern 
 
 ### 3.3 Slide-Over Drawers vs Full-Screen Modals
 - Detail inspection (such as Route AST inspection and Finding forensic evidence) utilizes the slide-over `Drawer` component (`width="lg"` or `"xl"`), allowing users on wide screens to compare side-by-side data, while gracefully expanding to full viewport width on mobile devices.
+

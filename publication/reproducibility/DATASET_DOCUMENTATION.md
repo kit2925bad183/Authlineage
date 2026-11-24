@@ -29,3 +29,4 @@ The benchmark evaluates the precision, recall, and false-positive resilience of 
 ### 3. Ground Truth Isolation
 
 Ground truth labels are maintained exclusively in `benchmark_metadata` and are never exposed to the evaluated methods. Methods receive only the endpoint schemas, candidate release routes, and test principal credentials.
+

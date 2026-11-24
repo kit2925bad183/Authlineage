@@ -58,11 +58,50 @@ export type Finding = {
   regressed_route?: string;
   effect_category: string;
   triage_outcome: "REGRESSION" | "INTENDED" | "UNCERTAIN" | "NO_RELAXATION";
+  workflow_status?: "OPEN" | "TRIAGED" | "IN_PROGRESS" | "RESOLVED" | "FALSE_POSITIVE";
+  priority_score?: number;
+  priority_breakdown?: {
+    severity_weight: number;
+    triage_outcome_weight: number;
+    effect_impact_weight: number;
+    witness_confidence_weight: number;
+    total_score: number;
+    tier: string;
+  };
+  notes?: string;
+  comments?: Array<{ id: string; finding_id: string; author: string; comment_text: string; created_at: string }>;
+  audit_trail?: Array<{ id: string; finding_id: string; actor: string; action: string; previous_state?: string; new_state?: string; created_at: string }>;
   evidence: Record<string, any>;
   witness: Record<string, any>;
   sre: Record<string, any>;
   reproduction_steps?: string;
   remediation?: string;
+  created_at: string;
+};
+
+export type Job = {
+  id: string;
+  workspace_id: string;
+  job_type: string;
+  status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
+  progress: number;
+  message: string;
+  payload: Record<string, any>;
+  result?: Record<string, any>;
+  error_message?: string;
+  created_at: string;
+  updated_at: string;
+  completed_at?: string;
+};
+
+export type NotificationItem = {
+  id: string;
+  workspace_id: string;
+  title: string;
+  message: string;
+  level: "info" | "warning" | "critical" | "success";
+  link?: string;
+  is_read: boolean;
   created_at: string;
 };
 

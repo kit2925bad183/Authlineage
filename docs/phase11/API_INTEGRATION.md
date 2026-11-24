@@ -78,3 +78,4 @@ The client service in `frontend/src/services/api.ts` implements defensive JSON p
 - **Network Failures**: When the backend server is temporarily unavailable or restarting, the global navbar displays an amber `"ENGINE OFFLINE"` status indicator, and toast notifications guide the operator without freezing the UI.
 - **Validation Errors (400)**: Form validation errors from Flask/Marshmallow are returned with detailed messages and highlighted in inline form alerts.
 - **Entity Not Found (404)**: Resource lookups (such as missing CAS hashes) return graceful error states with retry options.
+

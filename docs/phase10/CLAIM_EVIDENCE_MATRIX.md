@@ -50,3 +50,4 @@
    - The manuscript MUST transparently state that containerized execution of MLflow and Wagtail was blocked by host environment constraints (Docker daemon offline), while in-process WSGI dispatchers verified authentic authorization models.
 3. **Intent Inference Boundaries**:
    - The manuscript MUST explicitly emphasize that inferring policy intent is bounded by artifact quality. A commit message alone is insufficient to verify intent.
+

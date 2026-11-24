@@ -13,14 +13,27 @@ from typing import Any, Dict
 
 from flask import Flask, jsonify, request, send_file, Response
 
+from authlineage.core.logging import get_correlation_id
+from authlineage.security.auth import (
+    apply_security_headers,
+    generate_api_key,
+    get_current_user,
+    rate_limiter,
+    require_role,
+)
 from authlineage.security.guard import mask_sensitive_data, sanitize_evidence_dict, validate_target_url
 from authlineage.services.analysis_service import analysis_service
 from authlineage.services.benchmark_service import benchmark_service
 from authlineage.services.experiment_service import ExperimentService
+from authlineage.services.finding_service import finding_service
 from authlineage.services.integration_service import IntegrationService
+from authlineage.services.job_service import job_service
+from authlineage.services.notification_service import notification_service
+from authlineage.services.onboarding_service import onboarding_service
 from authlineage.services.project_service import project_service
 from authlineage.services.report_service import report_service
-from authlineage.storage.db import db
+from authlineage.storage.backup import backup_database, restore_database, verify_backup
+from authlineage.storage.db import db, _utcnow
 from authlineage.storage.seed import seed_database
 from authlineage.storage.triage_store import triage_store
 from authlineage.triage import EvidenceItem, TriageInput, triage_policy_change
@@ -55,13 +68,27 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
     # Initialize and seed database if empty
     seed_database()
 
-    # CORS support middleware
+    # Request correlation and rate limiting middleware
+    @app.before_request
+    def before_request_middleware():
+        get_correlation_id()
+        if request.path.startswith("/api/") and request.method != "OPTIONS":
+            client_ip = request.remote_addr or "127.0.0.1"
+            allowed, remaining, reset_secs = rate_limiter.is_allowed(client_ip)
+            if not allowed:
+                return jsonify({
+                    "error": "Too Many Requests",
+                    "message": f"Rate limit exceeded. Try again in {reset_secs} seconds.",
+                }), 429
+
+    # CORS and Defense-in-Depth Security Headers
     @app.after_request
-    def add_cors_headers(response):
+    def after_request_middleware(response):
         response.headers["Access-Control-Allow-Origin"] = "*"
-        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With"
-        return response
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With, X-API-Key, X-Workspace-ID, X-Correlation-ID"
+        response.headers["X-Correlation-ID"] = get_correlation_id()
+        return apply_security_headers(response)
 
     @app.route("/api/health", methods=["GET"])
     def health():
@@ -89,6 +116,26 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
                 "sandbox_mode": "enforced (no-egress)",
             },
         })
+
+    @app.route("/api/health/live", methods=["GET"])
+    def health_live():
+        return jsonify({"status": "alive", "timestamp": _utcnow()}), 200
+
+    @app.route("/api/health/ready", methods=["GET"])
+    def health_ready():
+        try:
+            db.execute("SELECT 1;").fetchone()
+            return jsonify({"status": "ready", "database": "healthy"}), 200
+        except Exception as e:
+            return jsonify({"status": "not_ready", "error": str(e)}), 503
+
+    @app.route("/api/openapi.json", methods=["GET"])
+    def openapi_spec():
+        spec_path = ROOT / "authlineage" / "api" / "openapi.json"
+        if spec_path.exists():
+            with open(spec_path, "r", encoding="utf-8") as f:
+                return jsonify(json.load(f))
+        return jsonify({"error": "OpenAPI specification not found"}), 404
 
     @app.route("/api/dashboard/summary", methods=["GET"])
     def dashboard_summary():
@@ -787,6 +834,210 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             return Response(content, mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename=authlineage_report_{rtype}.md"})
         else:
             return jsonify({"error": "Unsupported format"}), 400
+
+    # ---------------------------------------------------- Application Onboarding
+    @app.route("/api/onboarding/probe", methods=["POST"])
+    def onboarding_probe():
+        data = request.get_json() or {}
+        target_url = data.get("target_url")
+        if not target_url:
+            return jsonify({"error": "target_url is required"}), 400
+        try:
+            res = onboarding_service.probe_target(target_url)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/onboarding/introspect", methods=["POST"])
+    def onboarding_introspect():
+        data = request.get_json() or {}
+        target_url = data.get("target_url")
+        openapi_path = data.get("openapi_path")
+        if not target_url:
+            return jsonify({"error": "target_url is required"}), 400
+        try:
+            routes = onboarding_service.introspect_routes(target_url, openapi_path=openapi_path)
+            return jsonify({"routes": routes, "count": len(routes)}), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/onboarding/principals/verify", methods=["POST"])
+    def onboarding_verify_principal():
+        data = request.get_json() or {}
+        target_url = data.get("target_url")
+        probe_path = data.get("probe_path", "/api/health")
+        auth_kind = data.get("auth_kind", "anonymous")
+        credentials = data.get("credentials") or {}
+        if not target_url:
+            return jsonify({"error": "target_url is required"}), 400
+        try:
+            res = onboarding_service.test_principal(target_url, probe_path, auth_kind, credentials)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/onboarding/complete", methods=["POST"])
+    def onboarding_complete():
+        data = request.get_json() or {}
+        workspace_id = request.headers.get("X-Workspace-ID", "default-workspace")
+        try:
+            res = onboarding_service.complete_onboarding(data, workspace_id=workspace_id)
+            return jsonify(res), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---------------------------------------------------- Background Jobs
+    @app.route("/api/jobs", methods=["GET", "POST"])
+    def jobs_handler():
+        workspace_id = request.headers.get("X-Workspace-ID", "default-workspace")
+        if request.method == "GET":
+            status = request.args.get("status")
+            limit = int(request.args.get("limit", 50))
+            return jsonify(job_service.list_jobs(workspace_id=workspace_id, status=status, limit=limit))
+
+        data = request.get_json() or {}
+        job_type = data.get("job_type", "ANALYSIS")
+        payload = data.get("payload") or {}
+
+        def run_task(job_id: str, p: dict, svc) -> dict:
+            if job_type == "ANALYSIS":
+                project_id = p.get("project_id", "proj-doc-bench")
+                config = p.get("config") or {}
+                svc.update_progress(job_id, 0.3, "Executing SRE and witness evaluation")
+                result = analysis_service.run_analysis(project_id, config)
+                svc.update_progress(job_id, 0.9, "Synthesizing triage outcomes")
+                return {"analysis_id": result["id"], "summary": result.get("summary")}
+            elif job_type == "BENCHMARK":
+                n_inst = int(p.get("n_instances", 5))
+                seed = int(p.get("seed", 20261121))
+                svc.update_progress(job_id, 0.4, "Executing benchmark methods")
+                res = benchmark_service.run_benchmark(n_instances=n_inst, seed=seed)
+                return res
+            elif job_type == "ONBOARDING_SYNC":
+                target_url = p.get("target_url")
+                routes = onboarding_service.introspect_routes(target_url)
+                return {"routes_count": len(routes)}
+            return {"message": "Job processed successfully"}
+
+        job_id = job_service.submit(workspace_id, job_type, payload, run_task)
+        return jsonify({"job_id": job_id, "status": "QUEUED", "message": "Job queued for processing"}), 202
+
+    @app.route("/api/jobs/<job_id>", methods=["GET"])
+    def job_detail(job_id: str):
+        job = job_service.get_job(job_id)
+        if not job:
+            return jsonify({"error": "Job not found"}), 404
+        return jsonify(job)
+
+    @app.route("/api/jobs/<job_id>/cancel", methods=["POST"])
+    def job_cancel(job_id: str):
+        cancelled = job_service.cancel_job(job_id)
+        return jsonify({"cancelled": cancelled, "job_id": job_id})
+
+    # ---------------------------------------------------- Actionable Findings & Comments
+    @app.route("/api/findings/<finding_id>", methods=["PATCH"])
+    def finding_update(finding_id: str):
+        data = request.get_json() or {}
+        user = get_current_user()
+        try:
+            updated = finding_service.update_finding(
+                finding_id=finding_id,
+                actor=user.email or "Security Engineer",
+                workflow_status=data.get("workflow_status"),
+                notes=data.get("notes"),
+                priority_override=data.get("priority_override"),
+            )
+            return jsonify(updated)
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/findings/<finding_id>/comments", methods=["GET", "POST"])
+    def finding_comments_handler(finding_id: str):
+        if request.method == "GET":
+            return jsonify(finding_service.list_comments(finding_id))
+        data = request.get_json() or {}
+        user = get_current_user()
+        author = data.get("author") or user.email or "Security Engineer"
+        comment_text = data.get("comment_text") or data.get("text")
+        try:
+            cmt = finding_service.add_comment(finding_id, author, comment_text)
+            return jsonify(cmt), 201
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/findings/<finding_id>/audit", methods=["GET"])
+    def finding_audit_history(finding_id: str):
+        return jsonify(finding_service.list_audit_trail(finding_id))
+
+    # ---------------------------------------------------- Notifications
+    @app.route("/api/notifications", methods=["GET"])
+    def notifications_list():
+        workspace_id = request.headers.get("X-Workspace-ID", "default-workspace")
+        unread_only = request.args.get("unread_only", "false").lower() == "true"
+        limit = int(request.args.get("limit", 50))
+        notifs = notification_service.list(workspace_id=workspace_id, unread_only=unread_only, limit=limit)
+        unread_count = notification_service.get_unread_count(workspace_id=workspace_id)
+        return jsonify({"notifications": notifs, "unread_count": unread_count})
+
+    @app.route("/api/notifications/<notif_id>/read", methods=["POST"])
+    def notification_mark_read(notif_id: str):
+        notification_service.mark_read(notif_id)
+        return jsonify({"success": True})
+
+    @app.route("/api/notifications/read-all", methods=["POST"])
+    def notifications_read_all():
+        workspace_id = request.headers.get("X-Workspace-ID", "default-workspace")
+        count = notification_service.mark_all_read(workspace_id=workspace_id)
+        return jsonify({"success": True, "marked_count": count})
+
+    # ---------------------------------------------------- Workspaces & Auth Keys
+    @app.route("/api/workspaces", methods=["GET", "POST"])
+    def workspaces_handler():
+        if request.method == "GET":
+            rows = db.fetchall("SELECT * FROM workspaces ORDER BY created_at ASC;")
+            return jsonify([dict(r) for r in rows])
+        data = request.get_json() or {}
+        name = data.get("name")
+        if not name:
+            return jsonify({"error": "name is required"}), 400
+        slug = data.get("slug") or name.lower().replace(" ", "-")
+        ws_id = f"ws-{uuid.uuid4().hex[:8]}"
+        now = _utcnow()
+        try:
+            db.execute(
+                "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+                (ws_id, name, slug, now, now),
+            )
+            db.commit()
+            return jsonify({"id": ws_id, "name": name, "slug": slug}), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/auth/keys", methods=["GET", "POST"])
+    def auth_keys_handler():
+        workspace_id = request.headers.get("X-Workspace-ID", "default-workspace")
+        if request.method == "GET":
+            rows = db.fetchall(
+                "SELECT id, workspace_id, prefix, name, role, created_at, last_used_at, expires_at FROM api_keys WHERE workspace_id = ? ORDER BY created_at DESC;",
+                (workspace_id,),
+            )
+            return jsonify([dict(r) for r in rows])
+        data = request.get_json() or {}
+        name = data.get("name") or "CI Pipeline Token"
+        role = data.get("role", "ENGINEER")
+        expires = data.get("expires_in_days")
+        raw_key, record = generate_api_key(workspace_id=workspace_id, name=name, role=role, expires_in_days=expires)
+        return jsonify({"api_key": raw_key, "record": record}), 201
+
+    # ---------------------------------------------------- Database Operations / Hot Backup
+    @app.route("/api/admin/backup", methods=["POST"])
+    def admin_backup():
+        try:
+            path = backup_database()
+            verification = verify_backup(path)
+            return jsonify({"backup_file": str(path), "verification": verification}), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
 
     # ---------------------------------------------------- Settings & Audit
     @app.route("/api/settings", methods=["GET"])

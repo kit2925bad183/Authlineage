@@ -14,3 +14,4 @@
 - **Memory**: 8 GB RAM minimum (16 GB recommended)
 - **Disk Space**: 2 GB free disk space
 - **Network**: Completely offline execution supported; zero external network access required during test/benchmark execution.
+

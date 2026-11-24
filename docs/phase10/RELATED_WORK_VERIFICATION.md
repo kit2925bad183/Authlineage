@@ -63,3 +63,4 @@ Every cited work has been verified against authoritative bibliographic databases
 - **Existing Approaches** (e.g. Margrave, Fisler et al. 2005): SAT-based verification of declarative XACML/ABAC policies.
 - **Limitation**: Assumes policies are written in formal mathematical modeling languages, whereas 95%+ of modern web applications encode access controls directly in framework view code, decorators, and database ORM filters.
 - **AuthLineage Advancement**: Directly inspects framework route tables (Flask, Django) and executes real-world test principals.
+

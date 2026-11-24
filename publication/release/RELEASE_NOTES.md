@@ -29,3 +29,4 @@
    - Live socket-level HTTP and WSGI support for Flask and Django 5.1 applications, alongside authentic permission model evaluations for MLflow and Wagtail.
 8. **REST API & React Interactive Dashboard**:
    - FastAPI backend and React/TypeScript frontend providing interactive matrix exploration, observations, and evidence inspection.
+

@@ -82,3 +82,4 @@ AuthLineage contributes an integrated, evidence-backed pipeline combining **Sema
 - **AuthLineage Contribution**: A reproducible benchmark generator producing 210 cases across 30 distinct instance clusters ($N=30$), paired comparisons across 7 evaluation methods (1,470 runs), cluster-aware bootstrap confidence intervals ($B=10,000$), and cluster-level sign-flip permutation tests ($B=100,000$).
 - **Supporting Evidence**: Rigorous statistical proof of superiority over the strongest baseline ($p = 9.9999 \times 10^{-6} < 0.001$).
 - **What Has NOT Yet Been Demonstrated**: Broad empirical evaluation on hundreds of active enterprise production repositories.
+

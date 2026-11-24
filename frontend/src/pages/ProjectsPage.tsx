@@ -12,9 +12,11 @@ import {
   CheckCircle2,
   ArrowRight,
   Search,
+  Globe,
 } from "lucide-react";
 import { Project } from "../types";
 import { api } from "../services/api";
+import { OnboardingWizardModal } from "../components/onboarding/OnboardingWizardModal";
 import {
   Button,
   Card,
@@ -44,6 +46,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 }) => {
   const { addToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [searchQuery, setSearchQuery] = useState("");
@@ -237,13 +240,22 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             Manage target web application architectures, framework adapters, and release topologies for authorization analysis.
           </p>
         </div>
-        <Button
-          variant="primary"
-          icon={<Plus className="w-4 h-4" />}
-          onClick={() => setIsModalOpen(true)}
-        >
-          Register Application
-        </Button>
+        <div className="flex items-center gap-2.5">
+          <Button
+            variant="outline"
+            icon={<Globe className="w-4 h-4" />}
+            onClick={() => setIsOnboardingOpen(true)}
+          >
+            Onboard App (Wizard)
+          </Button>
+          <Button
+            variant="primary"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            Register Application
+          </Button>
+        </div>
       </div>
 
       {/* KPI Stat Cards */}
@@ -530,6 +542,16 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           </div>
         </form>
       </Modal>
+
+      {/* Application Onboarding Wizard Modal */}
+      <OnboardingWizardModal
+        isOpen={isOnboardingOpen}
+        onClose={() => setIsOnboardingOpen(false)}
+        onProjectCreated={(newProject) => {
+          onRefresh();
+          onSelectProject(newProject);
+        }}
+      />
 
       {/* Confirmation Dialog for Project Deletion */}
       <ConfirmDialog

@@ -63,6 +63,7 @@ class AnalysisService:
         return r
 
     def list_findings(self, analysis_id: Optional[str] = None, project_id: Optional[str] = None) -> List[dict]:
+        from authlineage.services.finding_service import FindingService
         query = "SELECT * FROM findings WHERE 1=1"
         params = []
         if analysis_id:
@@ -77,15 +78,61 @@ class AnalysisService:
             f["evidence"] = json.loads(f.get("evidence_json") or "{}")
             f["witness"] = json.loads(f.get("witness_json") or "{}")
             f["sre"] = json.loads(f.get("sre_json") or "{}")
+            f["workflow_status"] = f.get("workflow_status") or "OPEN"
+            f["notes"] = f.get("notes") or ""
+
+            score = f.get("priority_score")
+            if score is None or float(score) <= 0.0:
+                calc_score, breakdown = FindingService.calculate_priority_score(
+                    f.get("severity", "MEDIUM"),
+                    f.get("triage_outcome", "UNCERTAIN"),
+                    f.get("effect_category", "ALLOWED_EFFECT"),
+                )
+                f["priority_score"] = calc_score
+                f["priority_breakdown"] = breakdown
+            else:
+                _, breakdown = FindingService.calculate_priority_score(
+                    f.get("severity", "MEDIUM"),
+                    f.get("triage_outcome", "UNCERTAIN"),
+                    f.get("effect_category", "ALLOWED_EFFECT"),
+                )
+                f["priority_score"] = float(score)
+                f["priority_breakdown"] = breakdown
         return findings
 
     def get_finding(self, finding_id: str) -> Optional[dict]:
+        from authlineage.services.finding_service import FindingService
         f = self.db.fetchone("SELECT * FROM findings WHERE id = ? OR finding_uid = ?;", (finding_id, finding_id))
         if not f:
             return None
         f["evidence"] = json.loads(f.get("evidence_json") or "{}")
         f["witness"] = json.loads(f.get("witness_json") or "{}")
         f["sre"] = json.loads(f.get("sre_json") or "{}")
+        f["workflow_status"] = f.get("workflow_status") or "OPEN"
+        f["notes"] = f.get("notes") or ""
+
+        score = f.get("priority_score")
+        if score is None or float(score) <= 0.0:
+            calc_score, breakdown = FindingService.calculate_priority_score(
+                f.get("severity", "MEDIUM"),
+                f.get("triage_outcome", "UNCERTAIN"),
+                f.get("effect_category", "ALLOWED_EFFECT"),
+            )
+            f["priority_score"] = calc_score
+            f["priority_breakdown"] = breakdown
+        else:
+            _, breakdown = FindingService.calculate_priority_score(
+                f.get("severity", "MEDIUM"),
+                f.get("triage_outcome", "UNCERTAIN"),
+                f.get("effect_category", "ALLOWED_EFFECT"),
+            )
+            f["priority_score"] = float(score)
+            f["priority_breakdown"] = breakdown
+
+        # Attach comments and audit history
+        f_id = f["id"]
+        f["comments"] = self.db.fetchall("SELECT * FROM finding_comments WHERE finding_id = ? ORDER BY created_at ASC;", (f_id,))
+        f["audit_trail"] = self.db.fetchall("SELECT * FROM finding_audit_logs WHERE finding_id = ? ORDER BY created_at DESC;", (f_id,))
         return f
 
     def run_analysis(self, project_id: str, config: Dict[str, Any], operator: str = "user") -> dict:

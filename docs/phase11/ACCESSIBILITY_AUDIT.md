@@ -45,3 +45,4 @@ The application is used by security researchers, compliance officers, and develo
    - Badges declare semantic text labels (`REGRESSION`, `INTENDED`, `UNCERTAIN`, `NO_RELAXATION`) in all uppercase monospace text rather than colored dots alone.
 2. **Text Scaling & Reflow**:
    - The UI supports up to **200% text enlargement** without loss of content or requiring dual-axis scrolling.
+

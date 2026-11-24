@@ -218,3 +218,4 @@ Global `Ctrl + K` search and navigation modal with keyboard arrow traversal acro
   - `isOpen: boolean`
   - `onClose: () => void`
   - `onNavigate: (tab: NavTab) => void`
+

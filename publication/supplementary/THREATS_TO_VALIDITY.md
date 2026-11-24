@@ -42,3 +42,4 @@
 ### 4. Conclusion on Validity
 
 The claims made in the AuthLineage manuscript are strictly bounded by these validity constraints. We do not claim universal detection across all programming languages or zero false positives in uninstrumented enterprise environments; we claim proven, statistically significant advantages over existing differential fuzzing and static change detection within the evaluated problem domain.
+

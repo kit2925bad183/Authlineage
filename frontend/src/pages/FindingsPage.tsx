@@ -17,6 +17,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Finding } from "../types";
+import { api } from "../services/api";
+import { useToast } from "../components/ui/Toast";
 import {
   Button,
   Card,
@@ -38,6 +40,7 @@ interface FindingsPageProps {
   selectedFinding: Finding | null;
   onSelectFinding: (f: Finding | null) => void;
   onNavigateToEvidence?: (evidenceId?: string) => void;
+  onRefreshFindings?: () => void;
 }
 
 export const FindingsPage: React.FC<FindingsPageProps> = ({
@@ -45,10 +48,78 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
   selectedFinding,
   onSelectFinding,
   onNavigateToEvidence,
+  onRefreshFindings,
 }) => {
+  const { addToast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [severityFilter, setSeverityFilter] = useState("all");
   const [classificationFilter, setClassificationFilter] = useState("all");
+
+  // Phase 12 Interactive state
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [comments, setComments] = useState<any[]>([]);
+  const [auditTrail, setAuditTrail] = useState<any[]>([]);
+
+  // Load comments & audit when finding is selected
+  React.useEffect(() => {
+    if (selectedFinding) {
+      api.getFindingComments(selectedFinding.id).then(setComments).catch(() => {});
+      api.getFindingAudit(selectedFinding.id).then(setAuditTrail).catch(() => {});
+    }
+  }, [selectedFinding]);
+
+  const handleStatusChange = async (newStatus: string) => {
+    if (!selectedFinding) return;
+    setUpdatingStatus(true);
+    try {
+      const updated = await api.updateFinding(selectedFinding.id, { workflow_status: newStatus });
+      addToast({
+        title: "Status Updated",
+        description: `Finding moved to ${newStatus}`,
+        type: "success",
+      });
+      onSelectFinding({ ...selectedFinding, ...updated });
+      if (onRefreshFindings) onRefreshFindings();
+      const audit = await api.getFindingAudit(selectedFinding.id);
+      setAuditTrail(audit);
+    } catch (err: any) {
+      addToast({
+        title: "Update Failed",
+        description: err.message || "Failed to update workflow status",
+        type: "critical",
+      });
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFinding || !commentText.trim()) return;
+    setSubmittingComment(true);
+    try {
+      const newComment = await api.addFindingComment(selectedFinding.id, commentText.trim());
+      setComments((prev) => [...prev, newComment]);
+      setCommentText("");
+      addToast({
+        title: "Note Added",
+        description: "Investigation note recorded in audit trail.",
+        type: "info",
+      });
+      const audit = await api.getFindingAudit(selectedFinding.id);
+      setAuditTrail(audit);
+    } catch (err: any) {
+      addToast({
+        title: "Comment Failed",
+        description: err.message || "Failed to post comment",
+        type: "critical",
+      });
+    } finally {
+      setSubmittingComment(false);
+    }
+  };
 
   const filteredFindings = useMemo(() => {
     return findings.filter((f) => {
@@ -354,6 +425,64 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
               </div>
             </div>
 
+            {/* Risk Prioritization & Workflow Action Bar */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-brand-border space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                {/* Prioritization Score Gauge */}
+                <div>
+                  <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold">
+                    Risk Prioritization Score
+                  </span>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-xl font-bold font-mono text-brand-text">
+                      {selectedFinding.priority_score ?? 85.0}
+                    </span>
+                    <span className="text-xs text-slate-400 font-mono">/ 100.0</span>
+                    <Badge variant={selectedFinding.priority_score && selectedFinding.priority_score >= 80 ? "critical" : "primary"} size="sm">
+                      {selectedFinding.priority_breakdown?.tier || (selectedFinding.severity === "CRITICAL" ? "CRITICAL" : "HIGH")}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Workflow Status Selector */}
+                <div>
+                  <span className="text-[10px] font-mono uppercase text-brand-muted block font-semibold mb-1">
+                    Workflow Triage Status
+                  </span>
+                  <select
+                    value={selectedFinding.workflow_status || "OPEN"}
+                    disabled={updatingStatus}
+                    onChange={(e) => handleStatusChange(e.target.value)}
+                    className="text-xs font-semibold bg-white border border-brand-border rounded-md px-3 py-1.5 text-brand-text hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer shadow-xs"
+                  >
+                    <option value="OPEN">OPEN (Unreviewed)</option>
+                    <option value="TRIAGED">TRIAGED (Confirmed Invariant)</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS (Remediation)</option>
+                    <option value="RESOLVED">RESOLVED (Verified Fixed)</option>
+                    <option value="FALSE_POSITIVE">FALSE_POSITIVE (Intentional)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Priority Breakdown Pills */}
+              {selectedFinding.priority_breakdown && (
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 text-[10px] font-mono text-slate-600">
+                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
+                    Severity: +{selectedFinding.priority_breakdown.severity_weight}
+                  </span>
+                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
+                    Triage: +{selectedFinding.priority_breakdown.triage_outcome_weight}
+                  </span>
+                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
+                    Effect: +{selectedFinding.priority_breakdown.effect_impact_weight}
+                  </span>
+                  <span className="bg-white px-2 py-0.5 rounded border border-slate-200">
+                    Confidence: +{selectedFinding.priority_breakdown.witness_confidence_weight}
+                  </span>
+                </div>
+              )}
+            </div>
+
             {/* Route Evolution */}
             <div className="p-3.5 bg-brand-bg rounded-xl border border-brand-border space-y-2">
               <h4 className="text-xs font-bold text-brand-text uppercase tracking-wider font-mono">
@@ -397,6 +526,58 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
               <p className="text-xs text-brand-text leading-relaxed">
                 {selectedFinding.remediation || "Re-apply authorization check to the candidate endpoint."}
               </p>
+            </div>
+
+            {/* Investigation Comments & Audit Trail */}
+            <div className="p-4 bg-slate-50 border border-brand-border rounded-xl space-y-3">
+              <h4 className="text-xs font-bold text-brand-text uppercase tracking-wider font-mono">
+                Investigation Notes & Comments ({comments.length})
+              </h4>
+
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {comments.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic">No investigation comments recorded yet.</p>
+                ) : (
+                  comments.map((c) => (
+                    <div key={c.id} className="p-2.5 bg-white border border-brand-border rounded-lg text-xs space-y-1">
+                      <div className="flex items-center justify-between text-[10px] text-slate-400">
+                        <span className="font-semibold text-slate-700">{c.author}</span>
+                        <span>{new Date(c.created_at).toLocaleString()}</span>
+                      </div>
+                      <p className="text-slate-800 text-[11px]">{c.comment_text}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <form onSubmit={handleAddComment} className="flex gap-2 pt-1">
+                <input
+                  type="text"
+                  placeholder="Add note or investigation finding..."
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  className="flex-1 text-xs border border-brand-border rounded-md px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                />
+                <Button size="sm" variant="primary" type="submit" loading={submittingComment}>
+                  Add Note
+                </Button>
+              </form>
+
+              {auditTrail.length > 0 && (
+                <div className="pt-2 border-t border-slate-200/60">
+                  <span className="text-[10px] font-mono uppercase text-slate-500 font-semibold block mb-1">
+                    State Transition Audit Trail:
+                  </span>
+                  <div className="space-y-1 text-[10px] font-mono text-slate-500">
+                    {auditTrail.slice(0, 4).map((a) => (
+                      <div key={a.id} className="flex justify-between">
+                        <span>{a.actor}: {a.action} ({a.previous_state} → {a.new_state})</span>
+                        <span>{new Date(a.created_at).toLocaleTimeString()}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Structured Evidence & SRE Specs */}

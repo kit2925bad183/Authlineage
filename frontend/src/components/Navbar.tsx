@@ -1,9 +1,10 @@
 import React from "react";
-import { Search, Play, Server, Database, Sparkles, FolderGit2 } from "lucide-react";
+import { Search, Play, Server, Database, Sparkles, FolderGit2, Activity } from "lucide-react";
 import { Project } from "../types";
 import { Button } from "./ui/Button";
 import { Breadcrumb } from "./ui/Breadcrumb";
 import { StatusIndicator } from "./ui/StatusIndicator";
+import { NotificationsPopover } from "./notifications/NotificationsPopover";
 
 interface NavbarProps {
   projects: Project[];
@@ -11,6 +12,8 @@ interface NavbarProps {
   onSelectProject: (proj: Project) => void;
   onRunAnalysisClick: () => void;
   onOpenCommandPalette: () => void;
+  onOpenJobsDrawer?: () => void;
+  onNavigateTab?: (tab: string) => void;
   currentTabName: string;
 }
 
@@ -20,6 +23,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectProject,
   onRunAnalysisClick,
   onOpenCommandPalette,
+  onOpenJobsDrawer,
+  onNavigateTab,
   currentTabName,
 }) => {
   const breadcrumbItems = [
@@ -92,6 +97,22 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <Search className="w-4 h-4" />
         </button>
+
+        {/* Background Jobs Button */}
+        {onOpenJobsDrawer && (
+          <button
+            type="button"
+            onClick={onOpenJobsDrawer}
+            aria-label="Background Tasks"
+            title="View Background Jobs & Workers"
+            className="p-2 rounded-md border border-brand-border text-slate-500 hover:text-brand-text hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            <Activity className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* Notifications Popover */}
+        <NotificationsPopover onNavigateTab={onNavigateTab} />
 
         {/* Run Analysis Action */}
         <Button

@@ -35,3 +35,4 @@ Outputs will be generated in `experiments/integrations/` with immutable records 
 python scripts/generate_publication_assets.py
 ```
 All assets will be updated in `publication/figures/` and `publication/tables/`.
+

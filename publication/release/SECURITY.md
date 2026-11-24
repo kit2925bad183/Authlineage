@@ -21,3 +21,4 @@ AuthLineage executes potentially mutative dynamic security probes against applic
 ### 2. Reporting Vulnerabilities
 
 If you discover a security vulnerability within the AuthLineage framework itself, please submit an issue to the maintainers at `security@authlineage.local`.
+

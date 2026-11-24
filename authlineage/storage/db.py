@@ -254,6 +254,99 @@ CREATE INDEX IF NOT EXISTS idx_release_observations_run ON release_observations(
 CREATE INDEX IF NOT EXISTS idx_benchmark_cases_dataset ON benchmark_cases(dataset_id);
 CREATE INDEX IF NOT EXISTS idx_benchmark_cases_category ON benchmark_cases(category);
 CREATE INDEX IF NOT EXISTS idx_benchmark_runs_dataset ON benchmark_runs(dataset_id);
+
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    applied_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS workspaces (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS workspace_members (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    email TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'ENGINEER',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS api_keys (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL,
+    key_hash TEXT NOT NULL UNIQUE,
+    prefix TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'ENGINEER',
+    created_at TEXT NOT NULL,
+    last_used_at TEXT,
+    expires_at TEXT,
+    FOREIGN KEY(workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS jobs (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL DEFAULT 'default-workspace',
+    job_type TEXT NOT NULL,
+    status TEXT NOT NULL,
+    progress REAL NOT NULL DEFAULT 0.0,
+    message TEXT NOT NULL DEFAULT '',
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    result_json TEXT NOT NULL DEFAULT '{}',
+    error_message TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    completed_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL DEFAULT 'default-workspace',
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    level TEXT NOT NULL DEFAULT 'info',
+    link TEXT,
+    is_read INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS finding_comments (
+    id TEXT PRIMARY KEY,
+    finding_id TEXT NOT NULL,
+    author TEXT NOT NULL,
+    comment_text TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(finding_id) REFERENCES findings(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS finding_audit_logs (
+    id TEXT PRIMARY KEY,
+    finding_id TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    previous_state TEXT,
+    new_state TEXT,
+    details_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(finding_id) REFERENCES findings(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_workspace_members_ws ON workspace_members(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_api_keys_ws ON api_keys(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash);
+CREATE INDEX IF NOT EXISTS idx_jobs_workspace ON jobs(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
+CREATE INDEX IF NOT EXISTS idx_notifications_ws ON notifications(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_finding_comments_finding ON finding_comments(finding_id);
+CREATE INDEX IF NOT EXISTS idx_finding_audit_finding ON finding_audit_logs(finding_id);
 """
 
 
@@ -279,6 +372,44 @@ class Database:
         conn = self.get_connection()
         with conn:
             conn.executescript(SCHEMA_SQL)
+            self._apply_migrations(conn)
+
+    def _apply_migrations(self, conn: sqlite3.Connection) -> None:
+        """Apply incremental non-destructive migrations."""
+        # 1. Ensure projects.workspace_id exists
+        try:
+            conn.execute("ALTER TABLE projects ADD COLUMN workspace_id TEXT DEFAULT 'default-workspace';")
+        except sqlite3.OperationalError:
+            pass
+
+        # 2. Ensure findings columns exist: workflow_status, priority_score, notes
+        try:
+            conn.execute("ALTER TABLE findings ADD COLUMN workflow_status TEXT DEFAULT 'OPEN';")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE findings ADD COLUMN priority_score REAL DEFAULT 0.0;")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE findings ADD COLUMN notes TEXT DEFAULT '';")
+        except sqlite3.OperationalError:
+            pass
+
+        # 3. Ensure default workspace exists
+        now = _utcnow()
+        conn.execute(
+            """INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at)
+               VALUES ('default-workspace', 'Primary Workspace', 'primary-workspace', ?, ?)""",
+            (now, now),
+        )
+
+        # 4. Record migration entries
+        conn.execute(
+            """INSERT OR IGNORE INTO schema_migrations (version, name, applied_at)
+               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?)""",
+            (now, now, now),
+        )
 
     def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:
         conn = self.get_connection()

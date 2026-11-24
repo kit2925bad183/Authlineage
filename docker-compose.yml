@@ -1,0 +1,30 @@
+services:
+  authlineage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: authlineage-platform
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - FLASK_ENV=production
+      - AUTHLINEAGE_LOG_JSON=true
+      - AUTHLINEAGE_SECRET_SALT=production-secret-salt-change-in-prod
+      - AUTHLINEAGE_DB_PATH=/app/data/authlineage.db
+    volumes:
+      - authlineage-data:/app/data
+      - authlineage-backups:/app/backups
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  authlineage-data:
+    driver: local
+  authlineage-backups:
+    driver: local

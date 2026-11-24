@@ -63,3 +63,4 @@ Cluster-level bootstrap resampling ($B=10,000$, whole-cluster sampling with repl
 In the paired sign-flip permutation test ($B=100,000$), all 30 non-zero discordant clusters favored AuthLineage over the strongest baseline (`B2-diff`). The exact calculated permutation $p$-value is:
 $$p = \frac{0 + 1}{100,000 + 1} = 9.9999 \times 10^{-6} < 0.0001$$
 demonstrating decisive statistical superiority at $\alpha = 0.01$.
+

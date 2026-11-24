@@ -1,0 +1,199 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AuthLineage Security Intelligence Platform API",
+    "description": "Production REST API for authorization regression detection, semantic route equivalence, policy evolution triage, and continuous release security verification.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AuthLineage Engineering",
+      "url": "https://authlineage.app"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development and analysis server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "healthy" },
+          "version": { "type": "string", "example": "1.0.0" },
+          "environment": { "type": "object" }
+        }
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "job-a1b2c3d4" },
+          "workspace_id": { "type": "string", "example": "default-workspace" },
+          "job_type": { "type": "string", "example": "ANALYSIS" },
+          "status": { "type": "string", "enum": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"] },
+          "progress": { "type": "number", "example": 0.75 },
+          "message": { "type": "string" },
+          "created_at": { "type": "string" },
+          "completed_at": { "type": "string", "nullable": true }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "finding_uid": { "type": "string" },
+          "title": { "type": "string" },
+          "severity": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] },
+          "triage_outcome": { "type": "string", "enum": ["REGRESSION", "INTENDED", "UNCERTAIN", "NO_RELAXATION"] },
+          "effect_category": { "type": "string" },
+          "original_route": { "type": "string" },
+          "regressed_route": { "type": "string", "nullable": true },
+          "workflow_status": { "type": "string", "enum": ["OPEN", "TRIAGED", "IN_PROGRESS", "RESOLVED", "FALSE_POSITIVE"] },
+          "priority_score": { "type": "number", "example": 85.5 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "System Health Status",
+        "responses": {
+          "200": {
+            "description": "System health metrics",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/summary": {
+      "get": {
+        "summary": "Dashboard Summary Aggregates",
+        "responses": {
+          "200": { "description": "Aggregated metrics and recent activity" }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "summary": "List Monitored Applications",
+        "responses": { "200": { "description": "List of projects" } }
+      },
+      "post": {
+        "summary": "Register New Monitored Application",
+        "responses": { "201": { "description": "Project created" } }
+      }
+    },
+    "/api/findings": {
+      "get": {
+        "summary": "List Authorization Regressions and Findings",
+        "responses": { "200": { "description": "List of findings" } }
+      }
+    },
+    "/api/findings/{id}": {
+      "patch": {
+        "summary": "Update Finding Workflow Status or Priority",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Finding updated" } }
+      }
+    },
+    "/api/findings/{id}/comments": {
+      "get": {
+        "summary": "List Comments on Finding",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "List of comments" } }
+      },
+      "post": {
+        "summary": "Add Investigation Comment",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "201": { "description": "Comment created" } }
+      }
+    },
+    "/api/jobs": {
+      "get": {
+        "summary": "List Background Jobs",
+        "responses": { "200": { "description": "List of jobs" } }
+      },
+      "post": {
+        "summary": "Submit Background Job",
+        "responses": { "202": { "description": "Job accepted" } }
+      }
+    },
+    "/api/jobs/{id}": {
+      "get": {
+        "summary": "Get Job Status & Progress",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Job details" } }
+      }
+    },
+    "/api/jobs/{id}/cancel": {
+      "post": {
+        "summary": "Cancel Job",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Job cancelled" } }
+      }
+    },
+    "/api/onboarding/probe": {
+      "post": {
+        "summary": "Safe Connectivity Probe & Framework Detection",
+        "responses": { "200": { "description": "Probe response" } }
+      }
+    },
+    "/api/onboarding/introspect": {
+      "post": {
+        "summary": "Introspect Routes from Target",
+        "responses": { "200": { "description": "Route list" } }
+      }
+    },
+    "/api/onboarding/principals/verify": {
+      "post": {
+        "summary": "Test Authentication of Sandbox Principal",
+        "responses": { "200": { "description": "Verification result" } }
+      }
+    },
+    "/api/onboarding/complete": {
+      "post": {
+        "summary": "Persist Project, Release, and Routes",
+        "responses": { "201": { "description": "Onboarding completed" } }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "summary": "List In-App Notifications",
+        "responses": { "200": { "description": "Notifications list" } }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "summary": "Mark All Notifications Read",
+        "responses": { "200": { "description": "Count of marked notifications" } }
+      }
+    }
+  }
+}

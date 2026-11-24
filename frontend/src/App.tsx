@@ -13,6 +13,7 @@ import { Sidebar, NavTab } from "./components/Sidebar";
 import { Navbar } from "./components/Navbar";
 import { ToastProvider, useToast } from "./components/ui/Toast";
 import { CommandPalette } from "./components/ui/CommandPalette";
+import { JobsDrawer } from "./components/jobs/JobsDrawer";
 
 // Pages
 import { DashboardPage } from "./pages/DashboardPage";
@@ -53,6 +54,7 @@ export const AppContent: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [apiHealthy, setApiHealthy] = useState<boolean>(true);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [isJobsDrawerOpen, setIsJobsDrawerOpen] = useState<boolean>(false);
 
   const { toast } = useToast();
 
@@ -156,6 +158,8 @@ export const AppContent: React.FC = () => {
           }}
           onRunAnalysisClick={() => setCurrentTab("analysis")}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onOpenJobsDrawer={() => setIsJobsDrawerOpen(true)}
+          onNavigateTab={(tab) => setCurrentTab(tab as NavTab)}
           currentTabName={currentTab}
         />
 
@@ -253,6 +257,12 @@ export const AppContent: React.FC = () => {
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         onNavigate={(tab) => setCurrentTab(tab)}
+      />
+
+      {/* Background Jobs Drawer */}
+      <JobsDrawer
+        isOpen={isJobsDrawerOpen}
+        onClose={() => setIsJobsDrawerOpen(false)}
       />
     </div>
   );

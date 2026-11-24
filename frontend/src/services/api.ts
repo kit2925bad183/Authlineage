@@ -186,5 +186,54 @@ export const api = {
   getIntegrationObservations: (id: string) => request<any>(`/v1/integrations/${id}/observations`),
   getIntegrationEvidence: (id: string) => request<any>(`/v1/integrations/${id}/evidence`),
   getIntegrationReport: (id: string) => request<any>(`/v1/integrations/${id}/report`),
+
+  // Phase 12: Production Readiness & Enterprise Features
+  // Onboarding
+  probeOnboardingTarget: (target_url: string) =>
+    request<any>("/onboarding/probe", { method: "POST", body: JSON.stringify({ target_url }) }),
+  introspectOnboardingRoutes: (target_url: string, openapi_path?: string) =>
+    request<any>("/onboarding/introspect", { method: "POST", body: JSON.stringify({ target_url, openapi_path }) }),
+  verifyOnboardingPrincipal: (data: any) =>
+    request<any>("/onboarding/principals/verify", { method: "POST", body: JSON.stringify(data) }),
+  completeOnboarding: (data: any) =>
+    request<any>("/onboarding/complete", { method: "POST", body: JSON.stringify(data) }),
+
+  // Background Jobs
+  getJobs: (status?: string) =>
+    request<any[]>(`/jobs${status ? `?status=${status}` : ""}`),
+  getJob: (id: string) => request<any>(`/jobs/${id}`),
+  submitJob: (data: { job_type: string; payload: any }) =>
+    request<any>("/jobs", { method: "POST", body: JSON.stringify(data) }),
+  cancelJob: (id: string) =>
+    request<any>(`/jobs/${id}/cancel`, { method: "POST" }),
+
+  // Finding Workflow, Comments & Prioritization
+  updateFinding: (id: string, data: { workflow_status?: string; notes?: string; priority_override?: number }) =>
+    request<Finding>(`/findings/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  addFindingComment: (id: string, comment_text: string, author?: string) =>
+    request<any>(`/findings/${id}/comments`, { method: "POST", body: JSON.stringify({ comment_text, author }) }),
+  getFindingComments: (id: string) =>
+    request<any[]>(`/findings/${id}/comments`),
+  getFindingAudit: (id: string) =>
+    request<any[]>(`/findings/${id}/audit`),
+
+  // Notifications
+  getNotifications: (unreadOnly?: boolean) =>
+    request<{ notifications: any[]; unread_count: number }>(`/notifications${unreadOnly ? "?unread_only=true" : ""}`),
+  markNotificationRead: (id: string) =>
+    request<any>(`/notifications/${id}/read`, { method: "POST" }),
+  markAllNotificationsRead: () =>
+    request<any>("/notifications/read-all", { method: "POST" }),
+
+  // Workspaces & Auth Keys
+  getWorkspaces: () => request<any[]>("/workspaces"),
+  createWorkspace: (data: { name: string; slug?: string }) =>
+    request<any>("/workspaces", { method: "POST", body: JSON.stringify(data) }),
+  getApiKeys: () => request<any[]>("/auth/keys"),
+  createApiKey: (data: { name: string; role?: string; expires_in_days?: number }) =>
+    request<any>("/auth/keys", { method: "POST", body: JSON.stringify(data) }),
+
+  // Hot Backup
+  createBackup: () => request<any>("/admin/backup", { method: "POST" }),
 };
 
