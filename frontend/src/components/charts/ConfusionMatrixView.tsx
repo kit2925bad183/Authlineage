@@ -103,3 +103,4 @@ export const ConfusionMatrixView: React.FC<ConfusionMatrixViewProps> = ({
     </div>
   );
 };
+

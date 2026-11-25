@@ -249,3 +249,4 @@ class OnboardingService:
 
 # Singleton onboarding service
 onboarding_service = OnboardingService()
+

@@ -23,14 +23,17 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     try {
       const errJson = await response.json();
       if (errJson.error) errorMsg = errJson.error;
-    } catch (_) {}
+    } catch (_) { }
     throw new Error(errorMsg);
   }
 
-  // Return text if csv or markdown
+  // Return text if csv or markdown, or blob if pdf
   const contentType = response.headers.get("content-type");
   if (contentType && (contentType.includes("text/csv") || contentType.includes("text/markdown"))) {
     return (await response.text()) as unknown as T;
+  }
+  if (contentType && contentType.includes("application/pdf")) {
+    return (await response.blob()) as unknown as T;
   }
 
   return response.json();
@@ -235,5 +238,68 @@ export const api = {
 
   // Hot Backup
   createBackup: () => request<any>("/admin/backup", { method: "POST" }),
+
+  // Phase 13: Real-World Workflows
+  // Release Comparison
+  compareReleases: (baseReleaseId: string, targetReleaseId: string) =>
+    request<any>("/releases/compare", { method: "POST", body: JSON.stringify({ base_release_id: baseReleaseId, target_release_id: targetReleaseId }) }),
+
+  // Principals
+  getPrincipals: (projectId: string) =>
+    request<any[]>(`/projects/${projectId}/principals`),
+  createPrincipal: (projectId: string, data: any) =>
+    request<any>(`/projects/${projectId}/principals`, { method: "POST", body: JSON.stringify(data) }),
+  getPrincipal: (id: string) =>
+    request<any>(`/principals/${id}`),
+  updatePrincipal: (id: string, data: any) =>
+    request<any>(`/principals/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deletePrincipal: (id: string) =>
+    request<{ status: string }>(`/principals/${id}`, { method: "DELETE" }),
+  validatePrincipal: (id: string) =>
+    request<any>(`/principals/${id}/validate`, { method: "POST" }),
+
+  // Scenarios
+  getScenarios: (projectId: string) =>
+    request<any[]>(`/projects/${projectId}/scenarios`),
+  createScenario: (projectId: string, data: any) =>
+    request<any>(`/projects/${projectId}/scenarios`, { method: "POST", body: JSON.stringify(data) }),
+  getScenario: (id: string) =>
+    request<any>(`/scenarios/${id}`),
+  updateScenario: (id: string, data: any) =>
+    request<any>(`/scenarios/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteScenario: (id: string) =>
+    request<{ status: string }>(`/scenarios/${id}`, { method: "DELETE" }),
+  runScenario: (id: string) =>
+    request<any>(`/scenarios/${id}/run`, { method: "POST" }),
+  runAllScenarios: (projectId: string) =>
+    request<any>(`/projects/${projectId}/scenarios/run-all`, { method: "POST" }),
+
+  // Continuous Monitors
+  getMonitors: (projectId?: string) =>
+    request<any[]>(projectId ? `/projects/${projectId}/monitors` : "/monitors"),
+  createMonitor: (projectId: string, data: any) =>
+    request<any>(`/projects/${projectId}/monitors`, { method: "POST", body: JSON.stringify(data) }),
+  getMonitor: (id: string) =>
+    request<any>(`/monitors/${id}`),
+  updateMonitor: (id: string, data: any) =>
+    request<any>(`/monitors/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteMonitor: (id: string) =>
+    request<{ status: string }>(`/monitors/${id}`, { method: "DELETE" }),
+  triggerMonitor: (id: string, data?: any) =>
+    request<any>(`/monitors/${id}/trigger`, { method: "POST", body: JSON.stringify(data || {}) }),
+
+  // Timeline
+  getTimelineEvents: (params?: { projectId?: string; releaseId?: string; eventType?: string; severity?: string; limit?: number; offset?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.projectId) q.append("project_id", params.projectId);
+    if (params?.releaseId) q.append("release_id", params.releaseId);
+    if (params?.eventType) q.append("event_type", params.eventType);
+    if (params?.severity) q.append("severity", params.severity);
+    if (params?.limit) q.append("limit", params.limit.toString());
+    if (params?.offset) q.append("offset", params.offset.toString());
+    return request<any[]>(`/timeline?${q}`);
+  },
+  getTimelineSummary: (projectId?: string) =>
+    request<any>(`/timeline/summary${projectId ? `?project_id=${projectId}` : ""}`),
 };
 

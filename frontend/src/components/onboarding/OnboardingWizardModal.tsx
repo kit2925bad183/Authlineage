@@ -180,13 +180,12 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
           ].map((s) => (
             <div key={s.num} className="flex items-center gap-2">
               <span
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                  step === s.num
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${step === s.num
                     ? "bg-brand-primary text-white"
                     : step > s.num
-                    ? "bg-emerald-500 text-white"
-                    : "bg-slate-100 text-slate-400"
-                }`}
+                      ? "bg-emerald-500 text-white"
+                      : "bg-slate-100 text-slate-400"
+                  }`}
               >
                 {step > s.num ? "✓" : s.num}
               </span>
@@ -225,11 +224,10 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
 
             {probeResult && (
               <div
-                className={`p-4 rounded-lg border text-xs space-y-2 ${
-                  probeResult.reachable
+                className={`p-4 rounded-lg border text-xs space-y-2 ${probeResult.reachable
                     ? "bg-emerald-50/50 border-emerald-200 text-emerald-900"
                     : "bg-rose-50/50 border-rose-200 text-rose-900"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2 font-bold">
                   {probeResult.reachable ? (
@@ -362,11 +360,10 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
 
             {principalResult && (
               <div
-                className={`p-3 rounded-lg border text-xs font-medium ${
-                  principalResult.success
+                className={`p-3 rounded-lg border text-xs font-medium ${principalResult.success
                     ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                     : "bg-amber-50 border-amber-200 text-amber-800"
-                }`}
+                  }`}
               >
                 {principalResult.message}
               </div>

@@ -347,6 +347,83 @@ CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 CREATE INDEX IF NOT EXISTS idx_notifications_ws ON notifications(workspace_id);
 CREATE INDEX IF NOT EXISTS idx_finding_comments_finding ON finding_comments(finding_id);
 CREATE INDEX IF NOT EXISTS idx_finding_audit_finding ON finding_audit_logs(finding_id);
+
+CREATE TABLE IF NOT EXISTS principals (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    principal_type TEXT NOT NULL,
+    identity_json TEXT DEFAULT '{}',
+    credentials_secret_json TEXT DEFAULT '{}',
+    permissions_json TEXT DEFAULT '[]',
+    tenant_id TEXT,
+    is_active INTEGER DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS scenarios (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT,
+    method TEXT NOT NULL,
+    route TEXT NOT NULL,
+    principal_id TEXT,
+    resource_id TEXT,
+    tenant_id TEXT,
+    operation_type TEXT NOT NULL,
+    expected_legitimate_status INTEGER DEFAULT 200,
+    expected_unauthorized_status INTEGER DEFAULT 403,
+    config_json TEXT DEFAULT '{}',
+    is_active INTEGER DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS monitors (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    trigger_type TEXT NOT NULL,
+    schedule_cron TEXT,
+    enabled INTEGER DEFAULT 1,
+    comparison_strategy TEXT DEFAULT 'parent_release',
+    baseline_release_id TEXT,
+    retry_count INTEGER DEFAULT 2,
+    timeout_seconds INTEGER DEFAULT 60,
+    webhook_secret_hash TEXT,
+    last_run_at TEXT,
+    last_status TEXT,
+    config_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS timeline_events (
+    id TEXT PRIMARY KEY,
+    project_id TEXT,
+    release_id TEXT,
+    event_type TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'INFO',
+    title TEXT NOT NULL,
+    description TEXT,
+    actor TEXT NOT NULL DEFAULT 'system',
+    metadata_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_principals_project ON principals(project_id);
+CREATE INDEX IF NOT EXISTS idx_scenarios_project ON scenarios(project_id);
+CREATE INDEX IF NOT EXISTS idx_monitors_project ON monitors(project_id);
+CREATE INDEX IF NOT EXISTS idx_timeline_project ON timeline_events(project_id);
+CREATE INDEX IF NOT EXISTS idx_timeline_release ON timeline_events(release_id);
+CREATE INDEX IF NOT EXISTS idx_timeline_type ON timeline_events(event_type);
+CREATE INDEX IF NOT EXISTS idx_timeline_created ON timeline_events(created_at);
 """
 
 
@@ -396,7 +473,31 @@ class Database:
         except sqlite3.OperationalError:
             pass
 
-        # 3. Ensure default workspace exists
+        # 3. Phase 13: Project environment and auth configs
+        try:
+            conn.execute("ALTER TABLE projects ADD COLUMN environment_type TEXT DEFAULT 'local_dev';")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE projects ADD COLUMN target_url TEXT;")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE projects ADD COLUMN auth_config_json TEXT DEFAULT '{}';")
+        except sqlite3.OperationalError:
+            pass
+
+        # 4. Phase 13: Release parent and provenance
+        try:
+            conn.execute("ALTER TABLE releases ADD COLUMN parent_release_id TEXT;")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE releases ADD COLUMN provenance_json TEXT DEFAULT '{}';")
+        except sqlite3.OperationalError:
+            pass
+
+        # 5. Ensure default workspace exists
         now = _utcnow()
         conn.execute(
             """INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at)
@@ -404,11 +505,11 @@ class Database:
             (now, now),
         )
 
-        # 4. Record migration entries
+        # 6. Record migration entries
         conn.execute(
             """INSERT OR IGNORE INTO schema_migrations (version, name, applied_at)
-               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?)""",
-            (now, now, now),
+               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?), (4, 'phase13_workflows_and_continuous_monitoring', ?)""",
+            (now, now, now, now),
         )
 
     def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:

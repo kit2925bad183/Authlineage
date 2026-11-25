@@ -14,11 +14,16 @@ export type NavTab =
   | "dashboard"
   | "projects"
   | "releases"
+  | "release_compare"
   | "routes"
+  | "principals"
+  | "scenarios"
+  | "monitors"
   | "analysis"
   | "sre"
   | "triage"
   | "timeline"
+  | "investigation_timeline"
   | "findings"
   | "benchmarks"
   | "experiments"
@@ -67,16 +72,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: "projects", label: "Applications", icon3d: "applications" },
         { id: "releases", label: "Releases & Lineage", icon3d: "releases" },
+        { id: "release_compare", label: "Release Diff", icon3d: "releases" },
         { id: "routes", label: "Route Explorer", icon3d: "routes" },
+        { id: "principals", label: "Test Principals", icon3d: "shield" },
+        { id: "scenarios", label: "Scenario Builder", icon3d: "code" },
       ],
     },
     {
       title: "ANALYSIS ENGINE",
       items: [
         { id: "analysis", label: "Run Analysis", icon3d: "analysis", highlight: true },
+        { id: "monitors", label: "Continuous Monitors", icon3d: "routes" },
         { id: "sre", label: "SRE Inspector", icon3d: "routes" },
         { id: "triage", label: "Policy Triage", icon3d: "triage" },
-        { id: "timeline", label: "Regression Timeline", icon3d: "timeline" },
+        { id: "investigation_timeline", label: "Security Timeline", icon3d: "findings" },
+        { id: "timeline", label: "Bisection Timeline", icon3d: "timeline" },
         { id: "findings", label: "Security Findings", icon3d: "findings", badge: findingsCount },
       ],
     },

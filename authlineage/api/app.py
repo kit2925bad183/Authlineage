@@ -32,6 +32,11 @@ from authlineage.services.notification_service import notification_service
 from authlineage.services.onboarding_service import onboarding_service
 from authlineage.services.project_service import project_service
 from authlineage.services.report_service import report_service
+from authlineage.services.principal_service import principal_service
+from authlineage.services.scenario_service import scenario_service
+from authlineage.services.comparison_service import comparison_service
+from authlineage.services.monitoring_service import monitoring_service
+from authlineage.services.timeline_service import timeline_service
 from authlineage.storage.backup import backup_database, restore_database, verify_backup
 from authlineage.storage.db import db, _utcnow
 from authlineage.storage.seed import seed_database
@@ -819,7 +824,14 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
 
         if rtype == "project":
             project_id = data.get("project_id", "proj-doc-bench")
-            content = report_service.generate_project_report(project_id, format_type=fmt)
+            base_rel = data.get("base_release_id")
+            target_rel = data.get("target_release_id")
+            content = report_service.generate_project_report(
+                project_id,
+                format_type=fmt,
+                base_release_id=base_rel,
+                target_release_id=target_rel,
+            )
         elif rtype == "benchmark":
             bench_id = data.get("benchmark_id")
             content = report_service.generate_benchmark_report(bench_id, format_type=fmt)
@@ -832,6 +844,8 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             return Response(content, mimetype="text/csv", headers={"Content-Disposition": f"attachment; filename=authlineage_report_{rtype}.csv"})
         elif fmt == "markdown":
             return Response(content, mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename=authlineage_report_{rtype}.md"})
+        elif fmt == "pdf":
+            return Response(content, mimetype="application/pdf", headers={"Content-Disposition": f"attachment; filename=authlineage_report_{rtype}.pdf"})
         else:
             return jsonify({"error": "Unsupported format"}), 400
 
@@ -917,6 +931,13 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
                 target_url = p.get("target_url")
                 routes = onboarding_service.introspect_routes(target_url)
                 return {"routes_count": len(routes)}
+            elif job_type == "continuous_monitoring_scan":
+                base_id = p.get("base_release_id")
+                target_id = p.get("target_release_id")
+                svc.update_progress(job_id, 0.4, "Executing automated release comparison")
+                res = comparison_service.compare_releases(base_id, target_id)
+                svc.update_progress(job_id, 1.0, "Continuous monitoring scan complete")
+                return res
             return {"message": "Job processed successfully"}
 
         job_id = job_service.submit(workspace_id, job_type, payload, run_task)
@@ -1038,6 +1059,186 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             return jsonify({"backup_file": str(path), "verification": verification}), 201
         except Exception as e:
             return jsonify({"error": str(e)}), 500
+
+    # ---------------------------------------------------- Phase 13: Release Comparison
+    @app.route("/api/releases/compare", methods=["POST"])
+    def compare_releases():
+        data = request.get_json() or {}
+        base_rel_id = data.get("base_release_id")
+        target_rel_id = data.get("target_release_id")
+        if not base_rel_id or not target_rel_id:
+            return jsonify({"error": "base_release_id and target_release_id are required"}), 400
+        try:
+            res = comparison_service.compare_releases(base_rel_id, target_rel_id)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---------------------------------------------------- Phase 13: Principals
+    @app.route("/api/projects/<project_id>/principals", methods=["GET", "POST"])
+    def project_principals(project_id):
+        if request.method == "GET":
+            return jsonify(principal_service.list_principals(project_id))
+        data = request.get_json() or {}
+        try:
+            res = principal_service.create_principal(project_id, data)
+            return jsonify(res), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/principals/<principal_id>", methods=["GET", "PUT", "DELETE"])
+    def principal_detail(principal_id):
+        if request.method == "GET":
+            p = principal_service.get_principal(principal_id)
+            if not p:
+                return jsonify({"error": "Principal not found"}), 404
+            return jsonify(p), 200
+        elif request.method == "PUT":
+            data = request.get_json() or {}
+            try:
+                res = principal_service.update_principal(principal_id, data)
+                return jsonify(res), 200
+            except Exception as e:
+                return jsonify({"error": str(e)}), 400
+        elif request.method == "DELETE":
+            deleted = principal_service.delete_principal(principal_id)
+            if not deleted:
+                return jsonify({"error": "Principal not found"}), 404
+            return jsonify({"status": "deleted"}), 200
+
+    @app.route("/api/principals/<principal_id>/validate", methods=["POST"])
+    def principal_validate(principal_id):
+        try:
+            res = principal_service.validate_principal(principal_id)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---------------------------------------------------- Phase 13: Scenarios
+    @app.route("/api/projects/<project_id>/scenarios", methods=["GET", "POST"])
+    def project_scenarios(project_id):
+        if request.method == "GET":
+            return jsonify(scenario_service.list_scenarios(project_id))
+        data = request.get_json() or {}
+        try:
+            res = scenario_service.create_scenario(project_id, data)
+            return jsonify(res), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/scenarios/<scenario_id>", methods=["GET", "PUT", "DELETE"])
+    def scenario_detail(scenario_id):
+        if request.method == "GET":
+            s = scenario_service.get_scenario(scenario_id)
+            if not s:
+                return jsonify({"error": "Scenario not found"}), 404
+            return jsonify(s), 200
+        elif request.method == "PUT":
+            data = request.get_json() or {}
+            try:
+                res = scenario_service.update_scenario(scenario_id, data)
+                return jsonify(res), 200
+            except Exception as e:
+                return jsonify({"error": str(e)}), 400
+        elif request.method == "DELETE":
+            deleted = scenario_service.delete_scenario(scenario_id)
+            if not deleted:
+                return jsonify({"error": "Scenario not found"}), 404
+            return jsonify({"status": "deleted"}), 200
+
+    @app.route("/api/scenarios/<scenario_id>/run", methods=["POST"])
+    def scenario_run(scenario_id):
+        try:
+            res = scenario_service.run_scenario(scenario_id)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/projects/<project_id>/scenarios/run-all", methods=["POST"])
+    def project_scenarios_run_all(project_id):
+        try:
+            res = scenario_service.run_all_scenarios(project_id)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---------------------------------------------------- Phase 13: Continuous Monitors
+    @app.route("/api/projects/<project_id>/monitors", methods=["GET", "POST"])
+    def project_monitors(project_id):
+        if request.method == "GET":
+            return jsonify(monitoring_service.list_monitors(project_id=project_id))
+        data = request.get_json() or {}
+        try:
+            res = monitoring_service.create_monitor(project_id, data)
+            return jsonify(res), 201
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/monitors", methods=["GET"])
+    def all_monitors():
+        return jsonify(monitoring_service.list_monitors())
+
+    @app.route("/api/monitors/<monitor_id>", methods=["GET", "PUT", "DELETE"])
+    def monitor_detail(monitor_id):
+        if request.method == "GET":
+            m = monitoring_service.get_monitor(monitor_id)
+            if not m:
+                return jsonify({"error": "Monitor not found"}), 404
+            return jsonify(m), 200
+        elif request.method == "PUT":
+            data = request.get_json() or {}
+            try:
+                res = monitoring_service.update_monitor(monitor_id, data)
+                return jsonify(res), 200
+            except Exception as e:
+                return jsonify({"error": str(e)}), 400
+        elif request.method == "DELETE":
+            deleted = monitoring_service.delete_monitor(monitor_id)
+            if not deleted:
+                return jsonify({"error": "Monitor not found"}), 404
+            return jsonify({"status": "deleted"}), 200
+
+    @app.route("/api/monitors/<monitor_id>/trigger", methods=["POST"])
+    def monitor_trigger(monitor_id):
+        data = request.get_json() or {}
+        try:
+            res = monitoring_service.trigger_monitor(monitor_id, payload=data)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/projects/<project_id>/webhook", methods=["POST"])
+    def project_webhook(project_id):
+        data = request.get_json() or {}
+        sig = request.headers.get("X-Hub-Signature-256") or request.headers.get("X-Gitlab-Token")
+        try:
+            res = monitoring_service.handle_ci_webhook(project_id, payload=data, signature=sig)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---------------------------------------------------- Phase 13: Timeline
+    @app.route("/api/timeline", methods=["GET"])
+    def timeline_events():
+        proj = request.args.get("project_id")
+        rel = request.args.get("release_id")
+        etype = request.args.get("event_type")
+        sev = request.args.get("severity")
+        limit = int(request.args.get("limit", 100))
+        offset = int(request.args.get("offset", 0))
+        return jsonify(timeline_service.list_events(
+            project_id=proj,
+            release_id=rel,
+            event_type=etype,
+            severity=sev,
+            limit=limit,
+            offset=offset,
+        ))
+
+    @app.route("/api/timeline/summary", methods=["GET"])
+    def timeline_summary():
+        proj = request.args.get("project_id")
+        return jsonify(timeline_service.get_timeline_summary(project_id=proj))
 
     # ---------------------------------------------------- Settings & Audit
     @app.route("/api/settings", methods=["GET"])

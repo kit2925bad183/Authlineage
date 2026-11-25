@@ -40,18 +40,25 @@ class ProjectService:
         proj_id = f"proj-{uuid.uuid4().hex[:8]}"
         now = _utcnow()
         name = data.get("name", "").strip()
-        slug = data.get("slug") or name.lower().replace(" ", "-")[:32]
+        base_slug = (data.get("slug") or name.lower().replace(" ", "-"))[:28]
+        slug = base_slug
+        existing = self.db.fetchone("SELECT id FROM projects WHERE slug = ?", (slug,))
+        if existing:
+            slug = f"{base_slug}-{uuid.uuid4().hex[:6]}"
         framework = data.get("framework", "flask").lower()
         desc = data.get("description", "")
         repo_url = data.get("repo_url", "")
         settings = data.get("settings", {})
+        env_type = data.get("environment_type", "local_dev")
+        target_url = data.get("target_url", "")
+        auth_config = data.get("auth_config", {})
 
         conn = self.db.get_connection()
         with conn:
             conn.execute(
-                """INSERT INTO projects (id, name, slug, description, framework, repo_url, settings_json, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (proj_id, name, slug, desc, framework, repo_url, json.dumps(settings), now, now),
+                """INSERT INTO projects (id, name, slug, description, framework, repo_url, settings_json, environment_type, target_url, auth_config_json, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (proj_id, name, slug, desc, framework, repo_url, json.dumps(settings), env_type, target_url, json.dumps(auth_config), now, now),
             )
         record_audit(operator, "create_project", "project", proj_id, {"name": name, "framework": framework}, self.db)
         return self.get_project(proj_id)
@@ -65,13 +72,16 @@ class ProjectService:
         desc = data.get("description", p.get("description", ""))
         repo_url = data.get("repo_url", p.get("repo_url", ""))
         settings = data.get("settings", p.get("settings", {}))
+        env_type = data.get("environment_type", p.get("environment_type", "local_dev"))
+        target_url = data.get("target_url", p.get("target_url", ""))
+        auth_config_json = json.dumps(data["auth_config"]) if "auth_config" in data else p.get("auth_config_json", "{}")
 
         conn = self.db.get_connection()
         with conn:
             conn.execute(
-                """UPDATE projects SET name = ?, description = ?, repo_url = ?, settings_json = ?, updated_at = ?
+                """UPDATE projects SET name = ?, description = ?, repo_url = ?, settings_json = ?, environment_type = ?, target_url = ?, auth_config_json = ?, updated_at = ?
                    WHERE id = ?""",
-                (name, desc, repo_url, json.dumps(settings), now, project_id),
+                (name, desc, repo_url, json.dumps(settings), env_type, target_url, auth_config_json, now, project_id),
             )
         record_audit(operator, "update_project", "project", project_id, data, self.db)
         return self.get_project(project_id)

@@ -31,6 +31,11 @@ import { IntegrationsPage } from "./pages/IntegrationsPage";
 import { EvidenceExplorerPage } from "./pages/EvidenceExplorerPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ReleaseComparisonPage } from "./pages/ReleaseComparisonPage";
+import { PrincipalManagementPage } from "./pages/PrincipalManagementPage";
+import { ScenarioBuilderPage } from "./pages/ScenarioBuilderPage";
+import { MonitoringPage } from "./pages/MonitoringPage";
+import { InvestigationTimelinePage } from "./pages/InvestigationTimelinePage";
 
 export const AppContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavTab>("dashboard");
@@ -193,6 +198,37 @@ export const AppContent: React.FC = () => {
                 selectedProject={selectedProject}
                 releases={releases}
                 onRefresh={handleRefresh}
+              />
+            )}
+
+            {currentTab === "release_compare" && (
+              <ReleaseComparisonPage
+                selectedProject={selectedProject}
+                releases={releases}
+              />
+            )}
+
+            {currentTab === "principals" && (
+              <PrincipalManagementPage
+                selectedProject={selectedProject}
+              />
+            )}
+
+            {currentTab === "scenarios" && (
+              <ScenarioBuilderPage
+                selectedProject={selectedProject}
+              />
+            )}
+
+            {currentTab === "monitors" && (
+              <MonitoringPage
+                selectedProject={selectedProject}
+              />
+            )}
+
+            {currentTab === "investigation_timeline" && (
+              <InvestigationTimelinePage
+                selectedProject={selectedProject}
               />
             )}
 

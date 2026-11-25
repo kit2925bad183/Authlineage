@@ -193,3 +193,4 @@ class JobService:
 
 # Singleton job service
 job_service = JobService()
+

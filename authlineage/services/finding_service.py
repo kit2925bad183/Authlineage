@@ -183,3 +183,4 @@ class FindingService:
 
 # Singleton finding service
 finding_service = FindingService()
+

@@ -107,3 +107,4 @@ class NotificationService:
 
 # Singleton notification service
 notification_service = NotificationService()
+
