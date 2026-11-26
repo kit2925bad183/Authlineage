@@ -6,6 +6,7 @@ Uses local SQLite file (authlineage.db) with thread-safe connections and JSON se
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -464,6 +465,37 @@ CREATE INDEX IF NOT EXISTS idx_investigation_notes_ws ON investigation_notes(wor
 CREATE INDEX IF NOT EXISTS idx_evidence_reviews_finding ON evidence_reviews(finding_id);
 CREATE INDEX IF NOT EXISTS idx_finding_links_source ON finding_links(source_finding_id);
 CREATE INDEX IF NOT EXISTS idx_finding_links_target ON finding_links(target_finding_id);
+
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    is_superuser INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    csrf_token TEXT NOT NULL,
+    workspace_id TEXT NOT NULL DEFAULT 'default-workspace',
+    ip_address TEXT,
+    user_agent TEXT,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    last_active_at TEXT NOT NULL,
+    revoked_at TEXT,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_token ON user_sessions(token_hash);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_ws ON user_sessions(workspace_id);
 """
 
 
@@ -471,7 +503,12 @@ class Database:
     """Thread-local SQLite connection manager."""
 
     def __init__(self, db_path: Optional[str | Path] = None):
-        self.db_path = Path(db_path) if db_path else DB_FILE
+        if db_path:
+            self.db_path = Path(db_path)
+        elif os.getenv("AUTHLINEAGE_DB_PATH"):
+            self.db_path = Path(os.environ["AUTHLINEAGE_DB_PATH"])
+        else:
+            self.db_path = DB_FILE
         self._local = threading.local()
         self.init_schema()
 
@@ -545,11 +582,35 @@ class Database:
             (now, now),
         )
 
-        # 6. Record migration entries
+        # 6. Phase 16: Job resilience columns
+        for col_def in [
+            ("retry_count", "INTEGER NOT NULL DEFAULT 0"),
+            ("max_retries", "INTEGER NOT NULL DEFAULT 3"),
+            ("timeout_seconds", "INTEGER NOT NULL DEFAULT 300"),
+            ("heartbeat_at", "TEXT"),
+        ]:
+            try:
+                conn.execute(f"ALTER TABLE jobs ADD COLUMN {col_def[0]} {col_def[1]};")
+            except sqlite3.OperationalError:
+                pass
+
+        # 7. Phase 16: Audit log enterprise metadata columns
+        for col_def in [
+            ("workspace_id", "TEXT DEFAULT 'default-workspace'"),
+            ("outcome", "TEXT DEFAULT 'SUCCESS'"),
+            ("ip_address", "TEXT"),
+            ("user_id", "TEXT"),
+        ]:
+            try:
+                conn.execute(f"ALTER TABLE audit_logs ADD COLUMN {col_def[0]} {col_def[1]};")
+            except sqlite3.OperationalError:
+                pass
+
+        # 8. Record migration entries
         conn.execute(
             """INSERT OR IGNORE INTO schema_migrations (version, name, applied_at)
-               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?), (4, 'phase13_workflows_and_continuous_monitoring', ?), (5, 'phase15_advanced_security_intelligence_and_investigation', ?)""",
-            (now, now, now, now, now),
+               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?), (4, 'phase13_workflows_and_continuous_monitoring', ?), (5, 'phase15_advanced_security_intelligence_and_investigation', ?), (6, 'phase16_enterprise_production', ?)""",
+            (now, now, now, now, now, now),
         )
 
     def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:

@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-11-25T18:34:08.030598+00:00",
-  "git_commit": "ff25bb23442ef8520798f56bc507a180cfaa35b1",
+  "generated_at_utc": "2026-11-26T07:41:41.292036+00:00",
+  "git_commit": "284912525d61cb81557cbe55bec0370a4adc5bc8",
   "master_seed": 20261121,
   "n_instances": 30,
   "numpy_version": "2.5.3",

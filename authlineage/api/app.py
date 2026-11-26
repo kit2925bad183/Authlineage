@@ -7,7 +7,9 @@ from __future__ import annotations
 import json
 import os
 import platform
+import secrets
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Dict
 
@@ -20,7 +22,15 @@ from authlineage.security.auth import (
     get_current_user,
     rate_limiter,
     require_role,
+    require_permission,
+    require_csrf,
+    register_user,
+    login_user,
+    logout_session,
+    revoke_user_sessions,
 )
+from authlineage.security.rbac import Permission, WorkspaceRole, get_permissions_for_role
+from authlineage.security.audit import record_audit
 from authlineage.security.guard import mask_sensitive_data, sanitize_evidence_dict, validate_target_url
 from authlineage.services.analysis_service import analysis_service
 from authlineage.services.benchmark_service import benchmark_service
@@ -38,7 +48,13 @@ from authlineage.services.comparison_service import comparison_service
 from authlineage.services.monitoring_service import monitoring_service
 from authlineage.services.timeline_service import timeline_service
 from authlineage.services.intelligence_service import intelligence_service
-from authlineage.storage.backup import backup_database, restore_database, verify_backup
+from authlineage.storage.backup import (
+    backup_database,
+    restore_database,
+    verify_backup,
+    list_backups,
+    run_disaster_recovery_cycle,
+)
 from authlineage.storage.db import db, _utcnow
 from authlineage.storage.seed import seed_database
 from authlineage.storage.triage_store import triage_store
@@ -131,9 +147,58 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
     def health_ready():
         try:
             db.execute("SELECT 1;").fetchone()
-            return jsonify({"status": "ready", "database": "healthy"}), 200
+            mig_row = db.fetchone("SELECT COUNT(*) as c FROM schema_migrations;")
+            migration_cnt = mig_row["c"] if mig_row else 0
+            worker_stat = job_service.get_worker_health()
+            return jsonify({
+                "status": "ready",
+                "database": "healthy",
+                "applied_migrations": migration_cnt,
+                "worker_pool": worker_stat,
+                "timestamp": _utcnow(),
+            }), 200
         except Exception as e:
             return jsonify({"status": "not_ready", "error": str(e)}), 503
+
+    @app.route("/api/v1/system/metrics", methods=["GET"])
+    @app.route("/api/system/metrics", methods=["GET"])
+    def system_metrics():
+        import psutil
+        try:
+            process = psutil.Process()
+            mem_mb = process.memory_info().rss / (1024 * 1024)
+        except Exception:
+            mem_mb = 0.0
+
+        finding_counts = db.fetchall("SELECT triage_outcome, COUNT(*) as c FROM findings GROUP BY triage_outcome;")
+        outcomes_map = {row["triage_outcome"]: row["c"] for row in finding_counts}
+
+        mig_row = db.fetchone("SELECT COUNT(*) as c FROM schema_migrations;")
+        sess_row = db.fetchone("SELECT COUNT(*) as c FROM user_sessions WHERE revoked_at IS NULL;")
+        ws_row = db.fetchone("SELECT COUNT(*) as c FROM workspaces;")
+
+        return jsonify({
+            "status": "ok",
+            "timestamp": _utcnow(),
+            "workers": job_service.get_worker_health(),
+            "findings_telemetry": {
+                "total": sum(outcomes_map.values()),
+                "regressions": outcomes_map.get("REGRESSION", 0),
+                "intended": outcomes_map.get("INTENDED", 0),
+                "uncertain": outcomes_map.get("UNCERTAIN", 0),
+            },
+            "database": {
+                "engine": "sqlite" if "sqlite" in str(db.db_path).lower() else "postgresql",
+                "migrations_applied": mig_row["c"] if mig_row else 0,
+                "active_sessions": sess_row["c"] if sess_row else 0,
+                "workspaces_count": ws_row["c"] if ws_row else 0,
+            },
+            "runtime": {
+                "python": platform.python_version(),
+                "os": platform.system(),
+                "process_memory_mb": round(mem_mb, 2),
+            },
+        }), 200
 
     @app.route("/api/openapi.json", methods=["GET"])
     def openapi_spec():
@@ -1403,6 +1468,392 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             if not fid:
                 return jsonify({"error": "finding_id is required"}), 400
             return jsonify({"links": intelligence_service.get_finding_links(fid)})
+
+    # ==============================================================================
+    # ENTERPRISE PHASE 16 ENDPOINTS: AUTH, WORKSPACES, RBAC, RESILIENCE, AUDIT, DR
+    # ==============================================================================
+
+    # ---------------------------------------------------- User Authentication
+    @app.route("/api/v1/auth/register", methods=["POST"])
+    @app.route("/api/auth/register", methods=["POST"])
+    def auth_register():
+        data = request.get_json() or {}
+        email = data.get("email", "").strip()
+        password = data.get("password", "")
+        full_name = data.get("full_name", "").strip()
+        workspace_id = data.get("workspace_id")
+        role = data.get("role", "DEVELOPER")
+
+        if not email or not password or not full_name:
+            return jsonify({"error": "email, password, and full_name are required"}), 400
+
+        user_dict, err = register_user(email, password, full_name, workspace_id=workspace_id, role=role)
+        if err:
+            return jsonify({"error": err}), 400
+
+        record_audit(
+            operator=email,
+            action="USER_REGISTERED",
+            resource_type="user",
+            resource_id=user_dict["id"],
+            details={"email": email, "workspace_id": user_dict["workspace_id"], "role": user_dict["role"]},
+        )
+        return jsonify({"message": "User registered successfully", "user": user_dict}), 201
+
+    @app.route("/api/v1/auth/login", methods=["POST"])
+    @app.route("/api/auth/login", methods=["POST"])
+    def auth_login():
+        data = request.get_json() or {}
+        email = data.get("email", "").strip()
+        password = data.get("password", "")
+
+        if not email or not password:
+            return jsonify({"error": "email and password are required"}), 400
+
+        client_ip = request.remote_addr or "127.0.0.1"
+        user_agent = request.headers.get("User-Agent", "unknown")
+        user_info, token, err = login_user(email, password, ip_address=client_ip, user_agent=user_agent)
+
+        if err:
+            record_audit(
+                operator=email,
+                action="USER_LOGIN_FAILED",
+                resource_type="session",
+                resource_id=None,
+                details={"reason": err, "ip": client_ip},
+            )
+            status_code = 429 if "locked" in err.lower() else 401
+            return jsonify({"error": err}), status_code
+
+        record_audit(
+            operator=email,
+            action="USER_LOGIN_SUCCESS",
+            resource_type="session",
+            resource_id=user_info["id"],
+            details={"ip": client_ip, "workspace_id": user_info["workspace_id"]},
+        )
+
+        resp = jsonify({
+            "message": "Login successful",
+            "token": token,
+            "user": user_info,
+            "permissions": get_permissions_for_role(user_info["role"]),
+        })
+        resp.set_cookie(
+            "authlineage_session",
+            token,
+            httponly=True,
+            samesite="Lax",
+            secure=False,
+            max_age=28800,
+        )
+        return resp, 200
+
+    @app.route("/api/v1/auth/logout", methods=["POST"])
+    @app.route("/api/auth/logout", methods=["POST"])
+    def auth_logout():
+        user = get_current_user()
+        auth_header = request.headers.get("Authorization", "")
+        cookie_token = request.cookies.get("authlineage_session", "")
+        raw_token = ""
+        if auth_header.lower().startswith("bearer "):
+            raw_token = auth_header[7:].strip()
+        elif cookie_token:
+            raw_token = cookie_token.strip()
+
+        if raw_token:
+            logout_session(raw_token)
+
+        record_audit(
+            operator=user.email,
+            action="USER_LOGOUT",
+            resource_type="session",
+            resource_id=user.user_id,
+            details={"workspace_id": user.workspace_id},
+        )
+
+        resp = jsonify({"message": "Successfully logged out"})
+        resp.delete_cookie("authlineage_session")
+        return resp, 200
+
+    @app.route("/api/v1/auth/me", methods=["GET"])
+    @app.route("/api/auth/me", methods=["GET"])
+    def auth_me():
+        user = get_current_user()
+        user_row = None
+        if user.is_authenticated:
+            user_row = db.fetchone("SELECT id, email, full_name, is_active FROM users WHERE id = ?;", (user.user_id,))
+
+        user_data = {
+            "id": user.user_id,
+            "email": user.email,
+            "full_name": user_row["full_name"] if user_row else ("Developer Admin" if not user.is_authenticated else user.email),
+            "role": user.role,
+            "workspace_id": user.workspace_id,
+            "is_authenticated": user.is_authenticated,
+        }
+        return jsonify({
+            "user": user_data,
+            "permissions": get_permissions_for_role(user.role),
+        }), 200
+
+    @app.route("/api/v1/auth/switch-workspace", methods=["POST"])
+    def auth_switch_workspace():
+        user = get_current_user()
+        data = request.get_json() or {}
+        new_ws = data.get("workspace_id")
+        if not new_ws:
+            return jsonify({"error": "workspace_id is required"}), 400
+
+        # Check membership
+        membership = db.fetchone(
+            "SELECT * FROM workspace_members WHERE user_id = ? AND workspace_id = ?;",
+            (user.user_id, new_ws),
+        )
+        if not membership and not user.has_role("ADMIN"):
+            return jsonify({"error": "User does not have access to the target workspace"}), 403
+
+        # Update session workspace if active
+        if user.session_id:
+            db.execute("UPDATE user_sessions SET workspace_id = ? WHERE id = ?;", (new_ws, user.session_id))
+            db.commit()
+
+        new_role = membership["role"] if membership else user.role
+        return jsonify({
+            "message": f"Active workspace switched to {new_ws}",
+            "workspace_id": new_ws,
+            "role": new_role,
+            "permissions": get_permissions_for_role(new_role),
+        }), 200
+
+    # ---------------------------------------------------- Workspaces & Members
+    @app.route("/api/v1/workspaces/<ws_id>/members", methods=["GET", "POST"])
+    @app.route("/api/workspaces/<ws_id>/members", methods=["GET", "POST"])
+    def workspace_members_api(ws_id: str):
+        user = get_current_user()
+        if request.method == "POST":
+            if not user.has_role("ADMIN"):
+                return jsonify({"error": "Forbidden: Requires ADMIN role to manage workspace members"}), 403
+
+            data = request.get_json() or {}
+            email = data.get("email", "").strip().lower()
+            role = data.get("role", "DEVELOPER").upper()
+            if not email:
+                return jsonify({"error": "email is required"}), 400
+
+            # Find or create user
+            existing_user = db.fetchone("SELECT id FROM users WHERE email = ?;", (email,))
+            uid = existing_user["id"] if existing_user else f"usr-{secrets.token_hex(6)}"
+            if not existing_user:
+                now_u = _utcnow()
+                db.execute(
+                    "INSERT INTO users (id, email, password_hash, full_name, is_active, created_at, updated_at) VALUES (?, ?, 'unset', ?, 1, ?, ?);",
+                    (uid, email, email.split("@")[0], now_u, now_u),
+                )
+
+            # Check if member already in workspace
+            existing_mem = db.fetchone("SELECT id FROM workspace_members WHERE workspace_id = ? AND email = ?;", (ws_id, email))
+            if existing_mem:
+                db.execute("UPDATE workspace_members SET role = ? WHERE id = ?;", (role, existing_mem["id"]))
+                db.commit()
+                mem_id = existing_mem["id"]
+            else:
+                mem_id = f"mem-{secrets.token_hex(6)}"
+                db.execute(
+                    "INSERT INTO workspace_members (id, workspace_id, user_id, email, role, created_at) VALUES (?, ?, ?, ?, ?, ?);",
+                    (mem_id, ws_id, uid, email, role, _utcnow()),
+                )
+                db.commit()
+
+            record_audit(
+                operator=user.email,
+                action="MEMBER_ADDED_OR_UPDATED",
+                resource_type="workspace_member",
+                resource_id=mem_id,
+                details={"workspace_id": ws_id, "email": email, "role": role},
+            )
+            return jsonify({"message": "Member updated", "member_id": mem_id, "email": email, "role": role}), 201
+
+        # GET members
+        members = db.fetchall(
+            """SELECT wm.id, wm.workspace_id, wm.user_id, wm.email, wm.role, wm.created_at,
+                      u.full_name, u.is_active
+               FROM workspace_members wm
+               LEFT JOIN users u ON wm.user_id = u.id
+               WHERE wm.workspace_id = ? ORDER BY wm.created_at ASC;""",
+            (ws_id,),
+        )
+        return jsonify({"workspace_id": ws_id, "members": members}), 200
+
+    @app.route("/api/v1/workspaces/<ws_id>/members/<member_id>", methods=["PATCH", "DELETE"])
+    def workspace_member_detail_api(ws_id: str, member_id: str):
+        user = get_current_user()
+        if not user.has_role("ADMIN"):
+            return jsonify({"error": "Forbidden: Requires ADMIN role"}), 403
+
+        if request.method == "DELETE":
+            db.execute("DELETE FROM workspace_members WHERE id = ? AND workspace_id = ?;", (member_id, ws_id))
+            db.commit()
+            record_audit(
+                operator=user.email,
+                action="MEMBER_REMOVED",
+                resource_type="workspace_member",
+                resource_id=member_id,
+                details={"workspace_id": ws_id},
+            )
+            return jsonify({"message": "Member removed from workspace"}), 200
+
+        data = request.get_json() or {}
+        new_role = data.get("role", "").upper()
+        if not new_role:
+            return jsonify({"error": "role is required"}), 400
+
+        db.execute("UPDATE workspace_members SET role = ? WHERE id = ? AND workspace_id = ?;", (new_role, member_id, ws_id))
+        db.commit()
+        record_audit(
+            operator=user.email,
+            action="MEMBER_ROLE_CHANGED",
+            resource_type="workspace_member",
+            resource_id=member_id,
+            details={"workspace_id": ws_id, "new_role": new_role},
+        )
+        return jsonify({"message": "Member role updated", "member_id": member_id, "role": new_role}), 200
+
+    # ---------------------------------------------------- Background Jobs Management
+    @app.route("/api/v1/jobs/<job_id>/retry", methods=["POST"])
+    @app.route("/api/jobs/<job_id>/retry", methods=["POST"])
+    def retry_job_api(job_id: str):
+        user = get_current_user()
+        success = job_service.retry_job(job_id)
+        if not success:
+            return jsonify({"error": f"Cannot retry job '{job_id}'. Only FAILED, TIMEOUT, or CANCELLED jobs with registered handlers can be retried."}), 400
+
+        record_audit(
+            operator=user.email,
+            action="JOB_RETRIED",
+            resource_type="job",
+            resource_id=job_id,
+            details={"workspace_id": user.workspace_id},
+        )
+        return jsonify({"message": f"Job {job_id} requeued for processing", "job_id": job_id}), 200
+
+    @app.route("/api/v1/jobs/reap", methods=["POST"])
+    @app.route("/api/jobs/reap", methods=["POST"])
+    def reap_jobs_api():
+        user = get_current_user()
+        if not user.has_role("ADMIN"):
+            return jsonify({"error": "Forbidden: Requires ADMIN role"}), 403
+
+        reaped = job_service.reap_stale_jobs()
+        return jsonify({"message": f"Reaped {reaped} stale/timed-out job(s)", "reaped_count": reaped}), 200
+
+    @app.route("/api/v1/jobs/health", methods=["GET"])
+    @app.route("/api/jobs/health", methods=["GET"])
+    def jobs_health_api():
+        return jsonify(job_service.get_worker_health()), 200
+
+    # ---------------------------------------------------- Audit Logs Explorer
+    @app.route("/api/v1/audit-logs", methods=["GET"])
+    @app.route("/api/audit-logs", methods=["GET"])
+    def get_audit_logs():
+        ws_id = request.args.get("workspace_id")
+        action = request.args.get("action")
+        operator = request.args.get("operator")
+        limit = min(500, int(request.args.get("limit", 50)))
+        offset = max(0, int(request.args.get("offset", 0)))
+
+        query = "SELECT * FROM audit_logs WHERE 1=1"
+        count_query = "SELECT COUNT(*) as c FROM audit_logs WHERE 1=1"
+        params = []
+
+        if ws_id and ws_id != "all":
+            query += " AND workspace_id = ?"
+            count_query += " AND workspace_id = ?"
+            params.append(ws_id)
+        if action:
+            query += " AND action = ?"
+            count_query += " AND action = ?"
+            params.append(action)
+        if operator:
+            query += " AND operator LIKE ?"
+            count_query += " AND operator LIKE ?"
+            params.append(f"%{operator}%")
+
+        total_cnt = db.fetchone(count_query, tuple(params))["c"]
+
+        query += " ORDER BY timestamp DESC LIMIT ? OFFSET ?;"
+        exec_params = list(params) + [limit, offset]
+        rows = db.fetchall(query, tuple(exec_params))
+
+        for r in rows:
+            r["details"] = json.loads(r.get("details_json") or "{}")
+
+        return jsonify({
+            "total": total_cnt,
+            "limit": limit,
+            "offset": offset,
+            "audit_logs": rows,
+        }), 200
+
+    # ---------------------------------------------------- Backup & Disaster Recovery
+    @app.route("/api/v1/system/backups", methods=["GET", "POST"])
+    @app.route("/api/admin/backups", methods=["GET", "POST"])
+    def backups_api():
+        user = get_current_user()
+        if request.method == "POST":
+            if not user.has_role("ADMIN"):
+                return jsonify({"error": "Forbidden: Requires ADMIN role"}), 403
+
+            target = backup_database()
+            record_audit(
+                operator=user.email,
+                action="BACKUP_CREATED",
+                resource_type="backup",
+                resource_id=target.name,
+                details={"path": str(target), "workspace_id": user.workspace_id},
+            )
+            return jsonify({
+                "message": "Database backup created successfully",
+                "filename": target.name,
+                "path": str(target),
+            }), 201
+
+        return jsonify({"backups": list_backups()}), 200
+
+    @app.route("/api/v1/system/backups/verify", methods=["POST"])
+    @app.route("/api/admin/backups/verify", methods=["POST"])
+    def verify_backup_api():
+        user = get_current_user()
+        if not user.has_role("ADMIN"):
+            return jsonify({"error": "Forbidden: Requires ADMIN role"}), 403
+
+        data = request.get_json() or {}
+        backup_path = data.get("path")
+        if not backup_path:
+            return jsonify({"error": "path is required"}), 400
+
+        try:
+            res = verify_backup(backup_path)
+            return jsonify(res), 200
+        except Exception as e:
+            return jsonify({"valid": False, "error": str(e)}), 400
+
+    @app.route("/api/v1/system/backups/dr-test", methods=["POST"])
+    @app.route("/api/admin/backups/dr-test", methods=["POST"])
+    def dr_test_api():
+        user = get_current_user()
+        if not user.has_role("ADMIN"):
+            return jsonify({"error": "Forbidden: Requires ADMIN role"}), 403
+
+        res = run_disaster_recovery_cycle()
+        record_audit(
+            operator=user.email,
+            action="DISASTER_RECOVERY_TEST",
+            resource_type="system",
+            resource_id="dr_cycle",
+            details={"success": res.get("success"), "tables": res.get("tables_count")},
+        )
+        return jsonify(res), 200
 
     # ---------------------------------------------------- Settings & Audit
     @app.route("/api/settings", methods=["GET"])

@@ -139,6 +139,72 @@ def restore_database(backup_path: str | Path, target_db_path: Optional[str | Pat
     return True
 
 
+def list_backups() -> List[Dict[str, Any]]:
+    """List existing backup snapshots in the backups directory."""
+    if not BACKUPS_DIR.exists():
+        return []
+
+    backups = []
+    for p in sorted(BACKUPS_DIR.glob("*.db"), key=lambda f: f.stat().st_mtime, reverse=True):
+        meta_p = p.with_suffix(".db.meta.json")
+        meta = {}
+        if meta_p.exists():
+            try:
+                with open(meta_p, "r", encoding="utf-8") as f:
+                    meta = json.load(f)
+            except Exception:
+                pass
+        backups.append({
+            "filename": p.name,
+            "path": str(p),
+            "size_bytes": p.stat().st_size,
+            "created_at": meta.get("timestamp", datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc).isoformat(timespec="seconds")),
+            "sha256": meta.get("sha256_checksum", ""),
+            "engine": meta.get("backup_engine", "sqlite_online_backup_v1"),
+        })
+    return backups
+
+
+def run_disaster_recovery_cycle(source_db: Optional[Database] = None) -> Dict[str, Any]:
+    """Execute complete end-to-end hot backup, verification, and isolated restore cycle."""
+    import tempfile
+    d = source_db or db
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_backup = Path(tmpdir) / "test_dr_backup.db"
+        tmp_restore = Path(tmpdir) / "test_dr_restored.db"
+
+        # 1. Hot backup
+        backup_database(tmp_backup, source_db=d)
+
+        # 2. Integrity verify
+        verification = verify_backup(tmp_backup)
+        if not verification["valid"]:
+            return {
+                "success": False,
+                "error": f"Verification failed: {verification}",
+            }
+
+        # 3. Restore to target
+        restore_database(tmp_backup, target_db_path=tmp_restore)
+
+        # 4. Check restored DB content
+        restored_conn = sqlite3.connect(str(tmp_restore))
+        try:
+            cur = restored_conn.cursor()
+            cur.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table';")
+            restored_tables = cur.fetchone()[0]
+        finally:
+            restored_conn.close()
+
+        return {
+            "success": True,
+            "verification": verification,
+            "tables_count": restored_tables,
+            "sha256": verification["sha256_checksum"],
+            "restored_path": str(tmp_restore),
+        }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="AuthLineage Database Backup & Restore Utility")
     parser.add_argument("--backup", nargs="?", const="default", help="Create backup (optional destination path)")

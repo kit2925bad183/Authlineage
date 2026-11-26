@@ -343,5 +343,50 @@ export const api = {
     request<{ links: any[] }>(`/intelligence/links?finding_id=${findingId}`),
   linkFindings: (projectId: string, sourceFindingId: string, targetFindingId: string, linkType: string, notes?: string, verified?: boolean) =>
     request<any>("/intelligence/links", { method: "POST", body: JSON.stringify({ project_id: projectId, source_finding_id: sourceFindingId, target_finding_id: targetFindingId, link_type: linkType, notes: notes || "", verified: verified ?? true }) }),
+
+  // Phase 16: Enterprise Production, Workspaces, RBAC, Observability & DR
+  getAuthMe: () =>
+    request<{ user: any; permissions: string[] }>("/v1/auth/me"),
+  registerUser: (data: { email: string; password: string; full_name: string; workspace_id?: string; role?: string }) =>
+    request<any>("/v1/auth/register", { method: "POST", body: JSON.stringify(data) }),
+  loginUser: (data: { email: string; password: string }) =>
+    request<any>("/v1/auth/login", { method: "POST", body: JSON.stringify(data) }),
+  logoutUser: () =>
+    request<any>("/v1/auth/logout", { method: "POST" }),
+  switchWorkspace: (workspaceId: string) =>
+    request<any>("/v1/auth/switch-workspace", { method: "POST", body: JSON.stringify({ workspace_id: workspaceId }) }),
+  getWorkspaceMembers: (workspaceId: string) =>
+    request<{ workspace_id: string; members: any[] }>(`/v1/workspaces/${workspaceId}/members`),
+  addWorkspaceMember: (workspaceId: string, data: { email: string; role: string }) =>
+    request<any>(`/v1/workspaces/${workspaceId}/members`, { method: "POST", body: JSON.stringify(data) }),
+  updateWorkspaceMember: (workspaceId: string, memberId: string, role: string) =>
+    request<any>(`/v1/workspaces/${workspaceId}/members/${memberId}`, { method: "PATCH", body: JSON.stringify({ role }) }),
+  removeWorkspaceMember: (workspaceId: string, memberId: string) =>
+    request<any>(`/v1/workspaces/${workspaceId}/members/${memberId}`, { method: "DELETE" }),
+  getSystemMetrics: () =>
+    request<any>("/v1/system/metrics"),
+  getHealthReady: () =>
+    request<any>("/health/ready"),
+  getJobsHealth: () =>
+    request<any>("/v1/jobs/health"),
+  retryJob: (jobId: string) =>
+    request<any>(`/v1/jobs/${jobId}/retry`, { method: "POST" }),
+  reapJobs: () =>
+    request<any>("/v1/jobs/reap", { method: "POST" }),
+  getAuditLogs: (params?: { workspace_id?: string; action?: string; operator?: string; limit?: number; offset?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.workspace_id) q.append("workspace_id", params.workspace_id);
+    if (params?.action) q.append("action", params.action);
+    if (params?.operator) q.append("operator", params.operator);
+    if (params?.limit) q.append("limit", params.limit.toString());
+    if (params?.offset) q.append("offset", params.offset.toString());
+    return request<{ total: number; limit: number; offset: number; audit_logs: any[] }>(`/v1/audit-logs?${q}`);
+  },
+  getBackups: () =>
+    request<{ backups: any[] }>("/v1/system/backups"),
+  verifyBackup: (path: string) =>
+    request<any>("/v1/system/backups/verify", { method: "POST", body: JSON.stringify({ path }) }),
+  runDrTest: () =>
+    request<any>("/v1/system/backups/dr-test", { method: "POST" }),
 };
 

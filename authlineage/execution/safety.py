@@ -29,6 +29,8 @@ _FORBIDDEN_HOSTS: Set[str] = {
     "metadata.internal",
     "100.100.100.200",
     "instance-data",
+    "0.0.0.0",
+    "::",
 }
 
 # Sensitive credential header patterns to redact in evidence and telemetry

@@ -31,6 +31,7 @@ import { IntegrationsPage } from "./pages/IntegrationsPage";
 import { EvidenceExplorerPage } from "./pages/EvidenceExplorerPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { AdminSettingsPage } from "./pages/AdminSettingsPage";
 import { ReleaseComparisonPage } from "./pages/ReleaseComparisonPage";
 import { PrincipalManagementPage } from "./pages/PrincipalManagementPage";
 import { ScenarioBuilderPage } from "./pages/ScenarioBuilderPage";
@@ -319,6 +320,7 @@ export const AppContent: React.FC = () => {
             {currentTab === "evidence" && <EvidenceExplorerPage findings={findings} />}
             {currentTab === "reports" && <ReportsPage selectedProject={selectedProject} />}
             {currentTab === "settings" && <SettingsPage />}
+            {currentTab === "admin_settings" && <AdminSettingsPage />}
           </div>
         </main>
       </div>

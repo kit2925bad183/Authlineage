@@ -1,0 +1,38 @@
+# ==============================================================================
+# Dedicated Production Worker Dockerfile for AuthLineage
+# Runs asynchronous security analyses, regression localization, and benchmark jobs
+# ==============================================================================
+
+FROM python:3.12-slim AS worker-runner
+
+# Create non-privileged user and group
+RUN groupadd -g 10001 authlineage && \
+    useradd -u 10001 -g authlineage -s /bin/bash -m authlineage
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy backend requirements and install
+COPY requirements.txt pyproject.toml ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application source
+COPY authlineage/ ./authlineage/
+
+# Create persistent storage directories with non-root ownership
+RUN mkdir -p /app/data /app/backups /app/evidence && \
+    chown -R authlineage:authlineage /app
+
+USER authlineage
+
+ENV PYTHONUNBUFFERED=1 \
+    AUTHLINEAGE_ENV=production \
+    AUTHLINEAGE_LOG_JSON=true \
+    AUTHLINEAGE_DB_PATH=/app/data/authlineage.db
+
+# Worker execution loop with automatic stale-job reaping and job polling
+ENTRYPOINT ["python", "-c", "import time, logging; from authlineage.services.job_service import job_service; logging.basicConfig(level=logging.INFO); logging.info('AuthLineage Background Worker started'); [ (job_service.reap_stale_jobs(), time.sleep(10)) for _ in iter(int, 1) ]"]

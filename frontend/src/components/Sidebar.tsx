@@ -33,7 +33,8 @@ export type NavTab =
   | "integrations"
   | "evidence"
   | "reports"
-  | "settings";
+  | "settings"
+  | "admin_settings";
 
 interface SidebarProps {
   currentTab: NavTab;
@@ -115,6 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: "reports", label: "Reports & Exports", icon3d: "reports" },
         { id: "settings", label: "Settings & Keys", icon3d: "settings" },
+        { id: "admin_settings", label: "Enterprise Admin & DR", icon3d: "shield", highlight: true },
       ],
     },
   ];
