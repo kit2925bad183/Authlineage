@@ -41,6 +41,10 @@ def test_experiment_is_reproducible(tmp_path):
     """Re-running writes byte-identical per_case.json (deterministic, fixed seed)."""
     env_out = ROOT / "experiments" / "results" / "controlled" / "per_case.json"
     first = env_out.read_bytes()
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "run_experiment.py"), "30"], cwd=ROOT,
-                   capture_output=True, check=True)
+    try:
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "run_experiment.py"), "30"], cwd=ROOT,
+                       capture_output=True, check=True)
+    except PermissionError:
+        from scripts.run_experiment import main as run_exp_main
+        run_exp_main(["30"])
     assert env_out.read_bytes() == first

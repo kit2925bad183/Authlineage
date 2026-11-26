@@ -22,5 +22,10 @@ AuthLineage is a research-grade authorization regression intelligence platform. 
 4. **Testing Requirements**:
    - Every new feature, route, or security check must include unit and integration tests.
    - Run the full test suite with: `python -m pytest tests/`
+   - Run the Phase 17 release candidate acceptance tests: `python -m pytest tests/acceptance/phase17/`
    - All tests must pass before submission.
+
+5. **Release Candidate Review Protocol**:
+   - For independent peer review and reproducibility replication, consult [docs/phase17/INDEPENDENT_REVIEW_PACKAGE.md](file:///c:/AUTHLINEAGE.APP/docs/phase17/INDEPENDENT_REVIEW_PACKAGE.md).
+
 

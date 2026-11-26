@@ -313,7 +313,7 @@ def write_csv_tables(
             w.writerow([m_name, f"{val:.4f}", "TRUE"])
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="AuthLineage Controlled Benchmark Experiment Runner (Phase 8)",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
@@ -330,14 +330,14 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--validate-only", action="store_true", help="Only validate benchmark generation without executing")
     parser.add_argument("--reproducible", action="store_true", help="Enforce and verify byte-identical reproduction")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.pos_instances is not None:
         args.instances = args.pos_instances
     return args
 
 
-def main() -> int:
-    args = parse_arguments()
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_arguments(argv)
     out_dir = args.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 

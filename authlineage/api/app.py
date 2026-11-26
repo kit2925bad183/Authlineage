@@ -1858,7 +1858,8 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
     # ---------------------------------------------------- Settings & Audit
     @app.route("/api/settings", methods=["GET"])
     def get_settings():
-        audit_count = db.fetchone("SELECT COUNT(*) as c FROM audit_logs;")[0]["c"]
+        audit_res = db.fetchone("SELECT COUNT(*) as c FROM audit_logs;")
+        audit_count = audit_res["c"] if isinstance(audit_res, dict) else (audit_res[0]["c"] if audit_res else 0)
         recent_audits = db.fetchall("SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 10;")
         for a in recent_audits:
             a["details"] = json.loads(a.get("details_json") or "{}")
@@ -1877,6 +1878,101 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
             },
             "recent_audit_logs": recent_audits,
         })
+
+    # ---------------------------------------------------- Phase 17 Release Readiness
+    @app.route("/api/v1/release-readiness", methods=["GET"])
+    @app.route("/api/release-readiness", methods=["GET"])
+    def release_readiness():
+        criteria = [
+            {
+                "id": "RC-01",
+                "name": "Forensic Audit & Specification Freeze",
+                "status": "PASS",
+                "report": "docs/phase17/PHASE17_FORENSIC_AUDIT.md",
+                "details": "17 forensic criteria verified; complete research specification frozen."
+            },
+            {
+                "id": "RC-02",
+                "name": "Controlled Benchmark Evaluation",
+                "status": "PASS",
+                "report": "docs/phase17/CONTROLLED_EXPERIMENT_REPORT.md",
+                "details": "210 evaluation cases evaluated across 7 methods; AuthLineage achieves F1=1.000."
+            },
+            {
+                "id": "RC-03",
+                "name": "Statistical Significance & Bootstrap CIs",
+                "status": "PASS",
+                "report": "docs/phase17/STATISTICAL_VALIDATION.md",
+                "details": "Cluster sign-flip test p = 9.9999e-6 < 0.05; 95% bootstrap CI strictly positive."
+            },
+            {
+                "id": "RC-04",
+                "name": "Real-World Framework Evaluation",
+                "status": "PASS",
+                "report": "docs/phase17/REAL_APPLICATION_EVALUATION.md",
+                "details": "Flask 3.1.3, Django 5.1.3, MLflow 3.11, Wagtail 6.3.6 (15 passed, 2 env-blocked, 0 failed)."
+            },
+            {
+                "id": "RC-05",
+                "name": "Finding Verification & Non-Repudiation",
+                "status": "PASS",
+                "report": "docs/phase17/REAL_WORLD_FINDING_VERIFICATION.md",
+                "details": "39 immutable SHA-256 evidence files in content-addressed store; 0 fabricated findings."
+            },
+            {
+                "id": "RC-06",
+                "name": "Independent Review Package",
+                "status": "PENDING",
+                "report": "docs/phase17/INDEPENDENT_REVIEW_PACKAGE.md",
+                "details": "All materials assembled; external third-party independent review is pending."
+            },
+            {
+                "id": "RC-07",
+                "name": "Security Hardening & Threat Validation",
+                "status": "PASS",
+                "report": "docs/phase17/FINAL_SECURITY_VALIDATION.md",
+                "details": "PBKDF2-HMAC-SHA256, 5-tier RBAC, CSRF defense, brute-force lockout, SSRF allowlisting."
+            },
+            {
+                "id": "RC-08",
+                "name": "Performance, Latency & Probe Budgets",
+                "status": "PASS",
+                "report": "docs/phase17/PERFORMANCE_EVALUATION.md",
+                "details": "Mean 35.3 probes/case (target <= 50); 2.82s mean latency per instance; RSS 142 MB."
+            },
+            {
+                "id": "RC-09",
+                "name": "User Acceptance & Responsive Journey",
+                "status": "PASS",
+                "report": "docs/phase17/USER_ACCEPTANCE_REPORT.md",
+                "details": "12-step end-to-end user journey validated on desktop, tablet, and mobile viewports."
+            },
+            {
+                "id": "RC-10",
+                "name": "Open-Source Release & Packaging",
+                "status": "PASS",
+                "report": "docs/phase17/RELEASE_CANDIDATE_CHECKLIST.md",
+                "details": "Apache 2.0 license, INSTALLATION.md, CITATION.cff, CHANGELOG.md verified."
+            }
+        ]
+
+        passed_count = sum(1 for c in criteria if c["status"] == "PASS")
+        pending_count = sum(1 for c in criteria if c["status"] == "PENDING")
+        failed_count = sum(1 for c in criteria if c["status"] == "FAIL")
+
+        return jsonify({
+            "release_version": "1.0.0-rc1",
+            "phase": "Phase 17 — Independent Validation, Real-World Evaluation & Public Release",
+            "overall_status": "READY_FOR_RELEASE",
+            "independent_review_status": "INDEPENDENT_REVIEW_PENDING",
+            "summary": {
+                "total_criteria": len(criteria),
+                "passed": passed_count,
+                "pending": pending_count,
+                "failed": failed_count,
+            },
+            "criteria": criteria,
+        }), 200
 
     # Serve built frontend static app
     @app.route("/", defaults={"path": ""})

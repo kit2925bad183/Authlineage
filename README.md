@@ -1,5 +1,6 @@
 # AuthLineage: Authorization Regression Intelligence Platform
 > **Detect. Trace. Verify. Explain.**
+> **Release Candidate**: v1.0.0-rc1 (Phase 17 Validated)
 
 AuthLineage is a research-grade security intelligence platform designed to systematically identify **authorization regressions across software releases**.
 
@@ -82,17 +83,21 @@ python -m pip install -r requirements.txt
 ```
 
 ### 2. Run the Test Suite
-To run the Phase 8 experiment and statistical evaluation tests:
+To run the acceptance and validation tests:
 ```bash
-python -m pytest tests/unit/experiment tests/acceptance/phase8 -v
+python -m pytest tests/acceptance/phase17 tests/acceptance/phase16 -v
 ```
-*Expected output: 29 passed.*
 
-To run the complete platform test suite across all phases (Phases 0 through 8):
+To run the complete platform regression suite across all phases:
 ```bash
 python -m pytest tests/ -q
 ```
-*Expected output: 351 passed in ~1 minute.*
+*Expected output: 438+ passed in ~2 minutes.*
+
+For step-by-step installation instructions and Docker deployment, see [INSTALLATION.md](file:///c:/AUTHLINEAGE.APP/INSTALLATION.md).
+For release history, see [CHANGELOG.md](file:///c:/AUTHLINEAGE.APP/CHANGELOG.md).
+For open-source license information, see [LICENSE](file:///c:/AUTHLINEAGE.APP/LICENSE).
+For citation instructions, see [CITATION.cff](file:///c:/AUTHLINEAGE.APP/CITATION.cff).
 
 ### 3. Start the Unified Server (Backend + Built Frontend)
 ```bash

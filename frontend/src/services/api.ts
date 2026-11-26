@@ -388,5 +388,30 @@ export const api = {
     request<any>("/v1/system/backups/verify", { method: "POST", body: JSON.stringify({ path }) }),
   runDrTest: () =>
     request<any>("/v1/system/backups/dr-test", { method: "POST" }),
+  getReleaseReadiness: () =>
+    request<ReleaseReadinessResponse>("/v1/release-readiness"),
 };
+
+export interface ReleaseReadinessCriterion {
+  id: string;
+  name: string;
+  status: "PASS" | "PARTIAL" | "FAIL" | "NOT_RUN" | "PENDING";
+  report: string;
+  details: string;
+}
+
+export interface ReleaseReadinessResponse {
+  release_version: string;
+  phase: string;
+  overall_status: string;
+  independent_review_status: string;
+  summary: {
+    total_criteria: number;
+    passed: number;
+    pending: number;
+    failed: number;
+  };
+  criteria: ReleaseReadinessCriterion[];
+}
+
 

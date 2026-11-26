@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use AuthLineage in your academic research or security evaluations, please cite it as below."
+title: "AuthLineage: Differential Authorization Regression Localization Across Software Releases"
+version: 1.0.0-rc1
+date-released: 2026-11-26
+url: "https://github.com/authlineage/authlineage"
+license: Apache-2.0
+keywords:
+  - application-security
+  - broken-access-control
+  - authorization-regression
+  - software-releases
+  - semantic-route-equivalence
+  - dynamic-security-testing
+authors:
+  - family-names: "AuthLineage Team"
+    given-names: "Research and Engineering"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "AuthLineage Team"
+      given-names: "Research and Engineering"
+  title: "AuthLineage: Detecting Broken Access Control Regressions Across Software Releases via Semantic Route Equivalence"
+  year: 2026
+  status: "in-submission"

@@ -40,6 +40,7 @@ import { InvestigationTimelinePage } from "./pages/InvestigationTimelinePage";
 import { SecurityIntelligencePage } from "./pages/SecurityIntelligencePage";
 import { AuthorizationGraphPage } from "./pages/AuthorizationGraphPage";
 import { InvestigationWorkspacePage } from "./pages/InvestigationWorkspacePage";
+import { ReleaseReadinessPage } from "./pages/ReleaseReadinessPage";
 
 export const AppContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavTab>("dashboard");
@@ -321,6 +322,7 @@ export const AppContent: React.FC = () => {
             {currentTab === "reports" && <ReportsPage selectedProject={selectedProject} />}
             {currentTab === "settings" && <SettingsPage />}
             {currentTab === "admin_settings" && <AdminSettingsPage />}
+            {currentTab === "release_readiness" && <ReleaseReadinessPage />}
           </div>
         </main>
       </div>

@@ -19,3 +19,11 @@ rules are mandatory for every contributor and every experiment.
    Synthetic or injected regressions are never reported upstream.
 7. **Third-party datasets** without a licence are kept in a git-ignored local cache and are never
    redistributed (see `docs/DATASET_PROVENANCE.md`).
+8. **Enterprise Platform Hardening (v1.0.0-rc1)**:
+   - User credentials hashed using PBKDF2-HMAC-SHA256 (600,000 iterations).
+   - Multi-tenant workspace data segregation with 5-tier RBAC (`SUPERADMIN`, `ADMIN`, `SECURITY_ENGINEER`, `DEVELOPER`, `AUDITOR`).
+   - CSRF protection on mutating state endpoints, progressive login lockout (5 failed attempts = 15m lockout), and cryptographic session invalidation.
+   - For complete threat model and validation audit, see [docs/phase17/FINAL_SECURITY_VALIDATION.md](file:///c:/AUTHLINEAGE.APP/docs/phase17/FINAL_SECURITY_VALIDATION.md).
+
+## Reporting Vulnerabilities
+If you discover a security vulnerability within AuthLineage itself, please report it responsibly to `security@authlineage.org`. Do not file public GitHub issues for unpatched vulnerabilities.

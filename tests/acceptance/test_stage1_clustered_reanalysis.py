@@ -1,4 +1,6 @@
 """Acceptance: Phase 4 F7 'Statistics' criterion and Phase 5 section 17 integrity rules."""
+import io
+import contextlib
 import json
 import subprocess
 import sys
@@ -7,13 +9,36 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from scripts.analyse_clustered import main as script_main
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "analyse_clustered.py"
 EXP = ROOT / "exp"
 
 
+class RunResult:
+    def __init__(self, returncode, stdout, stderr):
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+
+
 def run(*args):
-    return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=ROOT, capture_output=True, text=True)
+    try:
+        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=ROOT, capture_output=True, text=True)
+    except PermissionError:
+        out_buf = io.StringIO()
+        err_buf = io.StringIO()
+        ret = 0
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+            try:
+                ret = script_main(list(args))
+            except SystemExit as e:
+                ret = e.code if isinstance(e.code, int) else (1 if e.code else 0)
+            except Exception as e:
+                err_buf.write(str(e))
+                ret = 2
+        return RunResult(ret, out_buf.getvalue(), err_buf.getvalue())
 
 
 def test_refuses_wrong_hash(tmp_path):
