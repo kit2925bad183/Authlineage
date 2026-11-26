@@ -223,15 +223,15 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
       {/* Filter and Search Bar */}
       <div className="bg-white rounded-2xl p-4 shadow-soft-sm border border-brand-border">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          <div className="flex flex-1 items-center gap-3">
-            <div className="w-full max-w-md">
+          <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="w-full sm:max-w-md">
               <SearchInput
                 placeholder="Search route template or handler function..."
                 value={searchTerm}
                 onChange={onSearchChange}
               />
             </div>
-            <div className="w-56">
+            <div className="w-full sm:w-56">
               <Select
                 value={selectedReleaseId}
                 onChange={(e) => onReleaseChange(e.target.value)}
@@ -246,13 +246,14 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
             </div>
           </div>
 
-          {/* Method Filter Buttons */}
-          <div className="flex items-center gap-1 bg-brand-bg p-1 rounded-xl border border-brand-border">
+          {/* Method Filter Buttons (Horizontal scroll on mobile) */}
+          <div className="flex items-center gap-1 bg-brand-bg p-1 rounded-xl border border-brand-border overflow-x-auto max-w-full">
             {["ALL", "GET", "POST", "PUT", "DELETE", "PATCH"].map((m) => (
               <button
                 key={m}
+                type="button"
                 onClick={() => onMethodChange(m === "ALL" ? "" : m)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all shrink-0 cursor-pointer ${
                   (selectedMethod === "" && m === "ALL") || selectedMethod === m
                     ? "bg-white text-brand-primary shadow-soft-sm font-bold"
                     : "text-brand-muted hover:text-brand-text"

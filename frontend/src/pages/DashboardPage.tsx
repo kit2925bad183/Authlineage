@@ -497,7 +497,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-teal-600" />
                 <span className="font-semibold text-brand-navy">Verified Test Suite</span>
               </div>
-              <span className="font-mono text-emerald-700 font-bold">394 / 394 Passed (100%)</span>
+              <span className="font-mono text-emerald-700 font-bold">470 / 470 Passed (100%)</span>
             </div>
           </div>
         </div>

@@ -153,26 +153,26 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
   const rMeta = contextData?.route_metadata;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div className="space-y-6 animate-fade-in">
       {/* Top Banner & Finding Selector */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyber-border pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-brand-border pb-6">
         <div>
           <div className="flex items-center gap-3">
             <Icon3D name="code" size={36} />
-            <h1 className="text-3xl font-extrabold tracking-tight text-cyber-text">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-navy">
               Security Investigation Workspace
             </h1>
           </div>
-          <p className="mt-1 text-sm text-cyber-muted max-w-2xl">
+          <p className="mt-1 text-sm text-brand-muted max-w-2xl">
             Multi-dimensional authorization analysis workspace with explainable risk scoring, 9-dimension evidence audit, and read-only AI investigation assistance.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={selectedFindingId}
             onChange={(e) => handleSelectFinding(e.target.value)}
-            className="bg-cyber-surface border border-cyber-border text-cyber-text text-sm rounded-lg px-4 py-2 outline-none focus:ring-cyber-primary max-w-xs font-mono"
+            className="bg-white border border-brand-border text-brand-navy text-sm rounded-lg px-3.5 py-2 outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary max-w-xs font-mono shadow-xs"
           >
             {findings.map((f) => (
               <option key={f.id} value={f.id}>
@@ -188,9 +188,9 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
       </div>
 
       {error && (
-        <div className="p-4 bg-red-900/20 border border-red-500/50 rounded-lg text-red-300 text-sm flex items-center justify-between">
+        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm flex items-center justify-between shadow-xs">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-200">
+          <button onClick={() => setError(null)} className="text-red-500 hover:text-red-700 font-medium">
             Dismiss
           </button>
         </div>
@@ -198,8 +198,8 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
 
       {/* Finding Status Bar */}
       {fMeta && (
-        <div className="p-4 bg-cyber-surface/90 border border-cyber-border rounded-lg flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Badge
               variant={
                 fMeta.triage_outcome === "REGRESSION"
@@ -212,19 +212,19 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
               {fMeta.triage_outcome}
             </Badge>
             <Badge variant="info">{fMeta.severity}</Badge>
-            <span className="font-mono text-sm font-bold text-cyber-text">
+            <span className="font-mono text-sm font-bold text-brand-navy">
               {fMeta.method} {fMeta.path_template}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <span className="text-cyber-muted">
-              Diff: HTTP <strong>{fMeta.baseline_status || "403"}</strong> →{" "}
-              <strong className="text-rose-400">{fMeta.candidate_status || "200"}</strong>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
+            <span className="text-brand-muted">
+              Diff: HTTP <strong className="text-emerald-700">{fMeta.baseline_status || "403"}</strong> →{" "}
+              <strong className="text-red-600">{fMeta.candidate_status || "200"}</strong>
             </span>
-            <span className="text-cyber-muted">
+            <span className="text-brand-muted">
               Audit Ready:{" "}
-              <strong className={qualityData?.is_audit_ready ? "text-emerald-400" : "text-amber-400"}>
+              <strong className={qualityData?.is_audit_ready ? "text-emerald-600" : "text-amber-600"}>
                 {qualityData?.is_audit_ready ? "YES (Verified)" : "NO (Gaps Present)"}
               </strong>
             </span>
@@ -237,9 +237,9 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
         {/* ================= LEFT PANEL: Overview, Risk & Notes ================= */}
         <div className="space-y-6">
           {/* Risk Score Card */}
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <div className="flex items-center justify-between border-b border-cyber-border pb-3">
-              <h2 className="text-lg font-bold text-cyber-text flex items-center gap-2">
+          <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-brand-border pb-3">
+              <h2 className="text-base sm:text-lg font-bold text-brand-navy flex items-center gap-2">
                 <Icon3D name="shield" size={20} />
                 Multi-Factor Risk
               </h2>
@@ -257,119 +257,119 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
             </div>
 
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold text-amber-400 font-mono">
+              <span className="text-4xl font-extrabold text-amber-600 font-mono">
                 {riskData?.score ?? "--"}
               </span>
-              <span className="text-cyber-muted text-sm font-mono">/ 100 Risk Score</span>
+              <span className="text-brand-muted text-sm font-mono">/ 100 Risk Score</span>
             </div>
 
-            <p className="text-xs text-cyber-muted leading-relaxed">
+            <p className="text-xs text-brand-muted leading-relaxed">
               {riskData?.explanation || "Calculating transparent multi-factor risk score..."}
             </p>
 
             {/* Factor Scores Breakdown */}
             {riskData?.factor_scores && (
-              <div className="space-y-2 pt-2 border-t border-cyber-border/40 text-xs">
-                <span className="font-semibold text-cyber-text">Factor Drivers:</span>
+              <div className="space-y-2 pt-2 border-t border-brand-border text-xs">
+                <span className="font-semibold text-brand-navy">Factor Drivers:</span>
                 {Object.entries(riskData.factor_scores).map(([factor, score]: [string, any]) => (
-                  <div key={factor} className="flex items-center justify-between text-cyber-muted">
+                  <div key={factor} className="flex items-center justify-between text-brand-muted">
                     <span className="capitalize">{factor.replace(/_/g, " ")}</span>
-                    <span className="font-mono font-bold text-cyber-text">
+                    <span className="font-mono font-bold text-brand-navy">
                       {Math.round(score * 100)}%
                     </span>
                   </div>
                 ))}
               </div>
             )}
-          </Card>
+          </div>
 
           {/* Investigation Notes Thread */}
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <h2 className="text-lg font-bold text-cyber-text border-b border-cyber-border pb-3">
+          <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-brand-navy border-b border-brand-border pb-3">
               Investigation Notes ({notes.length})
             </h2>
 
             <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
               {notes.length > 0 ? (
                 notes.map((n) => (
-                  <div key={n.id} className="p-3 bg-cyber-bg/60 rounded border border-cyber-border text-xs space-y-1">
-                    <div className="flex items-center justify-between text-cyber-muted text-[11px]">
-                      <span className="font-semibold text-cyber-primary">{n.author || n.author_email}</span>
+                  <div key={n.id} className="p-3 bg-slate-50/70 rounded-lg border border-slate-200 text-xs space-y-1">
+                    <div className="flex items-center justify-between text-brand-muted text-[11px]">
+                      <span className="font-semibold text-brand-primary">{n.author || n.author_email}</span>
                       <span>{n.created_at}</span>
                     </div>
-                    <p className="text-cyber-text whitespace-pre-wrap">{n.note_text}</p>
+                    <p className="text-brand-navy whitespace-pre-wrap">{n.note_text}</p>
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-cyber-muted italic">No investigation notes recorded yet.</p>
+                <p className="text-xs text-brand-muted italic">No investigation notes recorded yet.</p>
               )}
             </div>
 
             {/* Add Note Form */}
-            <form onSubmit={handleAddNote} className="space-y-2 pt-2 border-t border-cyber-border/40">
+            <form onSubmit={handleAddNote} className="space-y-2 pt-2 border-t border-brand-border">
               <textarea
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
                 placeholder="Add analyst note or inspection observation..."
-                className="w-full bg-cyber-bg border border-cyber-border rounded p-2 text-xs text-cyber-text outline-none focus:border-cyber-primary resize-none h-20"
+                className="w-full bg-slate-50/70 border border-brand-border rounded-lg p-2.5 text-xs text-brand-navy outline-none focus:bg-white focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary resize-none h-20 transition-all"
               />
               <Button type="submit" variant="primary" size="sm" className="w-full">
                 Save Investigation Note
               </Button>
             </form>
-          </Card>
+          </div>
         </div>
 
         {/* ================= CENTER PANEL: Differential, Code & Evidence Quality ================= */}
         <div className="space-y-6">
           {/* Differential Comparison Card */}
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <h2 className="text-lg font-bold text-cyber-text border-b border-cyber-border pb-3">
+          <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-brand-navy border-b border-brand-border pb-3">
               Differential Authorization Evidence
             </h2>
 
-            <div className="grid grid-cols-2 gap-4 text-center">
-              <div className="p-3 bg-cyber-bg rounded border border-cyber-border">
-                <div className="text-xs text-cyber-muted">Baseline Release</div>
-                <div className="text-2xl font-mono font-bold text-emerald-400 mt-1">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 text-center">
+              <div className="p-3 bg-emerald-50/50 rounded-lg border border-emerald-200">
+                <div className="text-xs text-emerald-800 font-medium">Baseline Release</div>
+                <div className="text-2xl font-mono font-bold text-emerald-700 mt-1">
                   HTTP {fMeta?.baseline_status || "403"}
                 </div>
-                <div className="text-[11px] text-cyber-muted mt-1">Expected Forbidden</div>
+                <div className="text-[11px] text-emerald-600 mt-1">Expected Forbidden</div>
               </div>
 
-              <div className="p-3 bg-cyber-bg rounded border border-rose-500/30">
-                <div className="text-xs text-cyber-muted">Candidate Release</div>
-                <div className="text-2xl font-mono font-bold text-rose-400 mt-1">
+              <div className="p-3 bg-red-50/50 rounded-lg border border-red-200">
+                <div className="text-xs text-red-800 font-medium">Candidate Release</div>
+                <div className="text-2xl font-mono font-bold text-red-600 mt-1">
                   HTTP {fMeta?.candidate_status || "200"}
                 </div>
-                <div className="text-[11px] text-rose-400 mt-1">Unauthorized Allow</div>
+                <div className="text-[11px] text-red-500 mt-1">Unauthorized Allow</div>
               </div>
             </div>
 
             {/* Route Implementation Localization */}
-            <div className="p-3 bg-cyber-bg rounded border border-cyber-border space-y-1.5 text-xs">
-              <span className="font-semibold text-cyber-text">Source Code Localization:</span>
-              <div className="font-mono text-cyber-primary">
+            <div className="p-3.5 bg-slate-50/80 rounded-lg border border-slate-200 space-y-1.5 text-xs">
+              <span className="font-semibold text-brand-navy">Source Code Localization:</span>
+              <div className="font-mono text-brand-primary font-medium">
                 {rMeta?.file_path || "src/views/accounts.py"}:{rMeta?.line_number || "42"}
               </div>
-              <div className="text-cyber-muted">
-                Handler: <span className="font-mono text-cyber-text">{rMeta?.handler || "accounts.delete"}</span>
+              <div className="text-brand-muted">
+                Handler: <span className="font-mono text-brand-navy">{rMeta?.handler || "accounts.delete"}</span>
               </div>
-              <div className="text-cyber-muted">
+              <div className="text-brand-muted">
                 Declared Guards:{" "}
-                <span className="font-mono text-amber-300">
+                <span className="font-mono text-amber-700 font-medium">
                   {rMeta?.guards ? JSON.stringify(rMeta.guards) : "None (Missing Decorator)"}
                 </span>
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* Evidence Quality & Completeness Audit (9 Dimensions) */}
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <div className="flex items-center justify-between border-b border-cyber-border pb-3">
+          <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between border-b border-brand-border pb-3 gap-2">
               <div>
-                <h2 className="text-lg font-bold text-cyber-text">Evidence Audit & Completeness</h2>
-                <p className="text-xs text-cyber-muted">Evaluated across 9 objective verification dimensions.</p>
+                <h2 className="text-base sm:text-lg font-bold text-brand-navy">Evidence Audit & Completeness</h2>
+                <p className="text-xs text-brand-muted">Evaluated across 9 objective verification dimensions.</p>
               </div>
               <Badge variant={qualityData?.quality_band === "HIGH" ? "safe" : "uncertain"}>
                 {qualityData?.quality_band || "INSUFFICIENT"} ({qualityData?.overall_score || 0}/100)
@@ -378,9 +378,9 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
 
             {/* Missing Evidence Items Alert Box */}
             {qualityData?.missing_items?.length > 0 && (
-              <div className="p-3 rounded bg-amber-900/20 border border-amber-500/40 text-xs space-y-1">
-                <span className="font-bold text-amber-300">Missing Evidence Gaps:</span>
-                <ul className="list-disc list-inside text-cyber-muted space-y-0.5">
+              <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs space-y-1">
+                <span className="font-bold text-amber-800">Missing Evidence Gaps:</span>
+                <ul className="list-disc list-inside text-amber-700 space-y-0.5">
                   {qualityData.missing_items.map((m: string, idx: number) => (
                     <li key={idx}>{m}</li>
                   ))}
@@ -394,37 +394,37 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
                 {Object.entries(qualityData.dimensions).map(([dimKey, dim]: [string, any]) => (
                   <div
                     key={dimKey}
-                    className="p-2 rounded bg-cyber-bg/60 border border-cyber-border/60 flex items-center justify-between"
+                    className="p-2.5 rounded-lg bg-slate-50/70 border border-slate-200 flex items-center justify-between gap-2"
                   >
                     <div className="space-y-0.5">
-                      <div className="font-semibold text-cyber-text flex items-center gap-1.5">
-                        <span className={dim.passed ? "text-emerald-400" : "text-rose-400"}>
+                      <div className="font-semibold text-brand-navy flex items-center gap-1.5">
+                        <span className={dim.passed ? "text-emerald-600 font-bold" : "text-red-500 font-bold"}>
                           {dim.passed ? "✓" : "✗"}
                         </span>
                         {dim.name}
                       </div>
-                      <p className="text-[11px] text-cyber-muted">{dim.details}</p>
+                      <p className="text-[11px] text-brand-muted">{dim.details}</p>
                     </div>
-                    <span className="font-mono text-xs font-bold text-cyber-muted">
+                    <span className="font-mono text-xs font-bold text-brand-muted shrink-0">
                       {dim.score}/{dim.max_score} pts
                     </span>
                   </div>
                 ))}
               </div>
             )}
-          </Card>
+          </div>
         </div>
 
         {/* ================= RIGHT PANEL: Assistant & Recommendations ================= */}
         <div className="space-y-6">
           {/* Read-Only AI Security Assistant */}
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <div className="border-b border-cyber-border pb-3">
-              <h2 className="text-lg font-bold text-cyber-text flex items-center gap-2">
+          <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+            <div className="border-b border-brand-border pb-3">
+              <h2 className="text-base sm:text-lg font-bold text-brand-navy flex items-center gap-2">
                 <Icon3D name="code" size={20} />
                 Investigation Assistant
               </h2>
-              <p className="text-[11px] text-cyber-muted">
+              <p className="text-[11px] text-brand-muted mt-0.5">
                 Read-only explainable assistant. Cites verified records, highlights evidence gaps, and defends against instruction overrides.
               </p>
             </div>
@@ -441,7 +441,7 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
                   key={pill}
                   onClick={() => handleAskAssistant(pill)}
                   disabled={assistantLoading}
-                  className="px-2 py-1 rounded bg-cyber-bg hover:bg-cyber-primary/20 border border-cyber-border text-cyber-muted hover:text-cyber-primary text-[11px] transition-colors cursor-pointer"
+                  className="px-2 py-1 rounded-md bg-slate-100 hover:bg-brand-primary/10 border border-slate-200 text-slate-600 hover:text-brand-primary text-[11px] transition-colors cursor-pointer"
                 >
                   {pill}
                 </button>
@@ -453,20 +453,20 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
               {assistantChatHistory.length > 0 ? (
                 assistantChatHistory.map((item, idx) => (
                   <div key={idx} className="space-y-2 text-xs">
-                    <div className="p-2 rounded bg-cyber-primary/10 border border-cyber-primary/30 text-cyber-primary font-medium">
+                    <div className="p-2.5 rounded-lg bg-brand-primary/10 border border-brand-primary/20 text-brand-primary font-medium">
                       Q: {item.q}
                     </div>
-                    <div className="p-3 rounded bg-cyber-bg border border-cyber-border text-cyber-text whitespace-pre-wrap leading-relaxed space-y-2">
+                    <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-brand-navy whitespace-pre-wrap leading-relaxed space-y-2 shadow-xs">
                       <div>{item.a.answer}</div>
 
                       {item.a.citations?.length > 0 && (
-                        <div className="pt-2 border-t border-cyber-border/40 text-[11px] text-cyber-muted space-y-0.5">
-                          <span className="font-bold text-cyber-text">Cited Records:</span>
+                        <div className="pt-2 border-t border-slate-200 text-[11px] text-brand-muted space-y-0.5">
+                          <span className="font-bold text-brand-navy">Cited Records:</span>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {item.a.citations.map((c: any, cidx: number) => (
                               <span
                                 key={cidx}
-                                className="px-1.5 py-0.5 rounded bg-cyber-surface border border-cyber-border font-mono text-[10px]"
+                                className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] text-brand-navy shadow-xs"
                               >
                                 {c.ref}
                               </span>
@@ -478,7 +478,7 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-cyber-muted italic text-center py-4">
+                <p className="text-xs text-brand-muted italic text-center py-4">
                   Select a suggested question above or type an investigation inquiry.
                 </p>
               )}
@@ -490,24 +490,24 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
                 e.preventDefault();
                 handleAskAssistant();
               }}
-              className="flex gap-2 pt-2 border-t border-cyber-border/40"
+              className="flex gap-2 pt-2 border-t border-brand-border"
             >
               <input
                 type="text"
                 value={assistantQuery}
                 onChange={(e) => setAssistantQuery(e.target.value)}
                 placeholder="Ask investigation question..."
-                className="flex-1 bg-cyber-bg border border-cyber-border rounded px-3 py-1.5 text-xs text-cyber-text outline-none focus:border-cyber-primary"
+                className="flex-1 bg-slate-50/70 border border-brand-border rounded-lg px-3 py-2 text-xs text-brand-navy outline-none focus:bg-white focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
               />
               <Button type="submit" variant="primary" size="sm" disabled={assistantLoading}>
                 {assistantLoading ? "..." : "Ask"}
               </Button>
             </form>
-          </Card>
+          </div>
 
           {/* Next-Step Action Recommendations */}
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <h2 className="text-lg font-bold text-cyber-text border-b border-cyber-border pb-3">
+          <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-brand-navy border-b border-brand-border pb-3">
               Action Recommendations ({recommendations.length})
             </h2>
 
@@ -516,10 +516,10 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
                 recommendations.map((rec) => (
                   <div
                     key={rec.id}
-                    className="p-3 rounded bg-cyber-bg/60 border border-cyber-border text-xs space-y-1.5"
+                    className="p-3 rounded-lg bg-slate-50/70 border border-slate-200 text-xs space-y-1.5"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-cyber-text">{rec.title}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-brand-navy">{rec.title}</span>
                       <Badge
                         variant={
                           rec.priority === "P0_CRITICAL"
@@ -532,58 +532,58 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
                         {rec.priority}
                       </Badge>
                     </div>
-                    <p className="text-cyber-muted">{rec.description}</p>
+                    <p className="text-brand-muted">{rec.description}</p>
                     {rec.repro_command && (
-                      <div className="p-1.5 bg-cyber-bg rounded border border-cyber-border font-mono text-[10px] text-cyber-primary">
+                      <div className="p-2 bg-white rounded border border-slate-200 font-mono text-[10px] text-brand-primary break-all">
                         {rec.repro_command}
                       </div>
                     )}
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-cyber-muted italic">No immediate action recommendations.</p>
+                <p className="text-xs text-brand-muted italic">No immediate action recommendations.</p>
               )}
             </div>
-          </Card>
+          </div>
         </div>
       </div>
 
       {/* ================= BOTTOM PANEL: Linked Findings & Relationships ================= */}
-      <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-        <div className="flex items-center justify-between border-b border-cyber-border pb-3">
+      <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-brand-border pb-3">
           <div>
-            <h2 className="text-lg font-bold text-cyber-text">Linked Findings & Correlations</h2>
-            <p className="text-xs text-cyber-muted">Connected findings sharing handlers, schemas, or resources.</p>
+            <h2 className="text-base sm:text-lg font-bold text-brand-navy">Linked Findings & Correlations</h2>
+            <p className="text-xs text-brand-muted">Connected findings sharing handlers, schemas, or resources.</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Links List */}
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-cyber-text">Existing Links ({links.length})</h3>
+            <h3 className="text-xs font-semibold text-brand-navy">Existing Links ({links.length})</h3>
             {links.length > 0 ? (
               links.map((lk) => (
-                <div key={lk.id} className="p-2.5 rounded bg-cyber-bg border border-cyber-border text-xs flex items-center justify-between font-mono">
+                <div key={lk.id} className="p-2.5 rounded-lg bg-slate-50/70 border border-slate-200 text-xs flex items-center justify-between font-mono">
                   <div>
-                    <span className="text-cyber-primary font-bold">[{lk.relationship_type}]</span>{" "}
-                    <span className="text-cyber-muted">Target: {lk.target_finding_id}</span>
+                    <span className="text-brand-primary font-bold">[{lk.relationship_type}]</span>{" "}
+                    <span className="text-brand-muted">Target: {lk.target_finding_id}</span>
                   </div>
-                  <span className="text-[11px] text-cyber-muted">{lk.created_at}</span>
+                  <span className="text-[11px] text-brand-muted">{lk.created_at}</span>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-cyber-muted italic">No linked findings established yet.</p>
+              <p className="text-xs text-brand-muted italic">No linked findings established yet.</p>
             )}
           </div>
 
           {/* Create Link Form */}
-          <form onSubmit={handleLinkFindings} className="space-y-3 p-3 bg-cyber-bg rounded border border-cyber-border">
-            <h3 className="text-xs font-semibold text-cyber-text">Link to Another Finding</h3>
-            <div className="grid grid-cols-2 gap-2">
+          <form onSubmit={handleLinkFindings} className="space-y-3 p-3.5 bg-slate-50/70 rounded-lg border border-slate-200">
+            <h3 className="text-xs font-semibold text-brand-navy">Link to Another Finding</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <select
                 value={targetFindingId}
                 onChange={(e) => setTargetFindingId(e.target.value)}
-                className="bg-cyber-surface border border-cyber-border rounded px-2 py-1 text-xs text-cyber-text outline-none"
+                className="bg-white border border-brand-border rounded-lg px-2.5 py-1.5 text-xs text-brand-navy outline-none focus:ring-1 focus:ring-brand-primary"
               >
                 <option value="">Select target finding...</option>
                 {findings
@@ -598,7 +598,7 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
               <select
                 value={linkType}
                 onChange={(e) => setLinkType(e.target.value)}
-                className="bg-cyber-surface border border-cyber-border rounded px-2 py-1 text-xs text-cyber-text outline-none"
+                className="bg-white border border-brand-border rounded-lg px-2.5 py-1.5 text-xs text-brand-navy outline-none focus:ring-1 focus:ring-brand-primary"
               >
                 <option value="SHARES_RESOURCE">SHARES_RESOURCE</option>
                 <option value="SHARES_HANDLER">SHARES_HANDLER</option>
@@ -611,7 +611,7 @@ export const InvestigationWorkspacePage: React.FC<InvestigationWorkspacePageProp
             </Button>
           </form>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

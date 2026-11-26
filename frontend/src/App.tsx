@@ -58,6 +58,7 @@ export const AppContent: React.FC<AppContentProps> = ({
   onInstallPwa,
 }) => {
   const [currentTab, setCurrentTab] = useState<NavTab>("dashboard");
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [investigationFindingId, setInvestigationFindingId] = useState<string>("");
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -172,6 +173,8 @@ export const AppContent: React.FC<AppContentProps> = ({
         apiHealthy={apiHealthy}
         userRole={currentUser?.role}
         onInstallPwa={onInstallPwa}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
       {/* Main Content Area */}
@@ -191,10 +194,11 @@ export const AppContent: React.FC<AppContentProps> = ({
           currentUser={currentUser}
           onLogout={onLogout}
           onInstallPwa={onInstallPwa}
+          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
-          <div className="max-w-7xl mx-auto pb-12 animate-fade-in">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 lg:p-8">
+          <div className={`${currentTab === "auth_graph" || currentTab === "investigation_workspace" ? "w-full" : "max-w-7xl mx-auto"} w-full pb-12 animate-fade-in`}>
             {currentTab === "dashboard" && (
               <DashboardPage
                 summary={summary}

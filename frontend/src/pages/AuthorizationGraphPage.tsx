@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { api } from "../services/api";
 import { Project } from "../types";
-import { Card } from "../components/Card";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
+import { Card, Badge, Button } from "../components/ui";
 import { Icon3D } from "../components/icons3d/Icon3D";
 import { NavTab } from "../components/Sidebar";
+import { Download, ArrowLeft, Search, Layers, Share2 } from "lucide-react";
 
 interface GraphNode {
   id: string;
@@ -35,15 +34,15 @@ interface GraphData {
   };
 }
 
-const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  project: { bg: "bg-blue-900/40", border: "border-blue-500", text: "text-blue-300" },
-  release: { bg: "bg-purple-900/40", border: "border-purple-500", text: "text-purple-300" },
-  route: { bg: "bg-cyan-900/40", border: "border-cyan-500", text: "text-cyan-300" },
-  resource: { bg: "bg-emerald-900/40", border: "border-emerald-500", text: "text-emerald-300" },
-  principal: { bg: "bg-indigo-900/40", border: "border-indigo-500", text: "text-indigo-300" },
-  finding: { bg: "bg-rose-900/40", border: "border-rose-500", text: "text-rose-300" },
-  evidence: { bg: "bg-amber-900/40", border: "border-amber-500", text: "text-amber-300" },
-  policy: { bg: "bg-teal-900/40", border: "border-teal-500", text: "text-teal-300" },
+const NODE_COLORS: Record<string, { bg: string; border: string; text: string; dot: string }> = {
+  project: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", dot: "bg-blue-500" },
+  release: { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-700", dot: "bg-purple-500" },
+  route: { bg: "bg-sky-50", border: "border-sky-200", text: "text-sky-700", dot: "bg-sky-500" },
+  resource: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", dot: "bg-emerald-500" },
+  principal: { bg: "bg-indigo-50", border: "border-indigo-200", text: "text-indigo-700", dot: "bg-indigo-500" },
+  finding: { bg: "bg-rose-50", border: "border-rose-200", text: "text-rose-700", dot: "bg-rose-500" },
+  evidence: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-800", dot: "bg-amber-500" },
+  policy: { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-800", dot: "bg-teal-500" },
 };
 
 interface AuthorizationGraphPageProps {
@@ -116,7 +115,7 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
         setSelectedNode(data.nodes[0]);
       }
     } catch (err: any) {
-      setError(err.message || "Failed to load relationship graph");
+      setError(err.message || "Failed to load authorization relationship graph");
     } finally {
       setLoading(false);
     }
@@ -129,22 +128,22 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
   const filteredNodes = useMemo(() => {
     if (!graphData) return [];
     return graphData.nodes.filter((node) => {
-      if (!selectedNodeTypes[node.type]) return false;
-      if (searchFilter && !node.label.toLowerCase().includes(searchFilter.toLowerCase())) {
-        return false;
-      }
-      return true;
+      const typeMatch = selectedNodeTypes[node.type] !== false;
+      const searchMatch =
+        !searchFilter ||
+        node.label.toLowerCase().includes(searchFilter.toLowerCase()) ||
+        node.id.toLowerCase().includes(searchFilter.toLowerCase());
+      return typeMatch && searchMatch;
     });
   }, [graphData, selectedNodeTypes, searchFilter]);
 
-  const filteredNodeIds = useMemo(() => new Set(filteredNodes.map((n) => n.id)), [filteredNodes]);
-
   const filteredEdges = useMemo(() => {
     if (!graphData) return [];
+    const validNodeIds = new Set(filteredNodes.map((n) => n.id));
     return graphData.edges.filter(
-      (edge) => filteredNodeIds.has(edge.source) && filteredNodeIds.has(edge.target)
+      (edge) => validNodeIds.has(edge.source) && validNodeIds.has(edge.target)
     );
-  }, [graphData, filteredNodeIds]);
+  }, [graphData, filteredNodes]);
 
   const handleExportJSON = () => {
     if (!graphData) return;
@@ -158,115 +157,130 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyber-border pb-6">
-        <div>
-          <div className="flex items-center gap-3">
-            <Icon3D name="routes" size={36} />
-            <h1 className="text-3xl font-extrabold tracking-tight text-cyber-text">
-              Authorization Relationship Graph
-            </h1>
+    <div className="space-y-6 animate-fade-in">
+      {/* Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-6 sm:p-8 text-white shadow-xl">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-start gap-4 sm:gap-5">
+            <div className="shrink-0 p-2.5 rounded-2xl bg-white/10 border border-white/20">
+              <Icon3D name="routes" size={48} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5 mb-1 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Authorization Relationship Graph</h1>
+                <Badge variant="primary" size="sm">Phase 15 Active</Badge>
+              </div>
+              <p className="text-slate-300 max-w-2xl text-xs sm:text-sm leading-relaxed">
+                Interactive multi-layered topology connecting Applications, Releases, Routes, Resources, Principals, Policies, Findings, and Evidence.
+              </p>
+            </div>
           </div>
-          <p className="mt-1 text-sm text-cyber-muted max-w-2xl">
-            Interactive multi-layered graph connecting Applications, Releases, Routes, Resources, Principals, Policies, Findings, and Evidence.
-          </p>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <select
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="bg-cyber-surface border border-cyber-border text-cyber-text text-sm rounded-lg px-4 py-2 outline-none focus:ring-cyber-primary"
-          >
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            <select
+              value={selectedProjectId}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
+              className="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-brand-primary"
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
 
-          <Button variant="outline" onClick={handleExportJSON}>
-            Export JSON
-          </Button>
+            <Button variant="outline" size="sm" onClick={handleExportJSON} className="text-white border-slate-700 hover:bg-slate-800">
+              <Download className="w-3.5 h-3.5 mr-1.5" />
+              Export JSON
+            </Button>
 
-          <Button variant="primary" onClick={() => onNavigate && onNavigate("intelligence")}>
-            Back to Dashboard
-          </Button>
+            {onNavigate && (
+              <Button variant="primary" size="sm" onClick={() => onNavigate("intelligence")}>
+                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+                Intelligence
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-900/20 border border-red-500/50 rounded-lg text-red-300 text-sm">
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
           {error}
         </div>
       )}
 
       {/* Metrics Bar */}
       {graphData?.metrics && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <Card className="p-3 bg-cyber-surface border-cyber-border">
-            <div className="text-xs text-cyber-muted">Total Nodes</div>
-            <div className="text-xl font-bold text-cyber-text">{graphData.metrics.node_count}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <Card className="p-4 flex flex-col justify-between">
+            <div className="text-[11px] font-mono uppercase font-bold text-slate-400">Total Nodes</div>
+            <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{graphData.metrics.node_count}</div>
           </Card>
-          <Card className="p-3 bg-cyber-surface border-cyber-border">
-            <div className="text-xs text-cyber-muted">Total Edges</div>
-            <div className="text-xl font-bold text-cyber-text">{graphData.metrics.edge_count}</div>
+          <Card className="p-4 flex flex-col justify-between">
+            <div className="text-[11px] font-mono uppercase font-bold text-slate-400">Total Edges</div>
+            <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{graphData.metrics.edge_count}</div>
           </Card>
-          <Card className="p-3 bg-cyber-surface border-cyber-border">
-            <div className="text-xs text-cyber-muted">Verified Edges</div>
-            <div className="text-xl font-bold text-emerald-400">{graphData.metrics.verified_edges}</div>
+          <Card className="p-4 flex flex-col justify-between">
+            <div className="text-[11px] font-mono uppercase font-bold text-emerald-600">Verified Edges</div>
+            <div className="text-2xl font-bold font-mono text-emerald-600 mt-1">{graphData.metrics.verified_edges}</div>
           </Card>
-          <Card className="p-3 bg-cyber-surface border-cyber-border">
-            <div className="text-xs text-cyber-muted">Inferred Edges</div>
-            <div className="text-xl font-bold text-amber-400">{graphData.metrics.inferred_edges}</div>
+          <Card className="p-4 flex flex-col justify-between">
+            <div className="text-[11px] font-mono uppercase font-bold text-amber-600">Inferred Edges</div>
+            <div className="text-2xl font-bold font-mono text-amber-600 mt-1">{graphData.metrics.inferred_edges}</div>
           </Card>
-          <Card className="p-3 bg-cyber-surface border-cyber-border">
-            <div className="text-xs text-cyber-muted">Graph Density</div>
-            <div className="text-xl font-bold text-cyan-400">{graphData.metrics.density}</div>
+          <Card className="p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
+            <div className="text-[11px] font-mono uppercase font-bold text-brand-primary">Graph Density</div>
+            <div className="text-2xl font-bold font-mono text-brand-primary mt-1">{graphData.metrics.density}</div>
           </Card>
         </div>
       )}
 
       {/* Main View: Graph Area + Side Details Drawer */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Graph Display & Filter Controls */}
-        <div className="lg:col-span-2 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Graph Display & Filter Controls (8 cols) */}
+        <div className="lg:col-span-8 space-y-4">
           {/* Filter Pills */}
-          <Card className="p-4 bg-cyber-surface border-cyber-border space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <input
-                type="text"
-                placeholder="Search nodes..."
-                value={searchFilter}
-                onChange={(e) => setSearchFilter(e.target.value)}
-                className="bg-cyber-bg border border-cyber-border text-cyber-text text-xs rounded px-3 py-1.5 outline-none focus:border-cyber-primary"
-              />
+          <Card className="p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search nodes by label or ID..."
+                  value={searchFilter}
+                  onChange={(e) => setSearchFilter(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-lg pl-8 pr-3 py-1.5 outline-none focus:ring-1 focus:ring-brand-primary"
+                />
+              </div>
 
-              <div className="flex items-center gap-4 text-xs">
-                <span className="flex items-center gap-1.5 text-cyber-muted">
-                  <span className="w-4 h-0.5 bg-emerald-400 inline-block"></span> Verified
+              <div className="flex items-center gap-4 text-xs font-medium">
+                <span className="flex items-center gap-1.5 text-slate-600">
+                  <span className="w-3 h-0.5 bg-emerald-500 rounded"></span> Verified Edge
                 </span>
-                <span className="flex items-center gap-1.5 text-cyber-muted">
-                  <span className="w-4 h-0.5 border-t border-dashed border-amber-400 inline-block"></span> Inferred
+                <span className="flex items-center gap-1.5 text-slate-600">
+                  <span className="w-3 h-0.5 border-t border-dashed border-amber-500"></span> Inferred Edge
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-cyber-border/40">
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
               {Object.keys(NODE_COLORS).map((type) => {
                 const isSelected = selectedNodeTypes[type];
+                const cfg = NODE_COLORS[type];
                 return (
                   <button
                     key={type}
+                    type="button"
                     onClick={() => toggleNodeType(type)}
-                    className={`px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                       isSelected
-                        ? `${NODE_COLORS[type].bg} ${NODE_COLORS[type].border} ${NODE_COLORS[type].text}`
-                        : "bg-cyber-bg/40 border-cyber-border/40 text-cyber-muted opacity-50"
+                        ? `${cfg.bg} ${cfg.border} ${cfg.text} shadow-xs font-bold`
+                        : "bg-slate-50 border-slate-200 text-slate-400 opacity-60"
                     }`}
                   >
-                    {type.toUpperCase()}
+                    <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? cfg.dot : "bg-slate-400"}`} />
+                    <span>{type.toUpperCase()}</span>
                   </button>
                 );
               })}
@@ -274,41 +288,47 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
           </Card>
 
           {/* Interactive Node Matrix Visualizer */}
-          <Card className="p-6 bg-cyber-bg/90 border-cyber-border min-h-[500px] flex flex-col justify-between">
+          <Card className="p-5 min-h-[480px] flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="text-xs text-cyber-muted flex items-center justify-between">
-                <span>Showing {filteredNodes.length} active nodes across {filteredEdges.length} connections</span>
-                <span className="font-mono text-[11px] text-cyber-primary">Interactive Topology View</span>
+              <div className="text-xs text-slate-500 flex items-center justify-between pb-2 border-b border-slate-100">
+                <span>Showing <b>{filteredNodes.length}</b> nodes across <b>{filteredEdges.length}</b> relationships</span>
+                <span className="font-mono text-[11px] text-brand-primary font-bold">Interactive Topology Matrix</span>
               </div>
 
               {/* Grouped Nodes Display by Type */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[550px] overflow-y-auto pr-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-1">
                 {Object.keys(NODE_COLORS).map((type) => {
                   const typeNodes = filteredNodes.filter((n) => n.type === type);
                   if (typeNodes.length === 0) return null;
+                  const cfg = NODE_COLORS[type];
 
                   return (
-                    <div key={type} className="p-3 rounded-lg bg-cyber-surface/60 border border-cyber-border/60 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-bold text-cyber-muted">
-                        <span className="uppercase tracking-wider">{type}</span>
-                        <span className="font-mono">{typeNodes.length}</span>
+                    <div key={type} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span className="uppercase tracking-wider flex items-center gap-1.5">
+                          <span className={`w-2 h-2 rounded-full ${cfg.dot}`} />
+                          {type}
+                        </span>
+                        <span className="font-mono text-[11px] px-1.5 py-0.2 rounded bg-white border border-slate-200 text-slate-600">
+                          {typeNodes.length}
+                        </span>
                       </div>
 
-                      <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
                         {typeNodes.map((node) => {
                           const isSelected = selectedNode?.id === node.id;
                           return (
                             <div
                               key={node.id}
                               onClick={() => setSelectedNode(node)}
-                              className={`p-2 rounded text-xs font-mono cursor-pointer border transition-all ${
+                              className={`p-2 rounded-lg text-xs font-mono cursor-pointer border transition-all ${
                                 isSelected
-                                  ? "bg-cyber-primary/20 border-cyber-primary text-cyber-primary shadow-sm"
-                                  : "bg-cyber-bg/60 border-cyber-border/40 hover:border-cyber-border text-cyber-text"
+                                  ? "bg-white border-brand-primary text-brand-primary shadow-xs font-bold ring-1 ring-brand-primary"
+                                  : "bg-white border-slate-200 hover:border-slate-300 text-slate-700"
                               }`}
                             >
                               <div className="truncate font-semibold">{node.label}</div>
-                              <div className="text-[10px] text-cyber-muted truncate">{node.id}</div>
+                              <div className="text-[10px] text-slate-400 truncate mt-0.5">{node.id}</div>
                             </div>
                           );
                         })}
@@ -321,11 +341,11 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
 
             {/* Edge Connections List for Selected Node */}
             {selectedNode && (
-              <div className="mt-4 pt-4 border-t border-cyber-border text-xs space-y-2">
-                <span className="font-semibold text-cyber-text">
-                  Direct Connections for `{selectedNode.label}`:
+              <div className="mt-4 pt-3.5 border-t border-slate-100 text-xs space-y-2">
+                <span className="font-bold text-slate-800">
+                  Direct Lineage for `{selectedNode.label}`:
                 </span>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {filteredEdges
                     .filter((e) => e.source === selectedNode.id || e.target === selectedNode.id)
                     .map((edge) => {
@@ -335,10 +355,10 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
                         <div
                           key={edge.id}
                           onClick={() => otherNode && setSelectedNode(otherNode)}
-                          className={`px-2.5 py-1 rounded cursor-pointer border text-xs flex items-center gap-1.5 ${
+                          className={`px-2.5 py-1 rounded-lg cursor-pointer border text-xs flex items-center gap-1.5 transition-colors ${
                             edge.type === "verified"
-                              ? "bg-emerald-900/20 border-emerald-500/40 text-emerald-300"
-                              : "bg-amber-900/20 border-amber-500/40 text-amber-300"
+                              ? "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                              : "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
                           }`}
                         >
                           <span className="font-bold">{edge.relation}:</span>
@@ -352,38 +372,38 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
           </Card>
         </div>
 
-        {/* Selected Node Details Drawer */}
-        <div className="space-y-4">
-          <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-            <h2 className="text-lg font-bold text-cyber-text flex items-center gap-2 border-b border-cyber-border pb-3">
-              <Icon3D name="code" size={20} />
+        {/* Selected Node Details Drawer (4 cols) */}
+        <div className="lg:col-span-4 space-y-4">
+          <Card className="p-5 space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <Layers className="w-4 h-4 text-brand-primary" />
               Node Inspector
             </h2>
 
             {selectedNode ? (
-              <div className="space-y-4 text-xs">
-                <div className="mt-1">
-                  <div className="text-cyber-muted">Type</div>
-                  <Badge variant="info">
+              <div className="space-y-3.5 text-xs">
+                <div>
+                  <div className="text-[11px] font-bold uppercase font-mono text-slate-400 mb-1">Entity Type</div>
+                  <Badge variant="primary" size="sm">
                     {selectedNode.type.toUpperCase()}
                   </Badge>
                 </div>
 
                 <div>
-                  <div className="text-cyber-muted">Identifier</div>
-                  <div className="font-mono text-cyber-text mt-1 p-2 bg-cyber-bg rounded border border-cyber-border truncate">
+                  <div className="text-[11px] font-bold uppercase font-mono text-slate-400 mb-1">Identifier</div>
+                  <div className="font-mono text-slate-800 p-2 bg-slate-50 rounded-lg border border-slate-200 truncate select-all">
                     {selectedNode.id}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-cyber-muted">Label</div>
-                  <div className="text-cyber-text font-bold text-sm mt-1">{selectedNode.label}</div>
+                  <div className="text-[11px] font-bold uppercase font-mono text-slate-400 mb-1">Display Label</div>
+                  <div className="text-slate-900 font-bold text-sm">{selectedNode.label}</div>
                 </div>
 
                 <div>
-                  <div className="text-cyber-muted">Properties</div>
-                  <pre className="mt-1 p-3 bg-cyber-bg rounded border border-cyber-border font-mono text-[11px] text-cyber-muted overflow-x-auto max-h-60">
+                  <div className="text-[11px] font-bold uppercase font-mono text-slate-400 mb-1">Metadata Properties</div>
+                  <pre className="p-2.5 bg-slate-900 text-slate-100 rounded-lg border border-slate-800 font-mono text-[11px] overflow-x-auto max-h-56 leading-relaxed">
                     {JSON.stringify(selectedNode.properties, null, 2)}
                   </pre>
                 </div>
@@ -391,7 +411,7 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
                 {selectedNode.type === "finding" && (
                   <Button
                     variant="primary"
-                    className="w-full mt-4"
+                    className="w-full mt-3"
                     onClick={() => {
                       const fid = selectedNode.properties.id || selectedNode.id.replace("finding:", "");
                       if (onNavigate) {
@@ -399,12 +419,12 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
                       }
                     }}
                   >
-                    Open in Investigation Workspace
+                    Open in Workspace
                   </Button>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-cyber-muted italic">Click on any node to inspect its attributes.</p>
+              <p className="text-xs text-slate-400 italic">Select any node on the left to inspect properties.</p>
             )}
           </Card>
         </div>

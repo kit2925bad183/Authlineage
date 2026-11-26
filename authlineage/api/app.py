@@ -1615,7 +1615,7 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
                 {
                     "role": "Admin",
                     "role_code": "ADMIN",
-                    "role_label": "Security Lead / Administrator",
+                    "role_label": "System Administrator",
                     "email": config.demo_admin_email,
                     "password": config.demo_admin_password,
                     "password_hint": config.demo_admin_password,
@@ -1624,7 +1624,7 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
                 {
                     "role": "Security Analyst",
                     "role_code": "DEVELOPER",
-                    "role_label": "Security Engineer / Developer",
+                    "role_label": "Security Developer / Engineer",
                     "email": config.demo_user_email,
                     "password": config.demo_user_password,
                     "password_hint": config.demo_user_password,

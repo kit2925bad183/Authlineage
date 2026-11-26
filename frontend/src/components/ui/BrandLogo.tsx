@@ -102,9 +102,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
             <span
-              className={`font-black tracking-tight font-sans ${
-                isDark ? "text-white" : "text-slate-900"
-              } ${titleSize}`}
+              className={`font-black tracking-tight font-sans ${isDark ? "text-white" : "text-slate-900"
+                } ${titleSize}`}
             >
               AUTHLINEAGE
             </span>

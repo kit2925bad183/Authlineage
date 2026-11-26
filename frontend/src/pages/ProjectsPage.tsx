@@ -338,15 +338,15 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       {/* Filter and Control Bar */}
       <div className="bg-white rounded-2xl p-4 shadow-soft-sm border border-brand-border">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <div className="flex flex-1 items-center gap-3">
-            <div className="w-full max-w-sm">
+          <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="w-full sm:max-w-sm">
               <SearchInput
                 placeholder="Search projects by name, slug or description..."
                 value={searchQuery}
                 onChange={setSearchQuery}
               />
             </div>
-            <div className="w-48">
+            <div className="w-full sm:w-48">
               <Select
                 value={frameworkFilter}
                 onChange={(e) => setFrameworkFilter(e.target.value)}

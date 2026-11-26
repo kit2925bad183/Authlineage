@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from "react";
 import {
   Clock,
-  Filter,
   Shield,
+  Activity,
   AlertTriangle,
   CheckCircle2,
-  Activity,
-  Layers,
-  FileCode,
-  UserCheck,
-  RotateCw,
   Search,
-  ChevronDown,
+  Filter,
+  ArrowRight,
+  GitCommit,
+  User,
+  Zap,
 } from "lucide-react";
 import { Project } from "../types";
 import { api } from "../services/api";
@@ -19,7 +18,6 @@ import {
   Button,
   Card,
   Badge,
-  Input,
 } from "../components/ui";
 import { useToast } from "../components/ui/Toast";
 import { Icon3D } from "../components/icons3d/Icon3D";
@@ -42,7 +40,7 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
   const loadTimeline = async () => {
     setLoading(true);
     try {
-      const [evts, sum] = await Promise.all([
+      const [evData, sumData] = await Promise.all([
         api.getTimelineEvents({
           projectId: selectedProject?.id,
           severity: selectedSeverity || undefined,
@@ -51,10 +49,10 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
         }),
         api.getTimelineSummary(selectedProject?.id),
       ]);
-      setEvents(evts);
-      setSummary(sum);
+      setEvents(evData);
+      setSummary(sumData);
     } catch (err: any) {
-      addToast({ type: "error", title: "Failed to Load Timeline", message: err.message });
+      addToast({ type: "critical", title: "Failed to Load Timeline", description: err.message });
     } finally {
       setLoading(false);
     }
@@ -68,135 +66,109 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
     return (
-      e.title?.toLowerCase().includes(q) ||
-      e.description?.toLowerCase().includes(q) ||
-      e.event_type?.toLowerCase().includes(q) ||
-      e.actor?.toLowerCase().includes(q)
+      (e.title && e.title.toLowerCase().includes(q)) ||
+      (e.description && e.description.toLowerCase().includes(q)) ||
+      (e.actor && e.actor.toLowerCase().includes(q)) ||
+      (e.event_type && e.event_type.toLowerCase().includes(q))
     );
   });
 
-  const getEventIcon = (type: string, severity: string) => {
-    if (severity === "CRITICAL" || severity === "HIGH") {
-      return <AlertTriangle className="w-4 h-4 text-rose-500" />;
-    }
-    if (type.includes("principal")) {
-      return <UserCheck className="w-4 h-4 text-indigo-500" />;
-    }
-    if (type.includes("monitor")) {
-      return <Activity className="w-4 h-4 text-cyan-500" />;
-    }
-    if (type.includes("scenario")) {
-      return <Layers className="w-4 h-4 text-purple-500" />;
-    }
-    return <Clock className="w-4 h-4 text-emerald-500" />;
-  };
-
-  const getSeverityBadgeVariant = (severity: string): "critical" | "warning" | "primary" => {
-    switch (severity?.toUpperCase()) {
+  const getSeverityBadgeVariant = (severity: string): "critical" | "warning" | "success" | "neutral" | "primary" => {
+    switch (severity) {
       case "CRITICAL":
-        return "critical";
       case "HIGH":
         return "critical";
       case "WARNING":
         return "warning";
       case "INFO":
+        return "success";
       default:
-        return "primary";
+        return "neutral";
     }
   };
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-6 animate-fade-in">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-8 text-white shadow-2xl">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-6 sm:p-8 text-white shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-start gap-5">
-            <Icon3D name="findings" size={56} className="shadow-lg shadow-indigo-500/20" />
+          <div className="flex items-start gap-4 sm:gap-5">
+            <div className="shrink-0 p-2.5 rounded-2xl bg-white/10 border border-white/20">
+              <Icon3D name="timeline" size={48} />
+            </div>
             <div>
-              <div className="flex items-center gap-3 mb-1">
-                <h1 className="text-3xl font-extrabold tracking-tight">Security Investigation Timeline</h1>
-                <Badge variant="primary">Phase 13 Active</Badge>
+              <div className="flex items-center gap-2.5 mb-1 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Security Investigation Timeline</h1>
+                <Badge variant="primary" size="sm">Phase 13 Active</Badge>
               </div>
-              <p className="text-slate-300 max-w-2xl text-sm leading-relaxed">
-                Immutable, chronological provenance trail of all security scans, policy evolutions,
-                authorization regressions, monitor triggers, and principal credential audits.
+              <p className="text-slate-300 max-w-2xl text-xs sm:text-sm leading-relaxed">
+                Chronological security event history consolidating continuous monitor triggers,
+                manual probes, automated scans, and BAC regressions across application release cycles.
               </p>
             </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="md"
-              onClick={loadTimeline}
-              disabled={loading}
-              className="text-white border-slate-700 hover:bg-slate-800"
-            >
-              <RotateCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-              Refresh Events
-            </Button>
           </div>
         </div>
       </div>
 
-      {/* Summary Metrics */}
+      {/* Aggregate Event Telemetry */}
       {summary && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="p-4 rounded-xl bg-white border border-brand-border shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs text-slate-400 font-medium">Total Events Recorded</span>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{summary.total_events}</p>
+              <span className="text-[11px] text-slate-400 font-mono uppercase font-bold">Total Events</span>
+              <p className="text-xl sm:text-2xl font-bold font-mono text-slate-900 mt-1">{summary.total_events || 0}</p>
             </div>
-            <Clock className="w-6 h-6 text-indigo-500" />
+            <Clock className="w-5 h-5 text-brand-primary" />
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-white border border-brand-border shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs text-rose-500 font-medium">Critical / High Alerts</span>
-              <p className="text-2xl font-bold text-rose-600 mt-1">
+              <span className="text-[11px] text-rose-600 font-mono uppercase font-bold">Critical / High Alerts</span>
+              <p className="text-xl sm:text-2xl font-bold font-mono text-rose-600 mt-1">
                 {(summary.by_severity?.CRITICAL || 0) + (summary.by_severity?.HIGH || 0)}
               </p>
             </div>
-            <AlertTriangle className="w-6 h-6 text-rose-500" />
+            <AlertTriangle className="w-5 h-5 text-rose-500" />
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-white border border-brand-border shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs text-amber-500 font-medium">Policy Warnings</span>
-              <p className="text-2xl font-bold text-amber-600 mt-1">{summary.by_severity?.WARNING || 0}</p>
+              <span className="text-[11px] text-amber-600 font-mono uppercase font-bold">Policy Warnings</span>
+              <p className="text-xl sm:text-2xl font-bold font-mono text-amber-600 mt-1">{summary.by_severity?.WARNING || 0}</p>
             </div>
-            <Shield className="w-6 h-6 text-amber-500" />
+            <Shield className="w-5 h-5 text-amber-500" />
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-white border border-brand-border shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs text-emerald-500 font-medium">Operational Audits</span>
-              <p className="text-2xl font-bold text-emerald-600 mt-1">{summary.by_severity?.INFO || 0}</p>
+              <span className="text-[11px] text-emerald-600 font-mono uppercase font-bold">Operational Audits</span>
+              <p className="text-xl sm:text-2xl font-bold font-mono text-emerald-600 mt-1">{summary.by_severity?.INFO || 0}</p>
             </div>
-            <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
           </div>
         </div>
       )}
 
       {/* Filter Toolbar */}
       <Card className="p-4">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search timeline..."
-              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand-primary"
+            >
+            </input>
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <select
               value={selectedSeverity}
               onChange={(e) => setSelectedSeverity(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300"
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-brand-primary"
             >
               <option value="">All Severities</option>
               <option value="CRITICAL">Critical</option>
@@ -208,7 +180,7 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
             <select
               value={selectedEventType}
               onChange={(e) => setSelectedEventType(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300"
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-brand-primary"
             >
               <option value="">All Event Types</option>
               <option value="principal_created">Principal Events</option>
@@ -224,14 +196,16 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
       {/* Chronological Timeline Stream */}
       {filteredEvents.length === 0 && !loading ? (
         <Card className="p-12 text-center">
-          <Icon3D name="findings" size={64} className="mx-auto mb-4" />
-          <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">No Events Match Query</h3>
-          <p className="text-sm text-slate-400 max-w-sm mx-auto mt-1">
+          <div className="flex justify-center mb-4">
+            <Icon3D name="findings" size="lg" />
+          </div>
+          <h3 className="text-base font-bold text-slate-800">No Events Match Query</h3>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 leading-relaxed">
             Try adjusting your search query or severity filter to view more operational history.
           </p>
         </Card>
       ) : (
-        <div className="relative pl-6 sm:pl-8 border-l-2 border-indigo-100 dark:border-indigo-950 space-y-6">
+        <div className="relative pl-6 sm:pl-8 border-l-2 border-indigo-100 space-y-5">
           {filteredEvents.map((evt) => {
             const isAlert = evt.severity === "CRITICAL" || evt.severity === "HIGH";
 
@@ -239,52 +213,53 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
               <div key={evt.id} className="relative group animate-fade-in">
                 {/* Node Dot */}
                 <div
-                  className={`absolute -left-[31px] sm:-left-[39px] top-4 w-6 h-6 rounded-full flex items-center justify-center border-2 ${
+                  className={`absolute -left-[31px] sm:-left-[39px] top-4 w-5 h-5 rounded-full flex items-center justify-center border-2 ${
                     isAlert
-                      ? "bg-rose-50 dark:bg-rose-950 border-rose-500 text-rose-500 shadow-md shadow-rose-500/30"
-                      : "bg-white dark:bg-slate-900 border-indigo-500 text-indigo-500 shadow-md shadow-indigo-500/20"
+                      ? "bg-rose-50 border-rose-500 text-rose-500 shadow-xs"
+                      : "bg-white border-brand-primary text-brand-primary shadow-xs"
                   }`}
                 >
-                  <span className="w-2 h-2 rounded-full bg-current" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
                 </div>
 
                 {/* Event Card */}
-                <Card className="p-5 hover:shadow-md transition-all">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-3">
-                      <span className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        {getEventIcon(evt.event_type, evt.severity)}
-                      </span>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Card className={`p-4 transition-all hover:shadow-card ${isAlert ? "border-rose-200 bg-rose-50/20" : ""}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs font-bold text-slate-900">
                           {evt.title}
-                          <Badge variant={getSeverityBadgeVariant(evt.severity)} size="sm">
-                            {evt.severity}
-                          </Badge>
-                        </h4>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          {evt.event_type} &bull; Actor: <b>{evt.actor}</b>
+                        </span>
+                        <Badge variant={getSeverityBadgeVariant(evt.severity)} size="sm">
+                          {evt.severity}
+                        </Badge>
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
+                          {evt.event_type}
                         </span>
                       </div>
+
+                      <p className="text-xs text-slate-600 leading-relaxed font-sans">{evt.description}</p>
                     </div>
 
-                    <div className="text-right text-xs font-mono text-slate-400">
-                      {evt.created_at?.slice(0, 19).replace("T", " ")} UTC
+                    <div className="sm:text-right shrink-0">
+                      <span className="text-[11px] text-slate-400 font-mono block">
+                        {new Date(evt.created_at).toLocaleString()}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-mono flex items-center sm:justify-end gap-1 mt-0.5">
+                        <User className="w-3 h-3 text-slate-400" />
+                        {evt.actor || "system-engine"}
+                      </span>
                     </div>
                   </div>
 
-                  {evt.description && (
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 pl-11">
-                      {evt.description}
-                    </p>
-                  )}
-
+                  {/* Metadata Capsule */}
                   {evt.metadata && Object.keys(evt.metadata).length > 0 && (
-                    <div className="mt-3 ml-11 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-500">
                       {Object.entries(evt.metadata).map(([k, v]: any) => (
-                        <span key={k}>
-                          <span className="text-slate-400">{k}:</span> <b className="text-slate-700 dark:text-slate-200">{String(v)}</b>
-                        </span>
+                        <div key={k} className="flex items-center gap-1">
+                          <span className="text-slate-400">{k}:</span>
+                          <span className="text-slate-700 font-semibold">{String(v)}</span>
+                        </div>
                       ))}
                     </div>
                   )}
@@ -297,4 +272,3 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
     </div>
   );
 };
-

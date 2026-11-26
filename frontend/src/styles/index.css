@@ -9,10 +9,13 @@
     --brand-border: #E5EAF1;
     --brand-navy: #17243B;
     --brand-primary: #315EF6;
+    --brand-secondary: #6856D9;
     --brand-indigo: #6856D9;
     --brand-teal: #20B49A;
+    --brand-critical: #EF4444;
+    --brand-warning: #F59E0B;
     --brand-text: #182338;
-    --brand-text-muted: #718096;
+    --brand-text-muted: #64748B;
   }
 
   body {

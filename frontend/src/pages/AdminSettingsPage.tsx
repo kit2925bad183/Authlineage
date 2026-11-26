@@ -225,7 +225,7 @@ export const AdminSettingsPage: React.FC = () => {
   const isReady = readyHealth?.status === "ready";
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 pb-12 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-border">
         <div>

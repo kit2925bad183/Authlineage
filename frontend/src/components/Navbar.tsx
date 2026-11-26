@@ -1,5 +1,12 @@
 import React from "react";
-import { Search, Play, Server, Database, Sparkles, FolderGit2, Activity, LogOut, User as UserIcon, Download } from "lucide-react";
+import {
+  Search,
+  Play,
+  FolderGit2,
+  Activity,
+  LogOut,
+  Menu,
+} from "lucide-react";
 import { Project } from "../types";
 import { Button } from "./ui/Button";
 import { Breadcrumb } from "./ui/Breadcrumb";
@@ -18,6 +25,7 @@ interface NavbarProps {
   currentUser?: { email: string; full_name?: string; role?: string } | null;
   onLogout?: () => void;
   onInstallPwa?: () => void;
+  onOpenMobileSidebar?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -31,25 +39,47 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentTabName,
   currentUser,
   onLogout,
-  onInstallPwa,
+  onOpenMobileSidebar,
 }) => {
+  const formatTabName = (name: string) => {
+    return name
+      .split("_")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  };
+
   const breadcrumbItems = [
     { label: "Workspace" },
-    { label: currentTabName.charAt(0).toUpperCase() + currentTabName.slice(1), active: true },
+    { label: formatTabName(currentTabName), active: true },
   ];
 
   return (
-    <header className="h-16 bg-white border-b border-brand-border px-6 flex items-center justify-between sticky top-0 z-30 select-none shadow-xs">
-      {/* Left: Breadcrumbs & Project Context */}
-      <div className="flex items-center gap-4">
-        <Breadcrumb items={breadcrumbItems} />
+    <header className="h-16 bg-white border-b border-brand-border px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 select-none shadow-xs">
+      {/* Left: Mobile Menu Toggle + Breadcrumbs & Project Selector */}
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        {/* Hamburger Menu Toggle (Mobile / Tablet < lg) */}
+        {onOpenMobileSidebar && (
+          <button
+            type="button"
+            onClick={onOpenMobileSidebar}
+            aria-label="Open sidebar menu"
+            className="lg:hidden p-1.5 -ml-1 text-slate-500 hover:text-brand-navy hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
 
-        <div className="h-4 w-px bg-slate-200 hidden sm:block" />
+        {/* Breadcrumb (Hidden on tiny mobile to preserve room for project selector) */}
+        <div className="hidden md:flex items-center">
+          <Breadcrumb items={breadcrumbItems} />
+        </div>
+
+        <div className="h-4 w-px bg-slate-200 hidden md:block" />
 
         {/* Application Selector */}
         {projects.length > 0 && (
-          <div className="hidden sm:flex items-center gap-2">
-            <FolderGit2 className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 min-w-0">
+            <FolderGit2 className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden xs:block" />
             <select
               id="navbar-project-select"
               value={selectedProject?.id || ""}
@@ -57,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 const p = projects.find((item) => item.id === e.target.value);
                 if (p) onSelectProject(p);
               }}
-              className="text-xs font-semibold bg-slate-50 border border-brand-border rounded-md px-2.5 py-1 text-brand-text hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer transition-colors"
+              className="text-xs font-semibold bg-slate-50 border border-brand-border rounded-lg px-2 py-1 text-brand-text hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer transition-colors max-w-[130px] sm:max-w-[200px] md:max-w-none truncate"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -70,36 +100,36 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Center: Global Search & Command Palette Trigger */}
-      <div className="flex-1 max-w-md mx-6 hidden md:block">
+      <div className="flex-1 max-w-md mx-4 hidden md:block">
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="w-full flex items-center justify-between px-3 py-1.5 text-xs bg-slate-50 hover:bg-slate-100/80 border border-brand-border rounded-md text-brand-text-muted transition-all hover:border-slate-300 shadow-xs"
+          className="w-full flex items-center justify-between px-3 py-1.5 text-xs bg-slate-50 hover:bg-slate-100/80 border border-brand-border rounded-lg text-brand-text-muted transition-all hover:border-slate-300 shadow-xs"
         >
           <div className="flex items-center gap-2.5">
             <Search className="w-3.5 h-3.5 text-slate-400" />
-            <span>Search routes, releases, findings...</span>
+            <span className="truncate">Search routes, releases, findings...</span>
           </div>
-          <kbd className="text-[10px] font-mono font-semibold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-xs">
+          <kbd className="text-[10px] font-mono font-semibold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-xs shrink-0">
             Ctrl + K
           </kbd>
         </button>
       </div>
 
       {/* Right: Engine Status & Actions */}
-      <div className="flex items-center gap-3">
-        {/* Engine Pills */}
-        <div className="hidden lg:flex items-center gap-2 text-[11px] font-medium text-slate-600 bg-slate-50 border border-brand-border px-2.5 py-1 rounded-md">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        {/* Core Engine Pill (Desktop only) */}
+        <div className="hidden xl:flex items-center gap-2 text-[11px] font-medium text-slate-600 bg-slate-50 border border-brand-border px-2.5 py-1 rounded-lg">
           <StatusIndicator status="healthy" size="sm" />
-          <span>API 127.0.0.1:5000</span>
+          <span className="font-mono">127.0.0.1:5000</span>
         </div>
 
-        {/* Mobile Search Button */}
+        {/* Mobile Search Button (< md) */}
         <button
           type="button"
           onClick={onOpenCommandPalette}
           aria-label="Search"
-          className="p-2 rounded-md border border-brand-border text-slate-500 hover:text-brand-text hover:bg-slate-50 md:hidden"
+          className="p-1.5 sm:p-2 rounded-lg border border-brand-border text-slate-500 hover:text-brand-text hover:bg-slate-50 md:hidden cursor-pointer"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -111,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenJobsDrawer}
             aria-label="Background Tasks"
             title="View Background Jobs & Workers"
-            className="p-2 rounded-md border border-brand-border text-slate-500 hover:text-brand-text hover:bg-slate-50 transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-lg border border-brand-border text-slate-500 hover:text-brand-text hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <Activity className="w-4 h-4" />
           </button>
@@ -120,21 +150,22 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Notifications Popover */}
         <NotificationsPopover onNavigateTab={onNavigateTab} />
 
-        {/* Run Analysis Action */}
+        {/* Run Analysis Action Button */}
         <Button
           size="sm"
           variant="primary"
           icon={Play}
           onClick={onRunAnalysisClick}
-          className="shadow-xs"
+          className="shadow-xs shrink-0"
         >
-          Run Analysis
+          <span className="hidden sm:inline">Run Analysis</span>
+          <span className="sm:hidden text-xs">Run</span>
         </Button>
 
         {/* User Profile Capsule & Logout */}
         {currentUser && (
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-            <div className="hidden xl:flex flex-col items-end text-right">
+          <div className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 border-l border-slate-200">
+            <div className="hidden 2xl:flex flex-col items-end text-right">
               <span className="text-xs font-semibold text-slate-900 leading-tight">
                 {currentUser.full_name || currentUser.email.split("@")[0]}
               </span>
@@ -143,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             </div>
             <div
-              className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-xs"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-xs shrink-0"
               title={`${currentUser.email} (${currentUser.role || "MEMBER"})`}
             >
               {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
@@ -153,9 +184,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={onLogout}
                 title="Sign out of AuthLineage"
-                className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                className="p-1 sm:p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             )}
           </div>

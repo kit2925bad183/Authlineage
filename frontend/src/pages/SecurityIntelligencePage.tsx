@@ -88,26 +88,26 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyber-border pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-brand-border pb-6">
         <div>
           <div className="flex items-center gap-3">
             <Icon3D name="shield" size={36} />
-            <h1 className="text-3xl font-extrabold tracking-tight text-cyber-text">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-navy">
               Authorization Risk Intelligence
             </h1>
           </div>
-          <p className="mt-1 text-sm text-cyber-muted max-w-2xl">
+          <p className="mt-1 text-sm text-brand-muted max-w-2xl">
             Longitudinal cross-release security analysis, authorization guard flip detection, high-churn endpoint monitoring, and explainable investigation assistance.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="bg-cyber-surface border border-cyber-border text-cyber-text text-sm rounded-lg px-4 py-2 focus:ring-cyber-primary focus:border-cyber-primary outline-none"
+            className="bg-white border border-brand-border text-brand-navy text-sm rounded-lg px-3.5 py-2 shadow-xs outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -137,16 +137,16 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
       </div>
 
       {error && (
-        <div className="p-4 bg-red-900/20 border border-red-500/50 rounded-lg text-red-300 text-sm flex items-center justify-between">
+        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm flex items-center justify-between shadow-xs">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-200">
+          <button onClick={() => setError(null)} className="text-red-500 hover:text-red-700 font-medium">
             Dismiss
           </button>
         </div>
       )}
 
       {/* Natural Language Security Search Bar */}
-      <Card className="p-4 bg-gradient-to-r from-cyber-surface/90 to-cyber-surface/60 border border-cyber-border shadow-lg">
+      <div className="p-5 bg-white border border-brand-border rounded-xl shadow-xs">
         <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <input
@@ -154,7 +154,7 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Ask anything or search: e.g., 'critical regressions in billing', 'high risk delete endpoints', 'relaxations in admin routes'..."
-              className="w-full bg-cyber-bg/80 border border-cyber-border text-cyber-text placeholder-cyber-muted text-sm rounded-lg pl-4 pr-10 py-3 focus:ring-2 focus:ring-cyber-primary focus:border-transparent outline-none transition-all"
+              className="w-full bg-slate-50/70 border border-brand-border text-brand-navy placeholder-slate-400 text-sm rounded-lg pl-4 pr-10 py-2.5 focus:bg-white focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary outline-none transition-all"
             />
             {searchQuery && (
               <button
@@ -163,20 +163,20 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                   setSearchQuery("");
                   setSearchResult(null);
                 }}
-                className="absolute right-3 top-3 text-cyber-muted hover:text-cyber-text text-xs"
+                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs font-medium"
               >
                 Clear
               </button>
             )}
           </div>
-          <Button type="submit" variant="primary" disabled={searching} className="px-6 py-3">
+          <Button type="submit" variant="primary" disabled={searching} className="px-6 py-2.5">
             {searching ? "Searching..." : "Search Security"}
           </Button>
         </form>
 
         {/* Quick query pills */}
-        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-cyber-border/40 text-xs text-cyber-muted">
-          <span className="font-semibold text-cyber-text/80">Try queries:</span>
+        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-brand-border text-xs text-brand-muted">
+          <span className="font-semibold text-brand-navy">Try queries:</span>
           {[
             "critical regressions in billing",
             "high risk delete routes",
@@ -190,7 +190,7 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
               onClick={() => {
                 setSearchQuery(pill);
               }}
-              className="px-2.5 py-1 rounded bg-cyber-bg/60 hover:bg-cyber-primary/20 border border-cyber-border/50 text-cyber-muted hover:text-cyber-primary transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-brand-primary/10 border border-slate-200 text-slate-600 hover:text-brand-primary transition-colors cursor-pointer"
             >
               "{pill}"
             </button>
@@ -199,9 +199,9 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
 
         {/* Search Results Display */}
         {searchResult && (
-          <div className="mt-4 p-4 bg-cyber-bg/90 rounded-lg border border-cyber-border space-y-3">
+          <div className="mt-4 p-4 bg-slate-50/80 rounded-lg border border-brand-border space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-cyber-primary">
+              <span className="text-sm font-semibold text-brand-primary">
                 {searchResult.explanation}
               </span>
               <Badge variant="neutral">
@@ -215,7 +215,7 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                   <div
                     key={m.id}
                     onClick={() => onNavigate && onNavigate("investigation_workspace", m.id)}
-                    className="p-3 rounded bg-cyber-surface/60 hover:bg-cyber-surface border border-cyber-border/60 hover:border-cyber-primary/50 cursor-pointer transition-all flex items-center justify-between"
+                    className="p-3 rounded-lg bg-white hover:bg-slate-50/90 border border-brand-border hover:border-brand-primary/40 cursor-pointer shadow-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -230,17 +230,17 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                         >
                           {m.triage_outcome || m.triage_status}
                         </Badge>
-                        <span className="font-mono text-sm font-medium text-cyber-text">
+                        <span className="font-mono text-xs sm:text-sm font-medium text-brand-navy">
                           {m.original_route || `${m.method || "GET"} ${m.path_template || "/"}`}
                         </span>
                       </div>
-                      <p className="text-xs text-cyber-muted line-clamp-1">{m.title || m.description}</p>
+                      <p className="text-xs text-brand-muted line-clamp-1">{m.title || m.description}</p>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
-                        <div className="text-xs text-cyber-muted">Risk Score</div>
-                        <span className="font-mono text-sm font-bold text-amber-400">
+                        <div className="text-[11px] text-brand-muted">Risk Score</div>
+                        <span className="font-mono text-sm font-bold text-amber-600">
                           {m.risk_score ?? "N/A"}/100
                         </span>
                       </div>
@@ -252,74 +252,74 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-cyber-muted italic">No findings matched the search criteria.</p>
+              <p className="text-sm text-brand-muted italic">No findings matched the search criteria.</p>
             )}
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Longitudinal Metrics Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <Card className="p-4 bg-cyber-surface border-cyber-border">
-          <div className="text-xs font-medium text-cyber-muted">Releases Analyzed</div>
-          <div className="mt-2 text-2xl font-extrabold text-cyber-text">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs">
+          <div className="text-xs font-medium text-brand-muted">Releases Analyzed</div>
+          <div className="mt-2 text-2xl font-extrabold text-brand-navy">
             {crossReleaseData?.release_count ?? 0}
           </div>
-          <div className="mt-1 text-xs text-cyber-muted/80">Chronological history</div>
-        </Card>
+          <div className="mt-1 text-[11px] text-brand-muted">Chronological history</div>
+        </div>
 
-        <Card className="p-4 bg-cyber-surface border-cyber-border">
-          <div className="text-xs font-medium text-cyber-muted">Churn Endpoints</div>
-          <div className="mt-2 text-2xl font-extrabold text-cyan-400">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs">
+          <div className="text-xs font-medium text-brand-muted">Churn Endpoints</div>
+          <div className="mt-2 text-2xl font-extrabold text-brand-primary">
             {crossReleaseData?.churn_routes?.length ?? 0}
           </div>
-          <div className="mt-1 text-xs text-cyber-muted/80">High modification rate</div>
-        </Card>
+          <div className="mt-1 text-[11px] text-brand-muted">High modification rate</div>
+        </div>
 
-        <Card className="p-4 bg-cyber-surface border-cyber-border">
-          <div className="text-xs font-medium text-cyber-muted">Guard Flips</div>
-          <div className="mt-2 text-2xl font-extrabold text-amber-400">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs">
+          <div className="text-xs font-medium text-brand-muted">Guard Flips</div>
+          <div className="mt-2 text-2xl font-extrabold text-amber-600">
             {crossReleaseData?.guard_flips?.length ?? 0}
           </div>
-          <div className="mt-1 text-xs text-cyber-muted/80">Policy toggles detected</div>
-        </Card>
+          <div className="mt-1 text-[11px] text-brand-muted">Policy toggles detected</div>
+        </div>
 
-        <Card className="p-4 bg-cyber-surface border-cyber-border">
-          <div className="text-xs font-medium text-cyber-muted">Repeated Regressions</div>
-          <div className="mt-2 text-2xl font-extrabold text-rose-400">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs">
+          <div className="text-xs font-medium text-brand-muted">Repeated Regressions</div>
+          <div className="mt-2 text-2xl font-extrabold text-red-600">
             {crossReleaseData?.repeated_regressions?.length ?? 0}
           </div>
-          <div className="mt-1 text-xs text-cyber-muted/80">Persistent flaws</div>
-        </Card>
+          <div className="mt-1 text-[11px] text-brand-muted">Persistent flaws</div>
+        </div>
 
-        <Card className="p-4 bg-cyber-surface border-cyber-border">
-          <div className="text-xs font-medium text-cyber-muted">Recurring Uncertain</div>
-          <div className="mt-2 text-2xl font-extrabold text-purple-400">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs">
+          <div className="text-xs font-medium text-brand-muted">Recurring Uncertain</div>
+          <div className="mt-2 text-2xl font-extrabold text-purple-600">
             {crossReleaseData?.recurring_uncertain?.length ?? 0}
           </div>
-          <div className="mt-1 text-xs text-cyber-muted/80">Needs evidence probe</div>
-        </Card>
+          <div className="mt-1 text-[11px] text-brand-muted">Needs evidence probe</div>
+        </div>
 
-        <Card className="p-4 bg-cyber-surface border-cyber-border">
-          <div className="text-xs font-medium text-cyber-muted">Reopened Findings</div>
-          <div className="mt-2 text-2xl font-extrabold text-orange-400">
+        <div className="p-4 bg-white border border-brand-border rounded-xl shadow-xs">
+          <div className="text-xs font-medium text-brand-muted">Reopened Findings</div>
+          <div className="mt-2 text-2xl font-extrabold text-orange-600">
             {crossReleaseData?.reopened_findings?.length ?? 0}
           </div>
-          <div className="mt-1 text-xs text-cyber-muted/80">Resurfacing regressions</div>
-        </Card>
+          <div className="mt-1 text-[11px] text-brand-muted">Resurfacing regressions</div>
+        </div>
       </div>
 
       {/* Main Longitudinal Sections: Churn Routes & Guard Flips */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* High Churn Routes */}
-        <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-          <div className="flex items-center justify-between border-b border-cyber-border pb-3">
+        <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-brand-border pb-3">
             <div>
-              <h2 className="text-lg font-bold text-cyber-text flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-brand-navy flex items-center gap-2">
                 <Icon3D name="routes" size={20} />
                 High Churn Authorization Routes
               </h2>
-              <p className="text-xs text-cyber-muted">
+              <p className="text-xs text-brand-muted">
                 Routes frequently modified or refactored across releases with heightened regression risk.
               </p>
             </div>
@@ -333,16 +333,16 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
               crossReleaseData.churn_routes.map((cr: any, idx: number) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg bg-cyber-bg/60 border border-cyber-border/80 hover:border-cyan-500/50 transition-colors"
+                  className="p-3 rounded-lg bg-slate-50/70 border border-brand-border hover:border-brand-primary/40 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-cyber-primary">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-brand-primary">
                       {cr.method} {cr.path_template}
                     </span>
                     <Badge variant="neutral">Resource: {cr.resource}</Badge>
                   </div>
 
-                  <div className="mt-2 flex items-center gap-3 text-xs text-cyber-muted">
+                  <div className="mt-2 flex items-center gap-3 text-xs text-brand-muted">
                     <span>
                       Observed in <strong>{cr.releases_count}</strong> releases
                     </span>
@@ -357,7 +357,7 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                       {cr.occurrences.map((occ: any, oidx: number) => (
                         <span
                           key={oidx}
-                          className="px-2 py-0.5 rounded bg-cyber-surface text-[11px] font-mono text-cyber-muted border border-cyber-border/40"
+                          className="px-2 py-0.5 rounded bg-white text-[11px] font-mono text-brand-navy border border-slate-200 shadow-xs"
                         >
                           {occ.version || occ.release_id.slice(0, 8)}: {occ.handler || "handler"}
                         </span>
@@ -367,22 +367,22 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                 </div>
               ))
             ) : (
-              <p className="text-sm text-cyber-muted italic py-4 text-center">
+              <p className="text-sm text-brand-muted italic py-4 text-center">
                 No high-churn routes identified across releases.
               </p>
             )}
           </div>
-        </Card>
+        </div>
 
         {/* Guard Flips */}
-        <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-          <div className="flex items-center justify-between border-b border-cyber-border pb-3">
+        <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-brand-border pb-3">
             <div>
-              <h2 className="text-lg font-bold text-cyber-text flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-brand-navy flex items-center gap-2">
                 <Icon3D name="shield" size={20} />
                 Authorization Guard Flips
               </h2>
-              <p className="text-xs text-cyber-muted">
+              <p className="text-xs text-brand-muted">
                 Endpoints where security controls toggled (regression introduced, fixed, or reopened).
               </p>
             </div>
@@ -396,18 +396,18 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
               crossReleaseData.guard_flips.map((gf: any, idx: number) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg bg-cyber-bg/60 border border-amber-500/30 hover:border-amber-500/60 transition-colors"
+                  className="p-3 rounded-lg bg-amber-50/40 border border-amber-200/80 hover:border-amber-400 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-amber-300">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-amber-800">
                       {gf.path_template || gf.route}
                     </span>
                     <Badge variant="regression">Flip sequence</Badge>
                   </div>
 
-                  <p className="mt-1 text-xs text-cyber-muted">{gf.observation}</p>
+                  <p className="mt-1 text-xs text-slate-600">{gf.observation}</p>
 
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-2 flex-wrap">
                     {gf.transition_sequence?.map((seq: string, sidx: number) => (
                       <React.Fragment key={sidx}>
                         <Badge
@@ -422,7 +422,7 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                           {seq}
                         </Badge>
                         {sidx < gf.transition_sequence.length - 1 && (
-                          <span className="text-cyber-muted text-xs">→</span>
+                          <span className="text-slate-400 text-xs">→</span>
                         )}
                       </React.Fragment>
                     ))}
@@ -430,22 +430,22 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
                 </div>
               ))
             ) : (
-              <p className="text-sm text-cyber-muted italic py-4 text-center">
+              <p className="text-sm text-brand-muted italic py-4 text-center">
                 No authorization guard flip anomalies detected.
               </p>
             )}
           </div>
-        </Card>
+        </div>
       </div>
 
       {/* Repeated Regressions & Resurfacing Alerts */}
-      <Card className="p-6 bg-cyber-surface border-cyber-border space-y-4">
-        <div className="flex items-center justify-between border-b border-cyber-border pb-3">
+      <div className="p-5 sm:p-6 bg-white border border-brand-border rounded-xl shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-brand-border pb-3">
           <div>
-            <h2 className="text-lg font-bold text-cyber-text">
+            <h2 className="text-base sm:text-lg font-bold text-brand-navy">
               Persistent & Reopened Authorization Regressions
             </h2>
-            <p className="text-xs text-cyber-muted">
+            <p className="text-xs text-brand-muted">
               Endpoints requiring permanent guard enforcement and automated regression monitoring.
             </p>
           </div>
@@ -453,39 +453,39 @@ export const SecurityIntelligencePage: React.FC<SecurityIntelligencePageProps> =
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-rose-400">Repeated Broken-Access-Control Flaws</h3>
+            <h3 className="text-sm font-semibold text-red-600">Repeated Broken-Access-Control Flaws</h3>
             {crossReleaseData?.repeated_regressions?.length > 0 ? (
               crossReleaseData.repeated_regressions.map((rr: any, idx: number) => (
-                <div key={idx} className="p-3 rounded bg-cyber-bg/60 border border-rose-500/30 text-xs">
-                  <div className="font-mono font-bold text-cyber-text">{rr.route}</div>
-                  <div className="mt-1 text-cyber-muted flex items-center gap-3">
-                    <span>Recurrence: <strong>{rr.recurrence_count} times</strong></span>
+                <div key={idx} className="p-3 rounded-lg bg-red-50/50 border border-red-200/70 text-xs">
+                  <div className="font-mono font-bold text-brand-navy">{rr.route}</div>
+                  <div className="mt-1 text-brand-muted flex items-center gap-3">
+                    <span>Recurrence: <strong className="text-brand-navy">{rr.recurrence_count} times</strong></span>
                     <span>First seen: {rr.first_seen}</span>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-cyber-muted italic">No repeated regressions found.</p>
+              <p className="text-xs text-brand-muted italic">No repeated regressions found.</p>
             )}
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-orange-400">Reopened / Resurfaced Findings</h3>
+            <h3 className="text-sm font-semibold text-orange-600">Reopened / Resurfaced Findings</h3>
             {crossReleaseData?.reopened_findings?.length > 0 ? (
               crossReleaseData.reopened_findings.map((rf: any, idx: number) => (
-                <div key={idx} className="p-3 rounded bg-cyber-bg/60 border border-orange-500/30 text-xs">
-                  <div className="font-mono font-bold text-cyber-text">{rf.route}</div>
-                  <div className="mt-1 text-cyber-muted">
+                <div key={idx} className="p-3 rounded-lg bg-orange-50/50 border border-orange-200/70 text-xs">
+                  <div className="font-mono font-bold text-brand-navy">{rf.route}</div>
+                  <div className="mt-1 text-brand-muted">
                     Previously resolved findings reappeared in latest candidate analysis.
                   </div>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-cyber-muted italic">No reopened regressions found.</p>
+              <p className="text-xs text-brand-muted italic">No reopened regressions found.</p>
             )}
           </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };
