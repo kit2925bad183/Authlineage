@@ -5,6 +5,7 @@ import {
   ShieldCheck,
   Building2,
   Lock,
+  Download,
 } from "lucide-react";
 import { BrandLogo } from "./ui/BrandLogo";
 import { StatusIndicator } from "./ui/StatusIndicator";
@@ -42,6 +43,8 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   findingsCount?: number;
   apiHealthy?: boolean;
+  userRole?: string;
+  onInstallPwa?: () => void;
 }
 
 interface NavItemDef {
@@ -62,10 +65,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   findingsCount = 0,
   apiHealthy = true,
+  userRole,
+  onInstallPwa,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  const navSections: NavSectionDef[] = [
+  const rawNavSections: NavSectionDef[] = [
     {
       title: "OVERVIEW",
       items: [
@@ -122,6 +127,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ],
     },
   ];
+
+  // If user is logged in with a non-admin role, hide admin_settings
+  const navSections = rawNavSections.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => {
+      if (item.id === "admin_settings" && userRole && userRole !== "ADMIN") {
+        return false;
+      }
+      return true;
+    }),
+  }));
 
   return (
     <aside
@@ -226,6 +242,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         ))}
       </div>
+
+      {/* Install PWA Prompt Button (if installable) */}
+      {onInstallPwa && !isCollapsed && (
+        <div className="px-3 pb-2">
+          <button
+            type="button"
+            onClick={onInstallPwa}
+            className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100/80 border border-indigo-200/80 rounded-xl transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Install Desktop App</span>
+          </button>
+        </div>
+      )}
 
       {/* Engine Status & Security Footer */}
       <div className="p-3 border-t border-brand-border bg-slate-50/80">

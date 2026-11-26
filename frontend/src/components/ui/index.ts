@@ -24,4 +24,5 @@ export * from "./ConfirmDialog";
 export * from "./CommandPalette";
 export * from "./BrandLogo";
 export * from "./DataTable";
+export * from "./ErrorBoundary";
 

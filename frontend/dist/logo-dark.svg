@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 52" fill="none">
+  <defs>
+    <linearGradient id="al-shield-bg-dark" x1="24" y1="4" x2="24" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="al-accent-flow-dark" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Symbol Mark -->
+  <g transform="translate(4, 2)">
+    <path d="M24 3L41 10V24C41 34.5 33.5 42.5 24 45C14.5 42.5 7 34.5 7 24V10L24 3Z" 
+          fill="url(#al-shield-bg-dark)" stroke="#475569" stroke-width="1.5"/>
+
+    <path d="M16 29L24 13L32 29" stroke="url(#al-accent-flow-dark)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 23H29" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+    <path d="M24 13V35" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+
+    <circle cx="24" cy="13" r="3" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.2"/>
+    <circle cx="16" cy="29" r="2.5" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="32" cy="29" r="2.5" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+    <circle cx="24" cy="35" r="2" fill="#34D399" stroke="#FFFFFF" stroke-width="1"/>
+
+    <path d="M22 24L23.5 25.5L26.5 22.5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="60" y="27" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="18" font-weight="800" letter-spacing="0.5" fill="#F8FAFC">
+    AUTHLINEAGE
+  </text>
+
+  <!-- Pro Badge -->
+  <rect x="188" y="14" width="36" height="15" rx="3" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="206" y="25" font-family="system-ui, sans-serif" font-size="9" font-weight="700" letter-spacing="0.5" fill="#38BDF8" text-anchor="middle">
+    RESEARCH
+  </text>
+
+  <!-- Subtitle Tagline -->
+  <text x="60" y="41" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="10" font-weight="500" letter-spacing="0.2" fill="#94A3B8">
+    Authorization Regression Intelligence
+  </text>
+</svg>

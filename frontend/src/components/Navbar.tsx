@@ -1,5 +1,5 @@
 import React from "react";
-import { Search, Play, Server, Database, Sparkles, FolderGit2, Activity } from "lucide-react";
+import { Search, Play, Server, Database, Sparkles, FolderGit2, Activity, LogOut, User as UserIcon, Download } from "lucide-react";
 import { Project } from "../types";
 import { Button } from "./ui/Button";
 import { Breadcrumb } from "./ui/Breadcrumb";
@@ -15,6 +15,9 @@ interface NavbarProps {
   onOpenJobsDrawer?: () => void;
   onNavigateTab?: (tab: string) => void;
   currentTabName: string;
+  currentUser?: { email: string; full_name?: string; role?: string } | null;
+  onLogout?: () => void;
+  onInstallPwa?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -26,6 +29,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenJobsDrawer,
   onNavigateTab,
   currentTabName,
+  currentUser,
+  onLogout,
+  onInstallPwa,
 }) => {
   const breadcrumbItems = [
     { label: "Workspace" },
@@ -124,6 +130,36 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           Run Analysis
         </Button>
+
+        {/* User Profile Capsule & Logout */}
+        {currentUser && (
+          <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div className="hidden xl:flex flex-col items-end text-right">
+              <span className="text-xs font-semibold text-slate-900 leading-tight">
+                {currentUser.full_name || currentUser.email.split("@")[0]}
+              </span>
+              <span className="text-[10px] font-mono text-indigo-600 font-bold leading-tight">
+                {currentUser.role || "MEMBER"}
+              </span>
+            </div>
+            <div
+              className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-xs"
+              title={`${currentUser.email} (${currentUser.role || "MEMBER"})`}
+            >
+              {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
+            </div>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Sign out of AuthLineage"
+                className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

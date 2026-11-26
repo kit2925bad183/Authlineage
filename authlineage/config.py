@@ -102,6 +102,23 @@ class AppConfig:
         default_factory=lambda: os.getenv("AUTHLINEAGE_LOG_LEVEL", "INFO").upper()
     )
 
+    # Demo Mode & Default Accounts
+    demo_mode: bool = field(
+        default_factory=lambda: os.getenv("DEMO_MODE", os.getenv("AUTHLINEAGE_DEMO_MODE", "true")).lower() in ("true", "1", "yes")
+    )
+    demo_admin_email: str = field(
+        default_factory=lambda: os.getenv("DEMO_ADMIN_EMAIL", "admin@authlineage.org")
+    )
+    demo_admin_password: str = field(
+        default_factory=lambda: os.getenv("DEMO_ADMIN_PASSWORD", "AuthLineageAdmin2026!")
+    )
+    demo_user_email: str = field(
+        default_factory=lambda: os.getenv("DEMO_USER_EMAIL", "user@authlineage.org")
+    )
+    demo_user_password: str = field(
+        default_factory=lambda: os.getenv("DEMO_USER_PASSWORD", "AuthLineageUser2026!")
+    )
+
     @property
     def is_production(self) -> bool:
         return self.environment in ("production", "prod")

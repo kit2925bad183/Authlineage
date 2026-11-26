@@ -620,3 +620,66 @@ def apply_security_headers(response: Response) -> Response:
     )
     response.headers["Content-Security-Policy"] = csp
     return response
+
+
+# ==============================================================================
+# 8. Demo Account Provisioning & Multi-User Seeding
+# ==============================================================================
+
+def ensure_demo_accounts() -> Dict[str, Any]:
+    """Ensures deterministic demo Admin and User accounts exist when DEMO_MODE is active."""
+    if not config.demo_mode:
+        return {"demo_mode": False, "seeded": False}
+
+    admin_email = config.demo_admin_email.strip().lower()
+    admin_pw = config.demo_admin_password
+    user_email = config.demo_user_email.strip().lower()
+    user_pw = config.demo_user_password
+
+    # Check/Create Admin
+    admin_row = db.fetchone("SELECT id FROM users WHERE email = ?;", (admin_email,))
+    now_u = _utcnow()
+    default_ws = "default-workspace"
+    if not admin_row:
+        admin_id = f"usr-demo-admin-{secrets.token_hex(4)}"
+        admin_hash = hash_password(admin_pw)
+        db.execute(
+            "INSERT INTO users (id, email, password_hash, full_name, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?);",
+            (admin_id, admin_email, admin_hash, "Demo Administrator", now_u, now_u),
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO workspace_members (id, workspace_id, user_id, email, role, created_at) VALUES (?, ?, ?, ?, 'ADMIN', ?);",
+            (f"mem-admin-{secrets.token_hex(4)}", default_ws, admin_id, admin_email, now_u),
+        )
+        db.commit()
+    else:
+        admin_hash = hash_password(admin_pw)
+        db.execute("UPDATE users SET password_hash = ? WHERE id = ?;", (admin_hash, admin_row["id"]))
+        db.commit()
+
+    # Check/Create User
+    user_row = db.fetchone("SELECT id FROM users WHERE email = ?;", (user_email,))
+    if not user_row:
+        user_id = f"usr-demo-analyst-{secrets.token_hex(4)}"
+        user_hash = hash_password(user_pw)
+        db.execute(
+            "INSERT INTO users (id, email, password_hash, full_name, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?);",
+            (user_id, user_email, user_hash, "Demo Security Analyst", now_u, now_u),
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO workspace_members (id, workspace_id, user_id, email, role, created_at) VALUES (?, ?, ?, ?, 'DEVELOPER', ?);",
+            (f"mem-user-{secrets.token_hex(4)}", default_ws, user_id, user_email, now_u),
+        )
+        db.commit()
+    else:
+        user_hash = hash_password(user_pw)
+        db.execute("UPDATE users SET password_hash = ? WHERE id = ?;", (user_hash, user_row["id"]))
+        db.commit()
+
+    return {
+        "demo_mode": True,
+        "seeded": True,
+        "admin": admin_email,
+        "user": user_email,
+    }
+

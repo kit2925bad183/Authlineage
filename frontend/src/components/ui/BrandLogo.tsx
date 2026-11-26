@@ -2,7 +2,7 @@ import React from "react";
 
 interface BrandLogoProps {
   variant?: "full" | "icon";
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   isDark?: boolean;
 }
@@ -17,57 +17,84 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     sm: "w-6 h-6",
     md: "w-8 h-8",
     lg: "w-10 h-10",
+    xl: "w-12 h-12",
   }[size];
 
-  const textSize = {
+  const titleSize = {
     sm: "text-xs",
     md: "text-sm",
     lg: "text-base",
+    xl: "text-lg",
   }[size];
 
   return (
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
-      {/* Dynamic Security Lineage Mark */}
+      {/* Precision Geometric Lineage Mark */}
       <div className={`${iconDimensions} flex-shrink-0 relative flex items-center justify-center`}>
         <svg
-          viewBox="0 0 36 36"
+          viewBox="0 0 48 48"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-xs"
+          className="w-full h-full drop-shadow-sm transition-transform duration-200 hover:scale-105"
         >
-          {/* Outer Protective Boundary Shield (Hexagon / Shield) */}
+          <defs>
+            <linearGradient id="bl-shield-bg" x1="24" y1="2" x2="24" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1E293B" />
+              <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+            <linearGradient id="bl-accent-flow" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="50%" stopColor="#3B82F6" />
+              <stop offset="100%" stopColor="#10B981" />
+            </linearGradient>
+          </defs>
+
+          {/* Outer Defense Shield */}
           <path
-            d="M18 2L32 8V18C32 26.5 25.5 32.5 18 34.5C10.5 32.5 4 26.5 4 18V8L18 2Z"
-            fill="url(#shield-gradient)"
-            stroke="#2448C7"
+            d="M24 3L41 10V24C41 34.5 33.5 42.5 24 45C14.5 42.5 7 34.5 7 24V10L24 3Z"
+            fill="url(#bl-shield-bg)"
+            stroke={isDark ? "#475569" : "#334155"}
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
 
-          {/* Interconnected Route Nodes Lineage */}
-          <line x1="11" y1="21" x2="18" y2="13" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.9" />
-          <line x1="18" y1="13" x2="25" y2="19" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.9" />
-
-          {/* Route Nodes */}
-          <circle cx="11" cy="21" r="2.5" fill="#EEF2FF" stroke="#315EF6" strokeWidth="1.5" />
-          <circle cx="18" cy="13" r="3" fill="#FFFFFF" stroke="#315EF6" strokeWidth="1.8" />
-          <circle cx="25" cy="19" r="2.5" fill="#EEF2FF" stroke="#315EF6" strokeWidth="1.5" />
-
-          {/* Central Verification Check Emblem */}
+          {/* Lineage Paths (A-L Monogram Geometric Invariant) */}
           <path
-            d="M14.5 25.5L17 28L22 23"
-            stroke="#159B72"
-            strokeWidth="2.2"
+            d="M16 29L24 13L32 29"
+            stroke="url(#bl-accent-flow)"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <path
+            d="M19 23H29"
+            stroke="#38BDF8"
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          <path
+            d="M24 13V35"
+            stroke="#10B981"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray="2 3"
+          />
 
-          <defs>
-            <linearGradient id="shield-gradient" x1="18" y1="2" x2="18" y2="34.5" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#315EF6" />
-              <stop offset="1" stopColor="#1E3EA8" />
-            </linearGradient>
-          </defs>
+          {/* Identity & Verification Nodes */}
+          <circle cx="24" cy="13" r="3.2" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.5" />
+          <circle cx="16" cy="29" r="2.8" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
+          <circle cx="32" cy="29" r="2.8" fill="#0F172A" stroke="#10B981" strokeWidth="2" />
+          <circle cx="24" cy="35" r="2.2" fill="#10B981" stroke="#FFFFFF" strokeWidth="1" />
+
+          {/* Invariant Checkmark */}
+          <path
+            d="M22 24L23.5 25.5L26.5 22.5"
+            stroke="#FFFFFF"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </div>
 
@@ -75,17 +102,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
             <span
-              className={`font-bold tracking-tight ${
-                isDark ? "text-white" : "text-brand-text"
-              } ${textSize}`}
+              className={`font-black tracking-tight font-sans ${
+                isDark ? "text-white" : "text-slate-900"
+              } ${titleSize}`}
             >
               AUTHLINEAGE
             </span>
-            <span className="text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded-sm bg-brand-primary-light text-brand-primary border border-brand-border-focus/40">
-              PRO
+            <span className="text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+              RC1
             </span>
           </div>
-          <span className="text-[10px] text-brand-text-muted font-medium tracking-tight">
+          <span className="text-[10px] text-slate-500 font-medium tracking-tight">
             Authorization Intelligence
           </span>
         </div>
@@ -93,4 +120,3 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     </div>
   );
 };
-

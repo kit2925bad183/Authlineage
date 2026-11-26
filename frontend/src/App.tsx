@@ -14,8 +14,12 @@ import { Navbar } from "./components/Navbar";
 import { ToastProvider, useToast } from "./components/ui/Toast";
 import { CommandPalette } from "./components/ui/CommandPalette";
 import { JobsDrawer } from "./components/jobs/JobsDrawer";
+import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 
-// Pages
+// Branding & Pages
+import { LogoMotionIntro } from "./components/branding/LogoMotionIntro";
+import { LandingPage } from "./pages/LandingPage";
+import { SignInPage } from "./pages/SignInPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ReleasesPage } from "./pages/ReleasesPage";
@@ -42,7 +46,17 @@ import { AuthorizationGraphPage } from "./pages/AuthorizationGraphPage";
 import { InvestigationWorkspacePage } from "./pages/InvestigationWorkspacePage";
 import { ReleaseReadinessPage } from "./pages/ReleaseReadinessPage";
 
-export const AppContent: React.FC = () => {
+interface AppContentProps {
+  currentUser: any;
+  onLogout: () => void;
+  onInstallPwa?: () => void;
+}
+
+export const AppContent: React.FC<AppContentProps> = ({
+  currentUser,
+  onLogout,
+  onInstallPwa,
+}) => {
   const [currentTab, setCurrentTab] = useState<NavTab>("dashboard");
   const [investigationFindingId, setInvestigationFindingId] = useState<string>("");
   const [projects, setProjects] = useState<Project[]>([]);
@@ -156,6 +170,8 @@ export const AppContent: React.FC = () => {
         onSelectTab={(tab) => setCurrentTab(tab)}
         findingsCount={findings.length}
         apiHealthy={apiHealthy}
+        userRole={currentUser?.role}
+        onInstallPwa={onInstallPwa}
       />
 
       {/* Main Content Area */}
@@ -172,6 +188,9 @@ export const AppContent: React.FC = () => {
           onOpenJobsDrawer={() => setIsJobsDrawerOpen(true)}
           onNavigateTab={(tab) => setCurrentTab(tab as NavTab)}
           currentTabName={currentTab}
+          currentUser={currentUser}
+          onLogout={onLogout}
+          onInstallPwa={onInstallPwa}
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
@@ -343,11 +362,120 @@ export const AppContent: React.FC = () => {
   );
 };
 
+export type AppView = "intro" | "landing" | "signin" | "app";
+
 export const App: React.FC = () => {
+  const [currentView, setCurrentView] = useState<AppView>(() => {
+    // If user has a token, start in app or check token
+    const token = localStorage.getItem("authlineage_token") || sessionStorage.getItem("authlineage_token");
+    if (token) return "app";
+
+    // If intro has already been shown during this session, go directly to landing
+    if (typeof window !== "undefined" && sessionStorage.getItem("authlineage_intro_viewed") === "true") {
+      return "landing";
+    }
+
+    return "intro";
+  });
+
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [signInRole, setSignInRole] = useState<"admin" | "user" | undefined>(undefined);
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+
+  // Check token on mount
+  useEffect(() => {
+    const token = localStorage.getItem("authlineage_token") || sessionStorage.getItem("authlineage_token");
+    if (token) {
+      api.getAuthMe()
+        .then((data) => {
+          if (data && data.user) {
+            setCurrentUser(data.user);
+            setCurrentView("app");
+          }
+        })
+        .catch(() => {
+          // Token invalid or expired, clear and return to landing
+          localStorage.removeItem("authlineage_token");
+          sessionStorage.removeItem("authlineage_token");
+          setCurrentUser(null);
+          if (currentView === "app") {
+            setCurrentView("landing");
+          }
+        });
+    }
+  }, []);
+
+  // Listen for PWA beforeinstallprompt event
+  useEffect(() => {
+    const handlePrompt = (e: any) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener("beforeinstallprompt", handlePrompt);
+    return () => window.removeEventListener("beforeinstallprompt", handlePrompt);
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      setDeferredPrompt(null);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logoutUser();
+    } catch (_) {
+      // Ignore network errors on logout
+    }
+    localStorage.removeItem("authlineage_token");
+    sessionStorage.removeItem("authlineage_token");
+    setCurrentUser(null);
+    setCurrentView("landing");
+  };
+
   return (
-    <ToastProvider>
-      <AppContent />
-    </ToastProvider>
+    <ErrorBoundary>
+      <ToastProvider>
+        {currentView === "intro" && (
+          <LogoMotionIntro onComplete={() => setCurrentView("landing")} />
+        )}
+
+        {currentView === "landing" && (
+          <LandingPage
+            onGetStarted={() => {
+              setSignInRole(undefined);
+              setCurrentView("signin");
+            }}
+            onExploreDemo={(role) => {
+              setSignInRole(role);
+              setCurrentView("signin");
+            }}
+          />
+        )}
+
+        {currentView === "signin" && (
+          <SignInPage
+            initialRole={signInRole}
+            onBackToLanding={() => setCurrentView("landing")}
+            onSuccess={(user) => {
+              setCurrentUser(user);
+              setCurrentView("app");
+            }}
+          />
+        )}
+
+        {currentView === "app" && (
+          <AppContent
+            currentUser={currentUser}
+            onLogout={handleLogout}
+            onInstallPwa={deferredPrompt ? handleInstallPwa : undefined}
+          />
+        )}
+      </ToastProvider>
+    </ErrorBoundary>
   );
 };
 

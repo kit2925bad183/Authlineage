@@ -8,16 +8,22 @@ import {
   RouteItem,
 } from "../types";
 
-const BASE_URL = "/api";
+const BASE_URL = (import.meta as any).env?.VITE_API_URL || "/api";
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${BASE_URL}${endpoint}`;
-  const headers = {
+  const token = localStorage.getItem("authlineage_token") || sessionStorage.getItem("authlineage_token");
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...options.headers,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers as Record<string, string> || {}),
   };
 
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(url, {
+    credentials: "include",
+    ...options,
+    headers,
+  });
   if (!response.ok) {
     let errorMsg = `HTTP Error ${response.status}: ${response.statusText}`;
     try {
@@ -345,6 +351,17 @@ export const api = {
     request<any>("/intelligence/links", { method: "POST", body: JSON.stringify({ project_id: projectId, source_finding_id: sourceFindingId, target_finding_id: targetFindingId, link_type: linkType, notes: notes || "", verified: verified ?? true }) }),
 
   // Phase 16: Enterprise Production, Workspaces, RBAC, Observability & DR
+  getDemoConfig: () =>
+    request<{
+      demo_mode: boolean;
+      accounts: Array<{
+        email: string;
+        role: string;
+        role_label: string;
+        description: string;
+        password_hint: string;
+      }>;
+    }>("/v1/auth/demo-config"),
   getAuthMe: () =>
     request<{ user: any; permissions: string[] }>("/v1/auth/me"),
   registerUser: (data: { email: string; password: string; full_name: string; workspace_id?: string; role?: string }) =>

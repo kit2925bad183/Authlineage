@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="36" fill="#0F172A"/>
+  <defs>
+    <linearGradient id="pwa-grad" x1="40" y1="40" x2="152" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <!-- Shield Boundary -->
+  <path d="M96 24L152 46V96C152 134 126 160 96 168C66 160 40 134 40 96V46L96 24Z" 
+        fill="#1E293B" stroke="#334155" stroke-width="4"/>
+  <!-- Lineage Edges -->
+  <path d="M68 116L96 60L124 116" stroke="url(#pwa-grad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M78 96H114" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+  <path d="M96 60V136" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 8"/>
+  <!-- Nodes -->
+  <circle cx="96" cy="60" r="10" fill="#38BDF8" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="68" cy="116" r="8" fill="#0F172A" stroke="#38BDF8" stroke-width="5"/>
+  <circle cx="124" cy="116" r="8" fill="#0F172A" stroke="#10B981" stroke-width="5"/>
+  <circle cx="96" cy="136" r="7" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
+</svg>

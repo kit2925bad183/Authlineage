@@ -28,6 +28,7 @@ from authlineage.security.auth import (
     login_user,
     logout_session,
     revoke_user_sessions,
+    ensure_demo_accounts,
 )
 from authlineage.security.rbac import Permission, WorkspaceRole, get_permissions_for_role
 from authlineage.security.audit import record_audit
@@ -89,6 +90,7 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
 
     # Initialize and seed database if empty
     seed_database()
+    ensure_demo_accounts()
 
     # Request correlation and rate limiting middleware
     @app.before_request
@@ -1595,6 +1597,40 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
         return jsonify({
             "user": user_data,
             "permissions": get_permissions_for_role(user.role),
+        }), 200
+
+    @app.route("/api/v1/auth/demo-config", methods=["GET"])
+    @app.route("/api/auth/demo-config", methods=["GET"])
+    def auth_demo_config():
+        from authlineage.config import config
+        if not config.demo_mode:
+            return jsonify({
+                "demo_mode": False,
+                "accounts": []
+            }), 200
+
+        return jsonify({
+            "demo_mode": True,
+            "accounts": [
+                {
+                    "role": "Admin",
+                    "role_code": "ADMIN",
+                    "role_label": "Security Lead / Administrator",
+                    "email": config.demo_admin_email,
+                    "password": config.demo_admin_password,
+                    "password_hint": config.demo_admin_password,
+                    "description": "Full administrative control: workspace administration, audit logs, disaster recovery & system metrics."
+                },
+                {
+                    "role": "Security Analyst",
+                    "role_code": "DEVELOPER",
+                    "role_label": "Security Engineer / Developer",
+                    "email": config.demo_user_email,
+                    "password": config.demo_user_password,
+                    "password_hint": config.demo_user_password,
+                    "description": "Standard researcher access: application management, route analysis, findings inspection & reports."
+                }
+            ]
         }), 200
 
     @app.route("/api/v1/auth/switch-workspace", methods=["POST"])
