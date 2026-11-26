@@ -54,3 +54,4 @@ stateDiagram-v2
 - `GET /api/jobs`: List background jobs (filtered by `status`, `workspace_id`, `limit`).
 - `GET /api/jobs/<job_id>`: Query status, real-time progress (0.0 to 1.0), status message, and results.
 - `POST /api/jobs/<job_id>/cancel`: Signal cancellation.
+

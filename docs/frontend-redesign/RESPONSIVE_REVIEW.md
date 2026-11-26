@@ -60,3 +60,4 @@ The AuthLineage interface is structured to ensure effortless navigation and oper
 - All clickable elements feature a minimum tap target of 36x36px (buttons, tabs, switches).
 - Hover states (`scale-[1.01]`, `shadow-card-hover`) are guarded with `@media (hover: hover)` or graceful fallbacks so mobile touches do not stick.
 - High-contrast scrollbars styled with subtle `#CBD5E1` thumbs.
+

@@ -37,6 +37,7 @@ from authlineage.services.scenario_service import scenario_service
 from authlineage.services.comparison_service import comparison_service
 from authlineage.services.monitoring_service import monitoring_service
 from authlineage.services.timeline_service import timeline_service
+from authlineage.services.intelligence_service import intelligence_service
 from authlineage.storage.backup import backup_database, restore_database, verify_backup
 from authlineage.storage.db import db, _utcnow
 from authlineage.storage.seed import seed_database
@@ -1239,6 +1240,169 @@ def create_app(test_config: Dict[str, Any] = None) -> Flask:
     def timeline_summary():
         proj = request.args.get("project_id")
         return jsonify(timeline_service.get_timeline_summary(project_id=proj))
+
+    # ---------------------------------------------------- Phase 15: Security Intelligence
+    @app.route("/api/intelligence/cross-release", methods=["GET"])
+    @app.route("/api/v1/intelligence/cross-release", methods=["GET"])
+    def intelligence_cross_release():
+        proj = request.args.get("project_id")
+        if not proj:
+            # Fallback to first available project if not provided
+            row = db.fetchone("SELECT id FROM projects ORDER BY created_at ASC LIMIT 1;")
+            proj = row["id"] if row else None
+        if not proj:
+            return jsonify({"error": "No project found"}), 404
+        return jsonify(intelligence_service.get_cross_release_analysis(proj))
+
+    @app.route("/api/intelligence/graph", methods=["GET"])
+    @app.route("/api/v1/intelligence/graph", methods=["GET"])
+    def intelligence_graph():
+        proj = request.args.get("project_id")
+        if not proj:
+            row = db.fetchone("SELECT id FROM projects ORDER BY created_at ASC LIMIT 1;")
+            proj = row["id"] if row else None
+        if not proj:
+            return jsonify({"error": "No project found"}), 404
+
+        rel_ids = request.args.get("release_ids")
+        release_ids_list = [r.strip() for r in rel_ids.split(",") if r.strip()] if rel_ids else None
+        max_d = int(request.args.get("max_depth")) if request.args.get("max_depth") else None
+        node_types_raw = request.args.get("node_types")
+        node_types_set = set(t.strip().lower() for t in node_types_raw.split(",")) if node_types_raw else None
+
+        return jsonify(intelligence_service.get_project_graph(
+            project_id=proj,
+            release_ids=release_ids_list,
+            max_depth=max_d,
+            node_types=node_types_set,
+        ))
+
+    @app.route("/api/intelligence/subgraph", methods=["GET"])
+    @app.route("/api/v1/intelligence/subgraph", methods=["GET"])
+    def intelligence_subgraph():
+        proj = request.args.get("project_id")
+        center = request.args.get("center_node_id")
+        if not proj or not center:
+            return jsonify({"error": "project_id and center_node_id are required"}), 400
+        max_d = int(request.args.get("max_depth", 2))
+        node_types_raw = request.args.get("node_types")
+        node_types_set = set(t.strip().lower() for t in node_types_raw.split(",")) if node_types_raw else None
+
+        return jsonify(intelligence_service.get_subgraph(
+            project_id=proj,
+            center_node_id=center,
+            max_depth=max_d,
+            node_types=node_types_set,
+        ))
+
+    @app.route("/api/intelligence/risk/<finding_id>", methods=["GET"])
+    @app.route("/api/v1/intelligence/risk/<finding_id>", methods=["GET"])
+    def intelligence_risk(finding_id):
+        return jsonify(intelligence_service.get_finding_risk(finding_id))
+
+    @app.route("/api/intelligence/risk/batch", methods=["POST"])
+    @app.route("/api/v1/intelligence/risk/batch", methods=["POST"])
+    def intelligence_risk_batch():
+        data = request.get_json() or {}
+        finding_ids = data.get("finding_ids", [])
+        return jsonify({"results": intelligence_service.batch_score_findings(finding_ids)})
+
+    @app.route("/api/intelligence/evidence-quality/<finding_id>", methods=["GET"])
+    @app.route("/api/v1/intelligence/evidence-quality/<finding_id>", methods=["GET"])
+    def intelligence_evidence_quality(finding_id):
+        return jsonify(intelligence_service.get_evidence_quality(finding_id))
+
+    @app.route("/api/intelligence/context/<finding_id>", methods=["GET"])
+    @app.route("/api/v1/intelligence/context/<finding_id>", methods=["GET"])
+    def intelligence_context(finding_id):
+        proj = request.args.get("project_id")
+        res = intelligence_service.get_finding_context(finding_id, project_id=proj)
+        if "error" in res:
+            return jsonify(res), 404
+        return jsonify(res)
+
+    @app.route("/api/intelligence/assistant/query", methods=["POST"])
+    @app.route("/api/v1/intelligence/assistant/query", methods=["POST"])
+    def intelligence_assistant_query():
+        data = request.get_json() or {}
+        fid = data.get("finding_id")
+        q = data.get("query", "")
+        proj = data.get("project_id")
+        if not fid or not q:
+            return jsonify({"error": "finding_id and query are required"}), 400
+        return jsonify(intelligence_service.query_assistant(fid, q, project_id=proj))
+
+    @app.route("/api/intelligence/recommendations/<finding_id>", methods=["GET"])
+    @app.route("/api/v1/intelligence/recommendations/<finding_id>", methods=["GET"])
+    def intelligence_recommendations(finding_id):
+        return jsonify({"recommendations": intelligence_service.get_recommendations(finding_id)})
+
+    @app.route("/api/intelligence/search", methods=["POST"])
+    @app.route("/api/v1/intelligence/search", methods=["POST"])
+    def intelligence_search():
+        data = request.get_json() or {}
+        proj = data.get("project_id")
+        q = data.get("query", "")
+        limit = int(data.get("limit", 50))
+        if not proj:
+            row = db.fetchone("SELECT id FROM projects ORDER BY created_at ASC LIMIT 1;")
+            proj = row["id"] if row else None
+        if not proj:
+            return jsonify({"error": "No project specified or available"}), 400
+        return jsonify(intelligence_service.search_security(proj, q, limit=limit))
+
+    @app.route("/api/intelligence/notes", methods=["GET", "POST"])
+    @app.route("/api/v1/intelligence/notes", methods=["GET", "POST"])
+    def intelligence_notes():
+        if request.method == "POST":
+            data = request.get_json() or {}
+            fid = data.get("finding_id")
+            email = data.get("author_email", "analyst@authlineage.local")
+            text = data.get("note_text", "")
+            if not fid or not text:
+                return jsonify({"error": "finding_id and note_text are required"}), 400
+            res = intelligence_service.add_investigation_note(fid, email, text)
+            return jsonify(res), 201
+        else:
+            fid = request.args.get("finding_id")
+            if not fid:
+                return jsonify({"error": "finding_id is required"}), 400
+            return jsonify({"notes": intelligence_service.get_investigation_notes(fid)})
+
+    @app.route("/api/intelligence/evidence-reviews", methods=["POST"])
+    @app.route("/api/v1/intelligence/evidence-reviews", methods=["POST"])
+    def intelligence_evidence_reviews():
+        data = request.get_json() or {}
+        ev_id = data.get("evidence_id")
+        fid = data.get("finding_id")
+        email = data.get("reviewer_email", "reviewer@authlineage.local")
+        status = data.get("status", "verified")
+        notes = data.get("notes", "")
+        if not ev_id or not fid:
+            return jsonify({"error": "evidence_id and finding_id are required"}), 400
+        res = intelligence_service.submit_evidence_review(ev_id, fid, email, status, notes)
+        return jsonify(res), 201
+
+    @app.route("/api/intelligence/links", methods=["GET", "POST"])
+    @app.route("/api/v1/intelligence/links", methods=["GET", "POST"])
+    def intelligence_links():
+        if request.method == "POST":
+            data = request.get_json() or {}
+            proj = data.get("project_id")
+            src = data.get("source_finding_id")
+            tgt = data.get("target_finding_id")
+            ltype = data.get("link_type", "related")
+            notes = data.get("notes", "")
+            verified = bool(data.get("verified", True))
+            if not proj or not src or not tgt:
+                return jsonify({"error": "project_id, source_finding_id, and target_finding_id are required"}), 400
+            res = intelligence_service.link_findings(proj, src, tgt, ltype, notes, verified)
+            return jsonify(res), 201
+        else:
+            fid = request.args.get("finding_id")
+            if not fid:
+                return jsonify({"error": "finding_id is required"}), 400
+            return jsonify({"links": intelligence_service.get_finding_links(fid)})
 
     # ---------------------------------------------------- Settings & Audit
     @app.route("/api/settings", methods=["GET"])

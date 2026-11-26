@@ -69,3 +69,4 @@ The production React 19 frontend bundle was compiled via Vite 6.4 and TypeScript
 - **Application JS Bundle:** `dist/assets/index-*.js` ($237.51 \text{ kB}$ gzipped)
 - **Total Initial Transfer:** $\approx 245 \text{ kB}$ gzipped
 - **First Contentful Paint (FCP):** $< 350 \text{ ms}$ over local HTTP/2 connection.
+

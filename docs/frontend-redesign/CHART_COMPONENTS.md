@@ -88,3 +88,4 @@ The chart library provides custom, ultra-lightweight SVG components combined wit
   - Normalized SVG polyline path (`M... L...`).
   - Semi-transparent gradient area fill beneath the curve.
   - Terminal endpoint pulse dot.
+

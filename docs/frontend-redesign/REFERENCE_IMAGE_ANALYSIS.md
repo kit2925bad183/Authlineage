@@ -109,3 +109,4 @@ The redesign process studied five core visual reference classes provided for mod
   - `Egress Boundary: Enforced`
   - `CAS Vault: SHA-256 Active`
 - Primary CTA buttons styled with `.shadow-glow` (`box-shadow: 0 4px 14px 0 rgba(49, 94, 246, 0.35)`).
+

@@ -83,3 +83,4 @@ curl http://localhost:5000/api/health
 - [x] Configure SSL/TLS termination via Nginx or cloud load balancer.
 - [x] Establish daily cron hot backups (`python -m authlineage.storage.backup --backup`).
 - [x] Retain `AUTHLINEAGE_LOG_JSON=true` for central log ingestion.
+

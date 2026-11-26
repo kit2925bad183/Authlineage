@@ -52,3 +52,4 @@ All dynamic probing performed by the execution engine and the newly added Onboar
 1. **Host Guard:** Strictly forbids hostnames that resolve to public IPs or metadata endpoints (`169.254.169.254`).
 2. **Redirect Validation:** If target returns an HTTP 3xx redirect, the redirect destination is re-evaluated by `assert_sandbox_host` before following; cross-scheme or external redirects immediately abort.
 3. **Payload Sanitization:** Authorization headers used for testing canary principals are redacted before any observation is persisted to SQLite or the content-addressed CAS store.
+

@@ -85,3 +85,4 @@ python -m authlineage.storage.backup --restore backups/authlineage_backup_202611
 ## 5. RECOVERY TIME & POINT OBJECTIVES (RTO & RPO)
 - **Target RTO (Recovery Time Objective):** $< 30$ seconds (copying clean SQLite file and restarting WSGI server).
 - **Target RPO (Recovery Point Objective):** $< 1$ hour with automated cron backup execution.
+

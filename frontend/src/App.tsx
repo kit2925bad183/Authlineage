@@ -36,9 +36,13 @@ import { PrincipalManagementPage } from "./pages/PrincipalManagementPage";
 import { ScenarioBuilderPage } from "./pages/ScenarioBuilderPage";
 import { MonitoringPage } from "./pages/MonitoringPage";
 import { InvestigationTimelinePage } from "./pages/InvestigationTimelinePage";
+import { SecurityIntelligencePage } from "./pages/SecurityIntelligencePage";
+import { AuthorizationGraphPage } from "./pages/AuthorizationGraphPage";
+import { InvestigationWorkspacePage } from "./pages/InvestigationWorkspacePage";
 
 export const AppContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavTab>("dashboard");
+  const [investigationFindingId, setInvestigationFindingId] = useState<string>("");
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -268,6 +272,37 @@ export const AppContent: React.FC = () => {
                 findings={findings}
                 selectedFinding={selectedFinding}
                 onSelectFinding={setSelectedFinding}
+              />
+            )}
+
+            {currentTab === "intelligence" && (
+              <SecurityIntelligencePage
+                selectedProject={selectedProject}
+                onNavigate={(tab, fid) => {
+                  if (fid) setInvestigationFindingId(fid);
+                  setCurrentTab(tab);
+                }}
+              />
+            )}
+
+            {currentTab === "auth_graph" && (
+              <AuthorizationGraphPage
+                selectedProject={selectedProject}
+                onNavigate={(tab, fid) => {
+                  if (fid) setInvestigationFindingId(fid);
+                  setCurrentTab(tab);
+                }}
+              />
+            )}
+
+            {currentTab === "investigation_workspace" && (
+              <InvestigationWorkspacePage
+                selectedProject={selectedProject}
+                initialFindingId={investigationFindingId}
+                onNavigate={(tab, fid) => {
+                  if (fid) setInvestigationFindingId(fid);
+                  setCurrentTab(tab);
+                }}
               />
             )}
 

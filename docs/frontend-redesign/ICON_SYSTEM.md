@@ -74,3 +74,4 @@ import { Icon3D } from "../components/icons3d/Icon3D";
 - Every icon is rendered with semantic role wrappers or decorative attributes.
 - High-contrast color values exceed WCAG AA requirements when viewed against `#FFFFFF` or `#F3F6FA`.
 - Zero flickering during client-side hydration.
+

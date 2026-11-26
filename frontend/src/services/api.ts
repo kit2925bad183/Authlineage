@@ -301,5 +301,47 @@ export const api = {
   },
   getTimelineSummary: (projectId?: string) =>
     request<any>(`/timeline/summary${projectId ? `?project_id=${projectId}` : ""}`),
+
+  // Phase 15: Advanced Security Intelligence & AI-Assisted Investigation
+  getIntelligenceCrossRelease: (projectId?: string) =>
+    request<any>(`/intelligence/cross-release${projectId ? `?project_id=${projectId}` : ""}`),
+  getIntelligenceGraph: (projectId?: string, releaseIds?: string[], maxDepth?: number, nodeTypes?: string[]) => {
+    const q = new URLSearchParams();
+    if (projectId) q.append("project_id", projectId);
+    if (releaseIds && releaseIds.length) q.append("release_ids", releaseIds.join(","));
+    if (maxDepth) q.append("max_depth", maxDepth.toString());
+    if (nodeTypes && nodeTypes.length) q.append("node_types", nodeTypes.join(","));
+    return request<any>(`/intelligence/graph?${q}`);
+  },
+  getIntelligenceSubgraph: (projectId: string, centerNodeId: string, maxDepth?: number, nodeTypes?: string[]) => {
+    const q = new URLSearchParams({ project_id: projectId, center_node_id: centerNodeId });
+    if (maxDepth) q.append("max_depth", maxDepth.toString());
+    if (nodeTypes && nodeTypes.length) q.append("node_types", nodeTypes.join(","));
+    return request<any>(`/intelligence/subgraph?${q}`);
+  },
+  getFindingRisk: (findingId: string) =>
+    request<any>(`/intelligence/risk/${findingId}`),
+  batchScoreFindings: (findingIds: string[]) =>
+    request<{ results: any[] }>("/intelligence/risk/batch", { method: "POST", body: JSON.stringify({ finding_ids: findingIds }) }),
+  getEvidenceQuality: (findingId: string) =>
+    request<any>(`/intelligence/evidence-quality/${findingId}`),
+  getFindingContext: (findingId: string, projectId?: string) =>
+    request<any>(`/intelligence/context/${findingId}${projectId ? `?project_id=${projectId}` : ""}`),
+  queryAssistant: (findingId: string, query: string, projectId?: string) =>
+    request<any>("/intelligence/assistant/query", { method: "POST", body: JSON.stringify({ finding_id: findingId, query, project_id: projectId }) }),
+  getRecommendations: (findingId: string) =>
+    request<{ recommendations: any[] }>(`/intelligence/recommendations/${findingId}`),
+  searchSecurity: (projectId: string, query: string, limit?: number) =>
+    request<any>("/intelligence/search", { method: "POST", body: JSON.stringify({ project_id: projectId, query, limit: limit || 50 }) }),
+  getInvestigationNotes: (findingId: string) =>
+    request<{ notes: any[] }>(`/intelligence/notes?finding_id=${findingId}`),
+  addInvestigationNote: (findingId: string, authorEmail: string, noteText: string) =>
+    request<any>("/intelligence/notes", { method: "POST", body: JSON.stringify({ finding_id: findingId, author_email: authorEmail, note_text: noteText }) }),
+  submitEvidenceReview: (evidenceId: string, findingId: string, reviewerEmail: string, status: string, notes?: string) =>
+    request<any>("/intelligence/evidence-reviews", { method: "POST", body: JSON.stringify({ evidence_id: evidenceId, finding_id: findingId, reviewer_email: reviewerEmail, status, notes: notes || "" }) }),
+  getFindingLinks: (findingId: string) =>
+    request<{ links: any[] }>(`/intelligence/links?finding_id=${findingId}`),
+  linkFindings: (projectId: string, sourceFindingId: string, targetFindingId: string, linkType: string, notes?: string, verified?: boolean) =>
+    request<any>("/intelligence/links", { method: "POST", body: JSON.stringify({ project_id: projectId, source_finding_id: sourceFindingId, target_finding_id: targetFindingId, link_type: linkType, notes: notes || "", verified: verified ?? true }) }),
 };
 

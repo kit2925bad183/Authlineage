@@ -424,6 +424,46 @@ CREATE INDEX IF NOT EXISTS idx_timeline_project ON timeline_events(project_id);
 CREATE INDEX IF NOT EXISTS idx_timeline_release ON timeline_events(release_id);
 CREATE INDEX IF NOT EXISTS idx_timeline_type ON timeline_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_timeline_created ON timeline_events(created_at);
+
+CREATE TABLE IF NOT EXISTS investigation_notes (
+    id TEXT PRIMARY KEY,
+    finding_id TEXT NOT NULL,
+    workspace_id TEXT NOT NULL DEFAULT 'default-workspace',
+    author TEXT NOT NULL,
+    note_text TEXT NOT NULL,
+    status_override TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY(finding_id) REFERENCES findings(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS evidence_reviews (
+    id TEXT PRIMARY KEY,
+    finding_id TEXT NOT NULL,
+    evidence_id TEXT NOT NULL,
+    reviewed_by TEXT NOT NULL,
+    review_status TEXT NOT NULL DEFAULT 'VERIFIED',
+    review_notes TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(finding_id) REFERENCES findings(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS finding_links (
+    id TEXT PRIMARY KEY,
+    source_finding_id TEXT NOT NULL,
+    target_finding_id TEXT NOT NULL,
+    relationship_type TEXT NOT NULL DEFAULT 'RELATED',
+    created_by TEXT NOT NULL DEFAULT 'system',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(source_finding_id) REFERENCES findings(id) ON DELETE CASCADE,
+    FOREIGN KEY(target_finding_id) REFERENCES findings(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_investigation_notes_finding ON investigation_notes(finding_id);
+CREATE INDEX IF NOT EXISTS idx_investigation_notes_ws ON investigation_notes(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_evidence_reviews_finding ON evidence_reviews(finding_id);
+CREATE INDEX IF NOT EXISTS idx_finding_links_source ON finding_links(source_finding_id);
+CREATE INDEX IF NOT EXISTS idx_finding_links_target ON finding_links(target_finding_id);
 """
 
 
@@ -508,8 +548,8 @@ class Database:
         # 6. Record migration entries
         conn.execute(
             """INSERT OR IGNORE INTO schema_migrations (version, name, applied_at)
-               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?), (4, 'phase13_workflows_and_continuous_monitoring', ?)""",
-            (now, now, now, now),
+               VALUES (1, 'initial_schema', ?), (2, 'phase7_benchmarks_and_localization', ?), (3, 'phase12_production_readiness', ?), (4, 'phase13_workflows_and_continuous_monitoring', ?), (5, 'phase15_advanced_security_intelligence_and_investigation', ?)""",
+            (now, now, now, now, now),
         )
 
     def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:

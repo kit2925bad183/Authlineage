@@ -60,3 +60,4 @@ stateDiagram-v2
 - `POST /api/findings/<id>/comments`: Add investigation notes.
 - `GET /api/findings/<id>/comments`: Retrieve chronological comments.
 - `GET /api/findings/<id>/audit`: Retrieve immutable state transition audit log.
+

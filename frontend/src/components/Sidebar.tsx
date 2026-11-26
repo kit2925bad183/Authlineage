@@ -25,6 +25,9 @@ export type NavTab =
   | "timeline"
   | "investigation_timeline"
   | "findings"
+  | "intelligence"
+  | "auth_graph"
+  | "investigation_workspace"
   | "benchmarks"
   | "experiments"
   | "integrations"
@@ -88,6 +91,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: "investigation_timeline", label: "Security Timeline", icon3d: "findings" },
         { id: "timeline", label: "Bisection Timeline", icon3d: "timeline" },
         { id: "findings", label: "Security Findings", icon3d: "findings", badge: findingsCount },
+      ],
+    },
+    {
+      title: "SECURITY INTELLIGENCE",
+      items: [
+        { id: "intelligence", label: "Risk Intelligence", icon3d: "shield", highlight: true },
+        { id: "auth_graph", label: "Relationship Graph", icon3d: "routes" },
+        { id: "investigation_workspace", label: "Investigation Workspace", icon3d: "code" },
       ],
     },
     {

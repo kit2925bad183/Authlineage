@@ -148,3 +148,4 @@ This document audits all 14 screens of the redesigned AuthLineage application, d
   - Live sandbox host validator testing URLs against `assert_sandbox_host()`.
   - Operator audit log table with live search.
 - **Data Binding**: Binds to `api.getSettings()`, `api.getHealth()`.
+
