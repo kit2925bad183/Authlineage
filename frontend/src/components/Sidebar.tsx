@@ -172,11 +172,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   type="button"
                   onClick={() => handleItemClick(item.id)}
                   title={collapsed ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all group relative cursor-pointer ${
-                    isActive
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all group relative cursor-pointer ${isActive
                       ? "bg-gradient-to-r from-blue-50 to-indigo-50/40 text-brand-primary border border-brand-border shadow-xs"
                       : "text-slate-600 hover:text-brand-navy hover:bg-slate-50 border border-transparent"
-                  } ${item.highlight && !isActive ? "text-indigo-600 bg-indigo-50/30" : ""}`}
+                    } ${item.highlight && !isActive ? "text-indigo-600 bg-indigo-50/30" : ""}`}
                 >
                   {/* Active Left Indicator Pill */}
                   {isActive && (
@@ -292,9 +291,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 2. Desktop Collapsible Sidebar (>= lg) */}
       <aside
-        className={`hidden lg:flex bg-white border-r border-brand-border flex-col flex-shrink-0 transition-all duration-200 select-none min-h-screen relative z-20 ${
-          isCollapsed ? "w-18" : "w-68"
-        }`}
+        className={`hidden lg:flex bg-white border-r border-brand-border flex-col flex-shrink-0 transition-all duration-200 select-none min-h-screen relative z-20 ${isCollapsed ? "w-18" : "w-68"
+          }`}
       >
         {/* Brand Header */}
         <div className="h-16 px-4 border-b border-brand-border flex items-center justify-between">
