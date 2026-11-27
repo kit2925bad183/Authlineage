@@ -68,7 +68,7 @@ Status: File saved automatically to downloads.`);
       }
       addToast({
         title: "Report Generated Successfully",
-        description: `Compiled ${reportType} report in ${format.toUpperCase()} format.`,
+        description: `Compiled ${reportType} report in ${(format || "").toUpperCase()} format.`,
         type: "success",
       });
     } catch (err: any) {
@@ -153,7 +153,7 @@ Status: File saved automatically to downloads.`);
                 Target Application Project
               </label>
               <div className="p-3 rounded-xl bg-brand-bg border border-brand-border text-xs font-mono text-brand-text font-semibold">
-                {selectedProject ? `${selectedProject.name} (${selectedProject.framework.toUpperCase()})` : "All Projects"}
+                {selectedProject ? `${selectedProject.name} (${(selectedProject.framework || "").toUpperCase()})` : "All Projects"}
               </div>
             </div>
 
@@ -205,7 +205,7 @@ Status: File saved automatically to downloads.`);
                 <h2 className="text-base font-bold text-brand-text">Generated Audit Report Document</h2>
                 <p className="text-xs text-brand-muted">
                   {generatedContent
-                    ? `Format: ${format.toUpperCase()} | Ready for export & cryptographic signing`
+                    ? `Format: ${(format || "").toUpperCase()} | Ready for export & cryptographic signing`
                     : "No report generated yet"}
                 </p>
               </div>

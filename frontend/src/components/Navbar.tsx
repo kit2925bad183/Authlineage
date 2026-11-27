@@ -42,9 +42,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenMobileSidebar,
 }) => {
   const formatTabName = (name: string) => {
+    if (!name) return "";
     return name
       .split("_")
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ""))
       .join(" ");
   };
 
@@ -167,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 border-l border-slate-200">
             <div className="hidden 2xl:flex flex-col items-end text-right">
               <span className="text-xs font-semibold text-slate-900 leading-tight">
-                {currentUser.full_name || currentUser.email.split("@")[0]}
+                {currentUser.full_name || (currentUser.email ? currentUser.email.split("@")[0] : "User")}
               </span>
               <span className="text-[10px] font-mono text-indigo-600 font-bold leading-tight">
                 {currentUser.role || "MEMBER"}
@@ -175,9 +176,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-xs shrink-0"
-              title={`${currentUser.email} (${currentUser.role || "MEMBER"})`}
+              title={`${currentUser.email || "user@authlineage.org"} (${currentUser.role || "MEMBER"})`}
             >
-              {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
+              {((currentUser.full_name || currentUser.email || "U")[0] || "U").toUpperCase()}
             </div>
             {onLogout && (
               <button

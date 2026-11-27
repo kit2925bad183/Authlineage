@@ -127,7 +127,7 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
 
   const filteredFindings = useMemo(() => {
     const term = (searchTerm || "").toLowerCase();
-    return findings.filter((f) => {
+    return (findings || []).filter((f) => {
       const matchesSearch =
         !term ||
         (f.finding_uid || "").toLowerCase().includes(term) ||
@@ -135,34 +135,34 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
         (f.original_route || "").toLowerCase().includes(term) ||
         (f.regressed_route && f.regressed_route.toLowerCase().includes(term));
       const matchesSeverity =
-        severityFilter === "all" || (f.severity || "").toUpperCase() === severityFilter.toUpperCase();
+        severityFilter === "all" || (f.severity || "").toUpperCase() === (severityFilter || "").toUpperCase();
       const matchesClassification =
         classificationFilter === "all" ||
-        (f.triage_outcome || "").toUpperCase() === classificationFilter.toUpperCase();
+        (f.triage_outcome || "").toUpperCase() === (classificationFilter || "").toUpperCase();
       return matchesSearch && matchesSeverity && matchesClassification;
     });
   }, [findings, searchTerm, severityFilter, classificationFilter]);
 
   // Aggregate stats
   const criticalCount = useMemo(
-    () => findings.filter((f) => f.severity === "CRITICAL").length,
+    () => (findings || []).filter((f) => f?.severity === "CRITICAL").length,
     [findings]
   );
   const highCount = useMemo(
-    () => findings.filter((f) => f.severity === "HIGH").length,
+    () => (findings || []).filter((f) => f?.severity === "HIGH").length,
     [findings]
   );
   const regressionCount = useMemo(
-    () => findings.filter((f) => f.triage_outcome === "REGRESSION").length,
+    () => (findings || []).filter((f) => f?.triage_outcome === "REGRESSION").length,
     [findings]
   );
   const intendedCount = useMemo(
-    () => findings.filter((f) => f.triage_outcome === "INTENDED").length,
+    () => (findings || []).filter((f) => f?.triage_outcome === "INTENDED").length,
     [findings]
   );
 
   const getSeverityBadgeVariant = (sev: string) => {
-    switch (sev.toUpperCase()) {
+    switch ((sev || "").toUpperCase()) {
       case "CRITICAL":
         return "critical";
       case "HIGH":
@@ -177,7 +177,7 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
   };
 
   const getTriageBadgeVariant = (outcome: string) => {
-    switch (outcome?.toUpperCase()) {
+    switch ((outcome || "").toUpperCase()) {
       case "REGRESSION":
         return "critical";
       case "INTENDED":

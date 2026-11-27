@@ -101,7 +101,7 @@ export const TriageInspectorPage: React.FC<TriageInspectorPageProps> = ({ analys
   };
 
   const outcomeBadgeVariant = (outcome: string) => {
-    switch (outcome?.toUpperCase()) {
+    switch ((outcome || "").toUpperCase()) {
       case "REGRESSION":
         return "critical";
       case "INTENDED":
@@ -244,7 +244,7 @@ export const TriageInspectorPage: React.FC<TriageInspectorPageProps> = ({ analys
             <div className="card-soft-3d p-4 flex items-center justify-between">
               <div>
                 <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Triage Policy Mode</div>
-                <div className="text-2xl font-black text-brand-primary mt-1">{triageMode.toUpperCase()}</div>
+                <div className="text-2xl font-black text-brand-primary mt-1">{(triageMode || "").toUpperCase()}</div>
                 <div className="text-xs text-brand-muted font-medium mt-0.5">Configurable policy stance</div>
               </div>
               <Icon3D name="settings" size={38} />

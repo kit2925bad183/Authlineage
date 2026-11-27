@@ -62,19 +62,19 @@ export const InvestigationTimelinePage: React.FC<InvestigationTimelinePageProps>
     loadTimeline();
   }, [selectedProject?.id, selectedSeverity, selectedEventType]);
 
-  const filteredEvents = events.filter((e) => {
+  const filteredEvents = (Array.isArray(events) ? events : []).filter((e) => {
     if (!searchQuery) return true;
-    const q = searchQuery.toLowerCase();
+    const q = (searchQuery || "").toLowerCase();
     return (
-      (e.title && e.title.toLowerCase().includes(q)) ||
-      (e.description && e.description.toLowerCase().includes(q)) ||
-      (e.actor && e.actor.toLowerCase().includes(q)) ||
-      (e.event_type && e.event_type.toLowerCase().includes(q))
+      (e?.title && e.title.toLowerCase().includes(q)) ||
+      (e?.description && e.description.toLowerCase().includes(q)) ||
+      (e?.actor && e.actor.toLowerCase().includes(q)) ||
+      (e?.event_type && e.event_type.toLowerCase().includes(q))
     );
   });
 
   const getSeverityBadgeVariant = (severity: string): "critical" | "warning" | "success" | "neutral" | "primary" => {
-    switch (severity) {
+    switch ((severity || "").toUpperCase()) {
       case "CRITICAL":
       case "HIGH":
         return "critical";

@@ -397,7 +397,7 @@ export const OnboardingWizardModal: React.FC<OnboardingWizardModalProps> = ({
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Framework:</span>
-                <Badge variant="neutral" size="sm">{framework.toUpperCase()}</Badge>
+                <Badge variant="neutral" size="sm">{(framework || "").toUpperCase()}</Badge>
               </div>
             </div>
           </div>

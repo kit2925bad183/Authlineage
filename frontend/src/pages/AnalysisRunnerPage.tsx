@@ -262,8 +262,8 @@ export const AnalysisRunnerPage: React.FC<AnalysisRunnerPageProps> = ({
               </div>
               <div className="text-xs text-brand-muted space-y-1">
                 <div>Project: <span className="font-semibold text-brand-text">{selectedProject.name}</span></div>
-                <div>Framework: <span className="font-mono text-brand-text">{selectedProject.framework.toUpperCase()}</span></div>
-                <div>Total Releases: <span className="font-mono text-brand-text">{releases.length}</span></div>
+                <div>Framework: <span className="font-mono text-brand-text">{(selectedProject?.framework || "").toUpperCase()}</span></div>
+                <div>Total Releases: <span className="font-mono text-brand-text">{(releases || []).length}</span></div>
               </div>
             </Card>
           )}
@@ -366,7 +366,7 @@ export const AnalysisRunnerPage: React.FC<AnalysisRunnerPageProps> = ({
           {completedAnalysis && (
             <Card
               title="Execution Results & Finding Summary"
-              subtitle={`Analysis ID: ${completedAnalysis.id} | Status: ${completedAnalysis.status.toUpperCase()}`}
+              subtitle={`Analysis ID: ${completedAnalysis.id} | Status: ${(completedAnalysis?.status || "").toUpperCase()}`}
               action={
                 <Button variant="outline" size="sm" onClick={() => onNavigate("findings")}>
                   Inspect in Findings

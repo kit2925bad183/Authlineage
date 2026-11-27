@@ -40,7 +40,7 @@ export const SreInspectorPage: React.FC<SreInspectorPageProps> = ({ analyses }) 
   const witness = selectedAnalysis?.witness || {};
 
   const getOutcomeBadgeVariant = (outcome: string) => {
-    switch (outcome?.toUpperCase()) {
+    switch ((outcome || "").toUpperCase()) {
       case "MATCHED":
         return "success";
       case "MATCHED_WEAK":

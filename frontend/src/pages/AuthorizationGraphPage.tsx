@@ -281,7 +281,7 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
                     }`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? cfg.dot : "bg-slate-400"}`} />
-                    <span>{type.toUpperCase()}</span>
+                    <span>{(type || "").toUpperCase()}</span>
                   </button>
                 );
               })}
@@ -386,7 +386,7 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
                 <div>
                   <div className="text-[11px] font-bold uppercase font-mono text-slate-400 mb-1">Entity Type</div>
                   <Badge variant="primary" size="sm">
-                    {selectedNode.type.toUpperCase()}
+                    {(selectedNode?.type || "").toUpperCase()}
                   </Badge>
                 </div>
 

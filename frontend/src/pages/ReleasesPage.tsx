@@ -245,7 +245,7 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
           <div>
             <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Vulnerable Baselines</div>
             <div className="text-2xl font-black text-brand-critical mt-1">
-              {releases.filter((r) => r.role === "vulnerable").length}
+              {(releases || []).filter((r) => r?.role === "vulnerable").length}
             </div>
             <div className="text-xs text-brand-muted font-medium mt-0.5">Flawed Reference Points</div>
           </div>
@@ -256,7 +256,7 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
           <div>
             <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Fixed References</div>
             <div className="text-2xl font-black text-brand-success mt-1">
-              {releases.filter((r) => r.role === "fixed").length}
+              {(releases || []).filter((r) => r?.role === "fixed").length}
             </div>
             <div className="text-xs text-brand-muted font-medium mt-0.5">Authoritative Fixes</div>
           </div>
@@ -267,7 +267,7 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
           <div>
             <div className="text-[11px] uppercase font-bold tracking-wider text-brand-muted">Candidates Analyzed</div>
             <div className="text-2xl font-black text-brand-text mt-1">
-              {releases.filter((r) => r.role === "later").length}
+              {(releases || []).filter((r) => r?.role === "later").length}
             </div>
             <div className="text-xs text-brand-secondary font-medium mt-0.5">Under SRE Evaluation</div>
           </div>
@@ -374,10 +374,10 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
                 <div className="bg-white p-4 rounded-xl border border-brand-border shadow-soft-sm">
                   <span className="text-[11px] text-brand-muted uppercase font-bold tracking-wider">Topology Transition</span>
                   <div className="flex items-center justify-center gap-2 mt-2">
-                    <span className="text-xs font-bold text-brand-text">{sourceRelease.role.toUpperCase()}</span>
+                    <span className="text-xs font-bold text-brand-text">{(sourceRelease?.role || "").toUpperCase()}</span>
                     <ChevronRight className="w-4 h-4 text-brand-secondary" />
                     <span className="text-xs font-bold text-brand-primary">
-                      {targetRelease.role.toUpperCase()}
+                      {(targetRelease?.role || "").toUpperCase()}
                     </span>
                   </div>
                   <span className="text-xs text-brand-muted mt-1 block">SRE Candidate Pair</span>
@@ -437,7 +437,7 @@ export const ReleasesPage: React.FC<ReleasesPageProps> = ({
           isOpen={true}
           onClose={() => setSelectedRelease(null)}
           title={`Release Specification: ${selectedRelease.version}`}
-          subtitle={`Topology Role: ${selectedRelease.role.toUpperCase()} | Tag: ${selectedRelease.tag}`}
+          subtitle={`Topology Role: ${(selectedRelease?.role || "").toUpperCase()} | Tag: ${selectedRelease.tag || "N/A"}`}
           maxWidth="lg"
         >
           <div className="space-y-4">

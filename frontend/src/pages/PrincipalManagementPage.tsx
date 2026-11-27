@@ -259,7 +259,7 @@ export const PrincipalManagementPage: React.FC<PrincipalManagementPageProps> = (
                     </div>
                   </div>
                   <Badge variant={getRoleBadgeVariant(p.role)} size="sm">
-                    {p.role.toUpperCase()}
+                    {(p?.role || "").toUpperCase()}
                   </Badge>
                 </div>
 

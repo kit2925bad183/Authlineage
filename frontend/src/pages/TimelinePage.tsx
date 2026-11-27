@@ -314,7 +314,7 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
                         ) : isLastSafe ? (
                           <Badge variant="success" size="sm">SAFE</Badge>
                         ) : (
-                          <Badge variant="neutral" size="sm">{rel.role.toUpperCase()}</Badge>
+                          <Badge variant="neutral" size="sm">{(rel?.role || "").toUpperCase()}</Badge>
                         )}
                       </div>
 

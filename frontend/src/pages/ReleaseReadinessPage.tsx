@@ -39,10 +39,10 @@ export const ReleaseReadinessPage: React.FC = () => {
     fetchReadiness();
   }, []);
 
-  const criteria = data?.criteria || [];
+  const criteria = Array.isArray(data?.criteria) ? data.criteria : [];
   const filteredCriteria = criteria.filter((c) => {
     if (filter === "ALL") return true;
-    return c.status === filter;
+    return c?.status === filter;
   });
 
   return (
@@ -158,7 +158,7 @@ export const ReleaseReadinessPage: React.FC = () => {
               filter === "PASS" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Passed ({criteria.filter((c) => c.status === "PASS").length})
+            Passed ({criteria.filter((c) => c?.status === "PASS").length})
           </button>
           <button
             onClick={() => setFilter("PENDING")}
@@ -166,7 +166,7 @@ export const ReleaseReadinessPage: React.FC = () => {
               filter === "PENDING" ? "bg-white text-amber-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Pending ({criteria.filter((c) => c.status === "PENDING").length})
+            Pending ({criteria.filter((c) => c?.status === "PENDING").length})
           </button>
         </div>
       </div>

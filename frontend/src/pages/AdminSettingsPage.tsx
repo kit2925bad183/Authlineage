@@ -578,7 +578,7 @@ export const AdminSettingsPage: React.FC = () => {
                 <div className="flex justify-between py-2 border-b border-border">
                   <span className="text-muted-foreground">Readiness Probe (/api/health/ready)</span>
                   <Badge variant={isReady ? "success" : "critical"}>
-                    {readyHealth?.status?.toUpperCase()}
+                    {(readyHealth?.status || "READY").toUpperCase()}
                   </Badge>
                 </div>
                 <div className="flex justify-between py-2 border-b border-border">

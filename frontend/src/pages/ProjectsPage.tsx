@@ -172,7 +172,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       render: (p) => (
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 border border-brand-primary/20 flex items-center justify-center font-bold text-xs text-brand-primary shadow-xs">
-            {p.name.charAt(0).toUpperCase()}
+            {(p?.name || "P").charAt(0).toUpperCase()}
           </div>
           <div>
             <div
@@ -191,7 +191,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       header: "Framework",
       render: (p) => (
         <Badge variant={frameworkBadgeVariant(p.framework)} size="sm">
-          {p.framework.toUpperCase()}
+          {(p?.framework || "").toUpperCase()}
         </Badge>
       ),
     },
@@ -421,7 +421,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-primary/10 via-brand-secondary/5 to-white border border-brand-primary/20 flex items-center justify-center font-black text-brand-primary text-base shadow-soft-sm">
-                      {proj.name.substring(0, 2).toUpperCase()}
+                      {((proj?.name || "PR").substring(0, 2)).toUpperCase()}
                     </div>
                     <div>
                       <h3
@@ -432,7 +432,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       </h3>
                       <div className="flex items-center gap-2 mt-1">
                         <Badge variant={frameworkBadgeVariant(proj.framework)} size="sm">
-                          {proj.framework.toUpperCase()}
+                          {(proj?.framework || "").toUpperCase()}
                         </Badge>
                         {proj.slug && (
                           <span className="text-[11px] font-mono text-brand-muted truncate max-w-[120px]">
@@ -538,7 +538,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 setFormData({
                   ...formData,
                   name,
-                  slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                  slug: (name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
                 });
               }}
               required

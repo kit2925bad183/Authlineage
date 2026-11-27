@@ -60,7 +60,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
   const [selectedRoute, setSelectedRoute] = useState<RouteItem | null>(null);
 
   const getMethodBadgeVariant = (method: string) => {
-    switch (method.toUpperCase()) {
+    switch ((method || "").toUpperCase()) {
       case "GET":
         return "primary";
       case "POST":
@@ -79,8 +79,8 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
   // Method distribution stats
   const methodCounts = useMemo(() => {
     const counts: Record<string, number> = { GET: 0, POST: 0, PUT: 0, DELETE: 0, PATCH: 0 };
-    routes.forEach((r) => {
-      const m = r.method.toUpperCase();
+    (routes || []).forEach((r) => {
+      const m = (r?.method || "").toUpperCase();
       if (counts[m] !== undefined) counts[m]++;
     });
     return counts;
@@ -91,8 +91,8 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
       key: "method",
       header: "Method",
       render: (r) => (
-        <Badge variant={getMethodBadgeVariant(r.method)} size="sm">
-          {r.method.toUpperCase()}
+        <Badge variant={getMethodBadgeVariant(r?.method)} size="sm">
+          {(r?.method || "").toUpperCase()}
         </Badge>
       ),
     },
@@ -134,7 +134,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
               }
               size="sm"
             >
-              {r.release_role.toUpperCase()}
+              {(r?.release_role || "").toUpperCase()}
             </Badge>
           )}
         </div>
@@ -303,7 +303,7 @@ export const RoutesPage: React.FC<RoutesPageProps> = ({
             <div className="flex items-center justify-between p-4 bg-brand-bg rounded-2xl border border-brand-border">
               <div className="flex items-center gap-2">
                 <Badge variant={getMethodBadgeVariant(selectedRoute.method)} size="md">
-                  {selectedRoute.method.toUpperCase()}
+                  {(selectedRoute?.method || "").toUpperCase()}
                 </Badge>
                 <span className="font-mono font-bold text-sm text-brand-text truncate">
                   {selectedRoute.path_template}
