@@ -68,13 +68,16 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
   // Filtered projects
   const filteredProjects = useMemo(() => {
+    const q = (searchQuery || "").toLowerCase();
+    const fwFilter = (frameworkFilter || "all").toLowerCase();
     return projects.filter((p) => {
       const matchesSearch =
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.slug && p.slug.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()));
+        !q ||
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.slug && p.slug.toLowerCase().includes(q)) ||
+        (p.description && p.description.toLowerCase().includes(q));
       const matchesFramework =
-        frameworkFilter === "all" || p.framework.toLowerCase() === frameworkFilter.toLowerCase();
+        fwFilter === "all" || (p.framework || "").toLowerCase() === fwFilter;
       return matchesSearch && matchesFramework;
     });
   }, [projects, searchQuery, frameworkFilter]);

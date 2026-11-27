@@ -127,12 +127,13 @@ export const AuthorizationGraphPage: React.FC<AuthorizationGraphPageProps> = ({
 
   const filteredNodes = useMemo(() => {
     if (!graphData) return [];
+    const q = (searchFilter || "").toLowerCase();
     return graphData.nodes.filter((node) => {
       const typeMatch = selectedNodeTypes[node.type] !== false;
       const searchMatch =
-        !searchFilter ||
-        node.label.toLowerCase().includes(searchFilter.toLowerCase()) ||
-        node.id.toLowerCase().includes(searchFilter.toLowerCase());
+        !q ||
+        (node.label || "").toLowerCase().includes(q) ||
+        (node.id || "").toLowerCase().includes(q);
       return typeMatch && searchMatch;
     });
   }, [graphData, selectedNodeTypes, searchFilter]);

@@ -84,8 +84,8 @@ export const IntegrationsPage: React.FC = () => {
     try {
       const mat = await api.getIntegrationsMatrix();
       setMatrix(mat);
-      if (mat?.integrations?.length > 0) {
-        const defaultAppId = mat.integrations[0].integration_id;
+      if (mat?.integrations && mat.integrations.length > 0) {
+        const defaultAppId = mat.integrations[0].integration_id || (mat.integrations[0] as any).id || "flask-doc-service";
         setSelectedApp(defaultAppId);
         await loadAppDetails(defaultAppId);
       }
@@ -122,9 +122,11 @@ export const IntegrationsPage: React.FC = () => {
   };
 
   const currentSummary =
-    matrix?.integrations?.find(
-      (i) => i.integration_id.toLowerCase() === selectedApp.toLowerCase()
-    ) || matrix?.integrations?.[0];
+    matrix?.integrations?.find((i) => {
+      const iId = i?.integration_id || (i as any)?.id || "";
+      const targetId = selectedApp || "";
+      return iId && targetId && iId.toLowerCase() === targetId.toLowerCase();
+    }) || matrix?.integrations?.[0];
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -243,7 +245,7 @@ export const IntegrationsPage: React.FC = () => {
             key={app.integration_id}
             onClick={() => handleSelectApp(app.integration_id)}
             className={`px-4 py-2.5 text-xs font-semibold rounded-t-xl transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
-              selectedApp.toLowerCase() === app.integration_id.toLowerCase()
+              (selectedApp || "").toLowerCase() === (app?.integration_id || (app as any)?.id || "").toLowerCase()
                 ? "border-brand-primary text-brand-primary bg-brand-soft-blue"
                 : "border-transparent text-brand-muted hover:text-brand-text"
             }`}

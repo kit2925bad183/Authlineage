@@ -52,11 +52,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { id: "settings", label: "Security Settings & Audit Logs", category: "System", icon: Settings, tab: "settings" as NavTab },
   ];
 
-  const filtered = query.trim()
+  const q = (query || "").trim().toLowerCase();
+  const filtered = q
     ? commandItems.filter(
         (item) =>
-          item.label.toLowerCase().includes(query.toLowerCase()) ||
-          item.category.toLowerCase().includes(query.toLowerCase())
+          (item.label || "").toLowerCase().includes(q) ||
+          (item.category || "").toLowerCase().includes(q)
       )
     : commandItems;
 

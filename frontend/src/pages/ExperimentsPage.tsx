@@ -133,10 +133,11 @@ export const ExperimentsPage: React.FC = () => {
 
   const filteredCases = cases.filter((c) => {
     const matchCat = caseCategory === "ALL" || c.category === caseCategory;
+    const s = (caseSearch || "").toLowerCase();
     const matchSearch =
-      !caseSearch ||
-      c.case_id?.toLowerCase().includes(caseSearch.toLowerCase()) ||
-      c.description?.toLowerCase().includes(caseSearch.toLowerCase());
+      !s ||
+      Boolean(c.case_id && c.case_id.toLowerCase().includes(s)) ||
+      Boolean(c.description && c.description.toLowerCase().includes(s));
     return matchCat && matchSearch;
   });
 

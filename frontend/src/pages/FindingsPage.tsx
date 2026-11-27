@@ -126,17 +126,19 @@ export const FindingsPage: React.FC<FindingsPageProps> = ({
   };
 
   const filteredFindings = useMemo(() => {
+    const term = (searchTerm || "").toLowerCase();
     return findings.filter((f) => {
       const matchesSearch =
-        f.finding_uid.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        f.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        f.original_route.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (f.regressed_route && f.regressed_route.toLowerCase().includes(searchTerm.toLowerCase()));
+        !term ||
+        (f.finding_uid || "").toLowerCase().includes(term) ||
+        (f.title || "").toLowerCase().includes(term) ||
+        (f.original_route || "").toLowerCase().includes(term) ||
+        (f.regressed_route && f.regressed_route.toLowerCase().includes(term));
       const matchesSeverity =
-        severityFilter === "all" || f.severity.toUpperCase() === severityFilter.toUpperCase();
+        severityFilter === "all" || (f.severity || "").toUpperCase() === severityFilter.toUpperCase();
       const matchesClassification =
         classificationFilter === "all" ||
-        f.triage_outcome.toUpperCase() === classificationFilter.toUpperCase();
+        (f.triage_outcome || "").toUpperCase() === classificationFilter.toUpperCase();
       return matchesSearch && matchesSeverity && matchesClassification;
     });
   }, [findings, searchTerm, severityFilter, classificationFilter]);

@@ -23,7 +23,7 @@ export const Input: React.FC<InputProps> = ({
   id,
   ...props
 }) => {
-  const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+  const inputId = id || (label && typeof label === "string" ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
 
   const effectiveLeftIcon = leftIcon || (iconPosition === "left" ? icon : undefined);
   const effectiveRightIcon = rightIcon || (iconPosition === "right" ? icon : undefined);

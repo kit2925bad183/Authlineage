@@ -213,10 +213,10 @@ export const AdminSettingsPage: React.FC = () => {
   const filteredAudits = auditLogs.filter((a) => {
     if (auditActionFilter && a.action !== auditActionFilter) return false;
     if (auditSearch) {
-      const s = auditSearch.toLowerCase();
-      const matchOp = a.operator?.toLowerCase().includes(s);
-      const matchAct = a.action?.toLowerCase().includes(s);
-      const matchRes = a.resource_type?.toLowerCase().includes(s);
+      const s = (auditSearch || "").toLowerCase();
+      const matchOp = Boolean(a.operator && a.operator.toLowerCase().includes(s));
+      const matchAct = Boolean(a.action && a.action.toLowerCase().includes(s));
+      const matchRes = Boolean(a.resource_type && a.resource_type.toLowerCase().includes(s));
       return matchOp || matchAct || matchRes;
     }
     return true;

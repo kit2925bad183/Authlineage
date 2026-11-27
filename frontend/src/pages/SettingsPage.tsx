@@ -97,10 +97,11 @@ export const SettingsPage: React.FC = () => {
 
   const filteredAudits = audits.filter((a: any) => {
     if (!auditSearch) return true;
+    const s = (auditSearch || "").toLowerCase();
     return (
-      a.operator?.toLowerCase().includes(auditSearch.toLowerCase()) ||
-      a.action?.toLowerCase().includes(auditSearch.toLowerCase()) ||
-      a.resource_type?.toLowerCase().includes(auditSearch.toLowerCase())
+      (a.operator && a.operator.toLowerCase().includes(s)) ||
+      (a.action && a.action.toLowerCase().includes(s)) ||
+      (a.resource_type && a.resource_type.toLowerCase().includes(s))
     );
   });
 

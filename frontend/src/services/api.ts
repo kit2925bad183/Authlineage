@@ -19,6 +19,7 @@ import {
   DEMO_ANALYSES,
   DEMO_BENCHMARKS,
   DEMO_DASHBOARD_SUMMARY,
+  DEMO_INTEGRATIONS_MATRIX,
 } from "./mockData";
 
 const BASE_URL = (import.meta as any).env?.VITE_API_URL || "/api";
@@ -272,7 +273,41 @@ function resolveFallback<T>(endpoint: string, options: RequestInit = {}): T {
   }
 
   if (endpoint.includes("/v1/integrations")) {
-    return { integrations: [{ id: "integ-flask", app_name: "Flask Microservice", status: "VERIFIED" }] } as unknown as T;
+    if (endpoint.includes("/observations")) return { observations: [] } as unknown as T;
+    if (endpoint.includes("/report")) return { routes: [] } as unknown as T;
+    if (endpoint.includes("/evidence")) return { evidence: [] } as unknown as T;
+    if (endpoint.includes("/environments")) return { environments: [] } as unknown as T;
+    if (endpoint.includes("/matrix")) return DEMO_INTEGRATIONS_MATRIX as unknown as T;
+    return DEMO_INTEGRATIONS_MATRIX.integrations as unknown as T;
+  }
+
+  if (endpoint.includes("/v1/triage")) {
+    if (endpoint.includes("/findings")) return DEMO_FINDINGS as unknown as T;
+    if (endpoint.includes("/runs")) return { runs: [] } as unknown as T;
+    if (endpoint.includes("/evaluate")) {
+      return { outcome: "REGRESSION", rule_id: "R3_anti_intent", human_explanation: "Policy guard removed without verified test." } as unknown as T;
+    }
+    return { outcome: "REGRESSION", rule_id: "R3_anti_intent" } as unknown as T;
+  }
+
+  if (endpoint.includes("/v1/localization")) {
+    return { runs: [] } as unknown as T;
+  }
+
+  if (endpoint.includes("/v1/storage")) {
+    return { status: "verified", hash: "7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069" } as unknown as T;
+  }
+
+  if (endpoint.includes("/v1/audit-logs")) {
+    return { total: 0, limit: 50, offset: 0, audit_logs: [] } as unknown as T;
+  }
+
+  if (endpoint.includes("/v1/system/backups")) {
+    return { backups: [] } as unknown as T;
+  }
+
+  if (endpoint.includes("/reports")) {
+    return { status: "success", report_id: "rep-001", download_url: "#" } as unknown as T;
   }
 
   return {} as unknown as T;
