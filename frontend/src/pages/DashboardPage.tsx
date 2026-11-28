@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import {
   Play,
   ArrowRight,
@@ -15,8 +15,16 @@ import {
   Cpu,
   Server,
   Terminal,
+  Search,
+  X,
+  SlidersHorizontal,
+  FolderGit2,
+  GitBranch,
+  Network,
+  Command,
+  FileCode,
 } from "lucide-react";
-import { DashboardSummary, Finding, Project } from "../types";
+import { DashboardSummary, Finding, Project, RouteItem, Release } from "../types";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { Icon3D } from "../components/icons3d/Icon3D";
@@ -29,16 +37,43 @@ import { ComparisonBar } from "../components/charts/ComparisonBar";
 interface DashboardPageProps {
   summary: DashboardSummary | null;
   selectedProject: Project | null;
+  findings?: Finding[];
+  routes?: RouteItem[];
+  releases?: Release[];
+  projects?: Project[];
   onNavigate: (tab: any) => void;
   onSelectFinding: (finding: Finding) => void;
+  onSelectProject?: (project: Project) => void;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   summary,
   selectedProject,
+  findings,
+  routes,
+  releases,
+  projects,
   onNavigate,
   onSelectFinding,
+  onSelectProject,
 }) => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchCategory, setSearchCategory] = useState<"ALL" | "FINDINGS" | "ROUTES" | "RELEASES" | "PROJECTS">("ALL");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Shortcut key listener for '/' or 'Ctrl+K'
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const metrics = summary?.metrics || {
     total_projects: 0,
     total_releases: 0,
@@ -53,6 +88,64 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const recentFindings = summary?.recent_findings || [];
   const recentAnalyses = summary?.recent_analyses || [];
+
+  // Data sets for live Universal Search
+  const allFindings = useMemo(() => (findings && findings.length > 0 ? findings : recentFindings), [findings, recentFindings]);
+  const allRoutes = useMemo(() => routes || [], [routes]);
+  const allReleases = useMemo(() => releases || [], [releases]);
+  const allProjects = useMemo(() => projects || [], [projects]);
+
+  const q = (searchQuery || "").trim().toLowerCase();
+
+  const matchingFindings = useMemo(() => {
+    if (!q) return [];
+    return allFindings.filter((f) => {
+      return (
+        (f?.finding_uid || "").toLowerCase().includes(q) ||
+        (f?.title || "").toLowerCase().includes(q) ||
+        (f?.original_route || "").toLowerCase().includes(q) ||
+        (f?.severity || "").toLowerCase().includes(q) ||
+        (f?.triage_outcome || "").toLowerCase().includes(q)
+      );
+    });
+  }, [allFindings, q]);
+
+  const matchingRoutes = useMemo(() => {
+    if (!q) return [];
+    return allRoutes.filter((r) => {
+      return (
+        (r?.path_template || "").toLowerCase().includes(q) ||
+        (r?.method || "").toLowerCase().includes(q) ||
+        (r?.handler || "").toLowerCase().includes(q)
+      );
+    });
+  }, [allRoutes, q]);
+
+  const matchingReleases = useMemo(() => {
+    if (!q) return [];
+    return allReleases.filter((rel) => {
+      return (
+        (rel?.version || "").toLowerCase().includes(q) ||
+        (rel?.role || "").toLowerCase().includes(q) ||
+        (rel?.tag || "").toLowerCase().includes(q) ||
+        (rel?.commit_hash || "").toLowerCase().includes(q)
+      );
+    });
+  }, [allReleases, q]);
+
+  const matchingProjects = useMemo(() => {
+    if (!q) return [];
+    return allProjects.filter((p) => {
+      return (
+        (p?.name || "").toLowerCase().includes(q) ||
+        (p?.framework || "").toLowerCase().includes(q) ||
+        (p?.slug || "").toLowerCase().includes(q)
+      );
+    });
+  }, [allProjects, q]);
+
+  const totalMatches =
+    matchingFindings.length + matchingRoutes.length + matchingReleases.length + matchingProjects.length;
 
   // Triage classification segments for Donut chart
   const triageSegments: DonutSegment[] = useMemo(() => {
@@ -195,7 +288,242 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </div>
 
-      {/* 2. KPI Section with 3D Icons & Mini Sparklines */}
+      {/* 2. Universal Authorization Search & Intelligence Command Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-card p-4 sm:p-5 transition-all">
+        <div className="flex flex-col gap-3">
+          {/* Main Input Row */}
+          <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-brand-primary focus-within:bg-white focus-within:ring-3 focus-within:ring-brand-primary/15 transition-all shadow-xs">
+            <Search className="w-5 h-5 text-brand-primary shrink-0" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              placeholder="Search authorization findings, endpoints, release tags, applications, or CVEs..."
+              className="w-full bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none font-medium"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+            <kbd className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono font-bold text-slate-400 bg-white border border-slate-200 px-2 py-0.5 rounded shadow-2xs shrink-0 select-none">
+              /
+            </kbd>
+          </div>
+
+          {/* Filter Chips & Quick Discovery Row */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            {/* Category Filter Buttons */}
+            <div className="flex items-center gap-1.5 flex-wrap text-xs">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
+                <SlidersHorizontal className="w-3 h-3" /> Filter:
+              </span>
+              {(
+                [
+                  { id: "ALL", label: "All Assets", count: q ? totalMatches : allFindings.length + allRoutes.length },
+                  { id: "FINDINGS", label: "Findings", count: q ? matchingFindings.length : allFindings.length },
+                  { id: "ROUTES", label: "Routes", count: q ? matchingRoutes.length : allRoutes.length },
+                  { id: "RELEASES", label: "Releases", count: q ? matchingReleases.length : allReleases.length },
+                  { id: "PROJECTS", label: "Apps", count: q ? matchingProjects.length : allProjects.length },
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSearchCategory(cat.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    searchCategory === cat.id
+                      ? "bg-brand-primary text-white shadow-xs"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {cat.label} ({cat.count})
+                </button>
+              ))}
+            </div>
+
+            {/* Quick Suggestions when empty */}
+            {!searchQuery && (
+              <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+                <span className="text-slate-400 font-medium">Quick:</span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("CRITICAL")}
+                  className="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium border border-rose-200/60 transition-colors cursor-pointer"
+                >
+                  🔴 Critical Regressions
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("DELETE")}
+                  className="px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium border border-amber-200/60 transition-colors cursor-pointer"
+                >
+                  ⚡ DELETE Endpoints
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("Flask")}
+                  className="px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium border border-blue-200/60 transition-colors cursor-pointer"
+                >
+                  📁 Flask Service
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Live Search Results Dropdown/Accordion */}
+          {searchQuery && (
+            <div className="mt-2 pt-3 border-t border-slate-100 space-y-3 animate-fade-in">
+              <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>
+                  Found <b>{totalMatches}</b> matching items for &quot;{searchQuery}&quot;
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="text-brand-primary hover:underline font-semibold cursor-pointer"
+                >
+                  Clear Results
+                </button>
+              </div>
+
+              {totalMatches === 0 ? (
+                <div className="py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                  No authorization assets matched &quot;{searchQuery}&quot;. Try searching by route path (e.g. &quot;/api/docs&quot;), severity (&quot;CRITICAL&quot;), or framework (&quot;Flask&quot;).
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                  {/* Matching Findings */}
+                  {(searchCategory === "ALL" || searchCategory === "FINDINGS") && matchingFindings.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+                        <ShieldAlert className="w-3.5 h-3.5 text-rose-500" /> Security Findings ({matchingFindings.length})
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {matchingFindings.slice(0, 4).map((f) => (
+                          <div
+                            key={f.id}
+                            onClick={() => onSelectFinding(f)}
+                            className="p-3 rounded-xl border border-slate-200 hover:border-brand-primary/50 bg-white hover:bg-brand-soft-blue/30 transition-all cursor-pointer flex items-start justify-between gap-2 shadow-2xs group"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-mono text-xs font-bold text-slate-900 group-hover:text-brand-primary">{f.finding_uid}</span>
+                                <Badge variant={f.severity === "CRITICAL" ? "critical" : "warning"} size="sm">{f.severity}</Badge>
+                                <Badge variant={f.triage_outcome === "REGRESSION" ? "critical" : "neutral"} size="sm">{f.triage_outcome}</Badge>
+                              </div>
+                              <p className="text-xs text-slate-700 font-medium truncate mt-1">{f.title}</p>
+                              <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">{f.original_route}</p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Matching Routes */}
+                  {(searchCategory === "ALL" || searchCategory === "ROUTES") && matchingRoutes.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+                        <Network className="w-3.5 h-3.5 text-brand-primary" /> Discovered Routes ({matchingRoutes.length})
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {matchingRoutes.slice(0, 4).map((r) => (
+                          <div
+                            key={r.id}
+                            onClick={() => onNavigate("routes")}
+                            className="p-3 rounded-xl border border-slate-200 hover:border-brand-primary/50 bg-white hover:bg-brand-soft-blue/30 transition-all cursor-pointer flex items-center justify-between gap-2 shadow-2xs group"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <Badge variant={r.method === "DELETE" ? "critical" : r.method === "POST" ? "success" : "primary"} size="sm">
+                                  {r.method}
+                                </Badge>
+                                <span className="font-mono text-xs font-semibold text-slate-800 truncate group-hover:text-brand-primary">
+                                  {r.path_template}
+                                </span>
+                              </div>
+                              {r.handler && <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">{r.handler}</p>}
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Matching Releases */}
+                  {(searchCategory === "ALL" || searchCategory === "RELEASES") && matchingReleases.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+                        <GitBranch className="w-3.5 h-3.5 text-indigo-500" /> Release Topologies ({matchingReleases.length})
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {matchingReleases.slice(0, 4).map((rel) => (
+                          <div
+                            key={rel.id}
+                            onClick={() => onNavigate("releases")}
+                            className="p-3 rounded-xl border border-slate-200 hover:border-brand-primary/50 bg-white hover:bg-brand-soft-blue/30 transition-all cursor-pointer flex items-center justify-between gap-2 shadow-2xs group"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-xs font-bold text-slate-900 group-hover:text-brand-primary">{rel.version}</span>
+                                <Badge variant="neutral" size="sm">{(rel.role || "").toUpperCase()}</Badge>
+                              </div>
+                              <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">Commit: {rel.commit_hash?.slice(0, 8) || "N/A"}</p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Matching Projects */}
+                  {(searchCategory === "ALL" || searchCategory === "PROJECTS") && matchingProjects.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+                        <FolderGit2 className="w-3.5 h-3.5 text-teal-600" /> Monitored Applications ({matchingProjects.length})
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {matchingProjects.slice(0, 4).map((p) => (
+                          <div
+                            key={p.id}
+                            onClick={() => {
+                              if (onSelectProject) onSelectProject(p);
+                              onNavigate("releases");
+                            }}
+                            className="p-3 rounded-xl border border-slate-200 hover:border-brand-primary/50 bg-white hover:bg-brand-soft-blue/30 transition-all cursor-pointer flex items-center justify-between gap-2 shadow-2xs group"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-xs text-slate-900 group-hover:text-brand-primary">{p.name}</span>
+                                <Badge variant="neutral" size="sm">{(p.framework || "").toUpperCase()}</Badge>
+                              </div>
+                              <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">{p.slug}</p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 3. KPI Section with 3D Icons & Mini Sparklines */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Confirmed Regressions */}
         <div

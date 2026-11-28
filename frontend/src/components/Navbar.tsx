@@ -101,19 +101,24 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Center: Global Search & Command Palette Trigger */}
-      <div className="flex-1 max-w-md mx-4 hidden md:block">
+      <div className="flex-1 max-w-lg mx-3 sm:mx-6 hidden sm:block">
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="w-full flex items-center justify-between px-3 py-1.5 text-xs bg-slate-50 hover:bg-slate-100/80 border border-brand-border rounded-lg text-brand-text-muted transition-all hover:border-slate-300 shadow-xs"
+          title="Search authorization routes, findings, releases and actions (Ctrl + K)"
+          className="w-full flex items-center justify-between px-3.5 py-2 text-xs bg-slate-50 hover:bg-slate-100/90 border border-slate-200 hover:border-brand-primary/50 rounded-xl text-slate-500 hover:text-slate-800 transition-all shadow-xs group cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
         >
-          <div className="flex items-center gap-2.5">
-            <Search className="w-3.5 h-3.5 text-slate-400" />
-            <span className="truncate">Search routes, releases, findings...</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Search className="w-4 h-4 text-slate-400 group-hover:text-brand-primary transition-colors shrink-0" />
+            <span className="truncate font-medium text-slate-500 group-hover:text-slate-700">
+              Search routes, releases, findings, CVEs...
+            </span>
           </div>
-          <kbd className="text-[10px] font-mono font-semibold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-xs shrink-0">
-            Ctrl + K
-          </kbd>
+          <div className="flex items-center gap-1 shrink-0 ml-2">
+            <kbd className="text-[10px] font-mono font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-2xs group-hover:border-brand-primary/30">
+              Ctrl + K
+            </kbd>
+          </div>
         </button>
       </div>
 

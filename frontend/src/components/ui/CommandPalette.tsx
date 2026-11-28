@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Search,
   LayoutDashboard,
@@ -19,22 +19,33 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { NavTab } from "../Sidebar";
+import { Finding, RouteItem, Project } from "../../types";
 
 export interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigate: (tab: NavTab) => void;
+  findings?: Finding[];
+  routes?: RouteItem[];
+  projects?: Project[];
+  onSelectFinding?: (finding: Finding) => void;
+  onSelectProject?: (project: Project) => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
   onClose,
   onNavigate,
+  findings = [],
+  routes = [],
+  projects = [],
+  onSelectFinding,
+  onSelectProject,
 }) => {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const commandItems = [
+  const navigationItems = [
     { id: "dashboard", label: "Dashboard Overview", category: "Overview", icon: LayoutDashboard, tab: "dashboard" as NavTab },
     { id: "projects", label: "Applications Management", category: "Application Security", icon: FolderGit2, tab: "projects" as NavTab },
     { id: "releases", label: "Release Topologies & Lineage", category: "Application Security", icon: GitBranch, tab: "releases" as NavTab },
@@ -53,13 +64,102 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   ];
 
   const q = (query || "").trim().toLowerCase();
-  const filtered = q
-    ? commandItems.filter(
+
+  const filtered = useMemo(() => {
+    if (!q) {
+      return navigationItems.map((item) => ({
+        ...item,
+        onSelect: () => onNavigate(item.tab),
+      }));
+    }
+
+    const results: Array<{
+      id: string;
+      label: string;
+      category: string;
+      icon: any;
+      onSelect: () => void;
+    }> = [];
+
+    // 1. Findings matches
+    (findings || [])
+      .filter(
+        (f) =>
+          (f?.finding_uid || "").toLowerCase().includes(q) ||
+          (f?.title || "").toLowerCase().includes(q) ||
+          (f?.original_route || "").toLowerCase().includes(q) ||
+          (f?.severity || "").toLowerCase().includes(q)
+      )
+      .slice(0, 4)
+      .forEach((f) => {
+        results.push({
+          id: `finding-${f.id}`,
+          label: `${f.finding_uid}: ${f.title}`,
+          category: `Finding (${f.severity})`,
+          icon: ShieldAlert,
+          onSelect: () => {
+            if (onSelectFinding) onSelectFinding(f);
+            else onNavigate("findings");
+          },
+        });
+      });
+
+    // 2. Route matches
+    (routes || [])
+      .filter(
+        (r) =>
+          (r?.path_template || "").toLowerCase().includes(q) ||
+          (r?.method || "").toLowerCase().includes(q) ||
+          (r?.handler || "").toLowerCase().includes(q)
+      )
+      .slice(0, 4)
+      .forEach((r) => {
+        results.push({
+          id: `route-${r.id}`,
+          label: `${r.method} ${r.path_template}`,
+          category: "Route",
+          icon: Network,
+          onSelect: () => onNavigate("routes"),
+        });
+      });
+
+    // 3. Project matches
+    (projects || [])
+      .filter(
+        (p) =>
+          (p?.name || "").toLowerCase().includes(q) ||
+          (p?.framework || "").toLowerCase().includes(q)
+      )
+      .slice(0, 3)
+      .forEach((p) => {
+        results.push({
+          id: `proj-${p.id}`,
+          label: `${p.name} (${p.framework})`,
+          category: "Application",
+          icon: FolderGit2,
+          onSelect: () => {
+            if (onSelectProject) onSelectProject(p);
+            else onNavigate("releases");
+          },
+        });
+      });
+
+    // 4. Navigation pages
+    navigationItems
+      .filter(
         (item) =>
           (item.label || "").toLowerCase().includes(q) ||
           (item.category || "").toLowerCase().includes(q)
       )
-    : commandItems;
+      .forEach((item) => {
+        results.push({
+          ...item,
+          onSelect: () => onNavigate(item.tab),
+        });
+      });
+
+    return results;
+  }, [q, findings, routes, projects, onNavigate, onSelectFinding, onSelectProject]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -79,7 +179,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       } else if (e.key === "Enter") {
         e.preventDefault();
         if (filtered[selectedIndex]) {
-          onNavigate(filtered[selectedIndex].tab);
+          filtered[selectedIndex].onSelect();
           onClose();
         }
       } else if (e.key === "Escape") {
@@ -89,7 +189,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, filtered, selectedIndex, onNavigate, onClose]);
+  }, [isOpen, filtered, selectedIndex, onClose]);
 
   if (!isOpen) return null;
 
@@ -109,9 +209,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search pages, routes, releases, analyses... (↑↓ to navigate, Enter to select)"
+            placeholder="Search pages, routes, findings, releases... (↑↓ to navigate, Enter to select)"
             autoFocus
-            className="w-full bg-transparent text-sm text-brand-text placeholder:text-slate-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-brand-text placeholder:text-slate-400 focus:outline-none font-medium"
           />
           <kbd className="hidden sm:inline-block text-[10px] font-semibold text-slate-400 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">
             ESC
@@ -133,7 +233,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 <div
                   key={item.id}
                   onClick={() => {
-                    onNavigate(item.tab);
+                    item.onSelect();
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}

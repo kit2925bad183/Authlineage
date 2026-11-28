@@ -203,10 +203,18 @@ export const AppContent: React.FC<AppContentProps> = ({
               <DashboardPage
                 summary={summary}
                 selectedProject={selectedProject}
+                findings={findings}
+                routes={routes}
+                releases={releases}
+                projects={projects}
                 onNavigate={(tab) => setCurrentTab(tab)}
                 onSelectFinding={(f) => {
                   setSelectedFinding(f);
                   setCurrentTab("findings");
+                }}
+                onSelectProject={(p) => {
+                  setSelectedProject(p);
+                  setRouteReleaseId("");
                 }}
               />
             )}
@@ -355,6 +363,17 @@ export const AppContent: React.FC<AppContentProps> = ({
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         onNavigate={(tab) => setCurrentTab(tab)}
+        findings={findings}
+        routes={routes}
+        projects={projects}
+        onSelectFinding={(f) => {
+          setSelectedFinding(f);
+          setCurrentTab("findings");
+        }}
+        onSelectProject={(p) => {
+          setSelectedProject(p);
+          setCurrentTab("releases");
+        }}
       />
 
       {/* Background Jobs Drawer */}
